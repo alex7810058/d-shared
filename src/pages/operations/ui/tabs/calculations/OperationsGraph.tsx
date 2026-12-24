@@ -60,16 +60,12 @@ export function OperationsGraph({
 
         const {axis, amplitudes} = series
         const data: Array<[number, number | null]> = Array.from(
-            {length: amplitudes.length},
-            (_, index): [number, number | null] => {
-                const value = amplitudes[index]
-                return [
-                    axis.origin + index * axis.step,
-                    value !== undefined && Number.isFinite(value) ? value : null,
-                ]
-            },
+            amplitudes,
+            (amplitude, index): [number, number | null] => [
+                axis.origin + index * axis.step,
+                Number.isFinite(amplitude) ? amplitude : null,
+            ],
         )
-
         const maxX =
             amplitudes.length > 0
                 ? axis.origin + (amplitudes.length - 1) * axis.step
@@ -85,6 +81,7 @@ export function OperationsGraph({
                 nameGap: 32,
                 min: axis.origin,
                 max: maxX,
+                minInterval: axis.unit === 'sample' ? 1 : undefined,
                 axisLabel: {formatter: (value: number) => number.format(value)},
             },
             yAxis: {
@@ -107,7 +104,11 @@ export function OperationsGraph({
     }, [series, yLabel, empty])
 
     if (empty) {
-        return null
+        return (
+            <div className="flex h-[clamp(18rem,50vh,35rem)] w-full items-center justify-center text-sm text-gray-500">
+                Нет данных для отображения
+            </div>
+        )
     }
 
     return <div ref={container} className="h-[clamp(18rem,50vh,35rem)] w-full" />
