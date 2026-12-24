@@ -58,8 +58,6 @@ export function OperationsGraph({
                 Number.isFinite(amplitude) ? amplitude : null,
             ],
         )
-        console.log('[OperationsGraph] setOption data sample:', data.slice(0, 3), '... total:', data.length)
-        console.log('[OperationsGraph] non-null count:', data.filter((d) => d[1] !== null).length)
         const maxX =
             series.amplitudes.length > 0
                 ? series.origin + (series.amplitudes.length - 1) * series.step

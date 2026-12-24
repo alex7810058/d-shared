@@ -21,13 +21,13 @@ export function RequestLog({entries}: RequestLogProps) {
     }
 
     return (
-        <div className="max-h-80 overflow-y-auto rounded-lg bg-gray-5 p-3">
+        <div className="min-w-0 max-w-full overflow-hidden rounded-lg bg-gray-5 p-3">
             <div className="mb-2 text-xs font-semibold text-gray-600">Лог запросов</div>
-            <div className="space-y-2">
+            <div className="min-w-0 space-y-2">
                 {entries.map((entry) => (
                     <div
                         key={entry.id}
-                        className="rounded border border-gray-10 bg-white p-2 text-xs"
+                        className="min-w-0 rounded border border-gray-10 bg-white p-2 text-xs"
                     >
                         <div className="mb-1 flex items-center justify-between">
                             <span
@@ -40,15 +40,15 @@ export function RequestLog({entries}: RequestLogProps) {
                                 }
                             >
                                 {entry.direction === 'request'
-                                    ? '→ ZAPROS'
+                                    ? '→ ЗАПРОС'
                                     : entry.direction === 'response'
-                                      ? '← OTVEТ'
+                                      ? '← ОТВЕТ'
                                       : '✕ ОШИБКА'}
                             </span>
                             <span className="text-gray-400">{entry.timestamp}</span>
                         </div>
                         <div className="mb-1 font-mono text-gray-700">{entry.method}</div>
-                        <pre className="max-h-40 overflow-auto rounded bg-gray-5 p-2 font-mono text-[10px] whitespace-pre-wrap">
+                        <pre className="max-h-40 overflow-auto rounded bg-gray-5 p-2 font-mono text-[10px] break-all whitespace-pre-wrap">
                             {typeof entry.data === 'string'
                                 ? entry.data
                                 : JSON.stringify(entry.data, null, 2)}
