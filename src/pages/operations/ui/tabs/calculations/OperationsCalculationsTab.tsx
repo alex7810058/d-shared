@@ -242,8 +242,6 @@ export function OperationsCalculationsTab() {
                 <div className="flex h-full gap-4">
                     <div className="flex min-w-0 min-h-0 flex-1 flex-col">
                         <CalculationsGraphPanel
-                            onStart={handleStart}
-                            startDisabled={startDisabled}
                             isPending={isPending}
                             error={error}
                             graphData={graphData}
@@ -271,6 +269,9 @@ export function OperationsCalculationsTab() {
                         <CalculationsDisplayPanel
                             value={displayType}
                             onChange={setDisplayType}
+                            onStart={handleStart}
+                            startDisabled={startDisabled}
+                            isPending={isPending}
                         />
 
                         <CalculationsAssembliesPanel

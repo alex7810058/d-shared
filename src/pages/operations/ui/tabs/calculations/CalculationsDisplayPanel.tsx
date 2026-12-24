@@ -1,4 +1,7 @@
+import {Play} from 'lucide-react'
+
 import {SelectField} from '@/shared/ui/select-field'
+import {Button} from '@/shared/ui/button'
 
 import type {DisplayType} from '@/pages/operations/model/calculations'
 
@@ -11,17 +14,38 @@ const OPTIONS: Array<{value: string; label: string}> = [
 interface CalculationsDisplayPanelProps {
     value: DisplayType
     onChange: (value: DisplayType) => void
+    onStart: () => void
+    startDisabled: boolean
+    isPending: boolean
 }
 
-/** Правая панель «Отображение»: один селект типа графика. */
-export function CalculationsDisplayPanel({value, onChange}: CalculationsDisplayPanelProps) {
+/** Правая панель «Отображение»: селект типа графика и кнопка запуска. */
+export function CalculationsDisplayPanel({
+    value,
+    onChange,
+    onStart,
+    startDisabled,
+    isPending,
+}: CalculationsDisplayPanelProps) {
     return (
         <div>
             <div className="flex items-center justify-between rounded-tl-lg rounded-tr-lg bg-blue-20 px-4">
                 <div className="py-1.5 text-sm font-semibold">Отображение</div>
+                <Button
+                    type="button"
+                    variant="ghost"
+                    aria-label="Запрос графиков"
+                    title="Запрос графиков"
+                    className="size-6"
+                    disabled={startDisabled || isPending}
+                    onClick={onStart}
+                >
+                    <Play className="size-4" />
+                </Button>
             </div>
             <div className="rounded-bl-lg rounded-br-lg bg-gray-5 p-4">
                 <SelectField
+                    className="w-full"
                     aria-label="Тип отображения"
                     value={value}
                     placeholder="Выберите тип"
