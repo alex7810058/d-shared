@@ -62,14 +62,14 @@ export type GetDspVisualizationResponse = z.infer<typeof getDspVisualizationResp
 export interface GetDspVisualizationParams {
     uid: number
     unitId: string
-    kind: 'phase'
+    kind: 'phase' | 'phaseDifference'
     options: {amplLevel: number}
     records: DspRecord[]
 }
 
 /**
- * Получает специальный график (visualization) одним запросом.
- * Для первой итерации поддерживается только kind: "phase".
+ * Получает special visualization одним запросом.
+ * Поддерживаются kind: "phase" и "phaseDifference".
  * Сборка не передаётся — визуализатор работает напрямую с исходными записями.
  */
 export function getDspVisualization(

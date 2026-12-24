@@ -16,6 +16,8 @@ export interface CapabilityFlags {
     dspInlineEnabled: boolean
     /** Разрешён getDspVisualization kind:"phase". */
     phaseVisualizationEnabled: boolean
+    /** Разрешён getDspVisualization kind:"phaseDifference". */
+    phaseDiffVisualizationEnabled: boolean
     /** capabilities загружены и валидны. */
     loaded: boolean
     /** Ошибка загрузки capabilities (если есть). */
@@ -25,7 +27,7 @@ export interface CapabilityFlags {
 /**
  * Проверяет capabilities и возвращает матрицу доступных действий.
  * Если capabilities не загрузились — по умолчанию все действия разрешены
- * (dev-режим). В проде следует показывать причинуdisabled.
+ * (dev-режим). В проде следует показывать причину disabled.
  */
 export function useCapabilities(): CapabilityFlags & {
     isPending: boolean
@@ -55,14 +57,20 @@ export function useCapabilities(): CapabilityFlags & {
 
     const vizContractVersion = caps?.dspExecution?.visualization?.contractVersion
     const vizKinds = caps?.dspExecution?.visualization?.kinds ?? []
-    const phaseVisualizationEnabled = loadFailed
-        ? true
-        : vizContractVersion === 1 && vizKinds.includes('phase')
+    const vizBaseEnabled =
+        loadFailed || (vizContractVersion === 1 && vizKinds.length > 0)
+
+    const phaseVisualizationEnabled =
+        vizBaseEnabled && (loadFailed || vizKinds.includes('phase'))
+
+    const phaseDiffVisualizationEnabled =
+        vizBaseEnabled && (loadFailed || vizKinds.includes('phaseDifference'))
 
     return {
         rawSeriesEnabled,
         dspInlineEnabled,
         phaseVisualizationEnabled,
+        phaseDiffVisualizationEnabled,
         loaded: query.isSuccess,
         error: query.error,
         isPending: query.isPending,

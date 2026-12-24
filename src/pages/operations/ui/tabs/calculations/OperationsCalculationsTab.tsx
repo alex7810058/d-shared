@@ -91,29 +91,34 @@ export function OperationsCalculationsTab() {
     const actionEnabled =
         displayType === 'phase'
             ? capabilities.phaseVisualizationEnabled
-            : selectedAssembly !== null
-              ? capabilities.dspInlineEnabled
-              : capabilities.rawSeriesEnabled
+            : displayType === 'phaseDiff'
+              ? capabilities.phaseDiffVisualizationEnabled
+              : selectedAssembly !== null
+                ? capabilities.dspInlineEnabled
+                : capabilities.rawSeriesEnabled
 
     const startDisabled = selectedEntry === null || !actionEnabled
 
     function handleStart() {
         if (selectedEntry === null || !isUnit) return
 
-        if (displayType === 'phase') {
-            // Сценарий 1: phase → getDspVisualization (сборка игнорируется)
+        if (displayType === 'phase' || displayType === 'phaseDiff') {
+            // Сценарий 1: phase/phaseDiff → getDspVisualization (сборка игнорируется)
+            const kind = displayType === 'phase' ? 'phase' : 'phaseDifference'
             const requestData = {
                 uid,
                 unitId: unitId ?? '',
-                kind: 'phase',
+                kind,
                 options: {amplLevel: 0.5},
                 records: [toDspSelector(selectedEntry)],
             }
-            console.log('[API →] getDspVisualization', requestData)
+            console.log(`[API →] getDspVisualization (${kind})`, requestData)
             setLastAction('visualization')
             visualizationMutation.mutate(requestData, {
-                onSuccess: (data) => console.log('[API ←] getDspVisualization', data),
-                onError: (err) => console.error('[API ✕] getDspVisualization', err),
+                onSuccess: (data) =>
+                    console.log(`[API ←] getDspVisualization (${kind})`, data),
+                onError: (err) =>
+                    console.error(`[API ✕] getDspVisualization (${kind})`, err),
             })
             return
         }
@@ -226,7 +231,10 @@ export function OperationsCalculationsTab() {
                         item.payloadSha256,
                     )
                     graphData = toSpectrumSeries(item.axis, amplitudes)
-                    yLabel = 'Фаза, град'
+                    yLabel =
+                        lastAction === 'visualization' && displayType === 'phaseDiff'
+                            ? 'Разность фаз, град'
+                            : 'Фаза, град'
                 } catch (e) {
                     rawData = {decodeError: String(e), response: data}
                 }

@@ -9,13 +9,13 @@ const OPTIONS: Array<{value: string; label: string; disabled?: boolean}> = [
     {value: 'signal', label: 'Сигнал'},
     {value: 'spectrum', label: 'Спектр'},
     {value: 'phase', label: 'Фаза'},
+    {value: 'phaseDiff', label: 'Разность фаз'},
     {value: 'autocorrelation', label: 'Автокорреляция', disabled: true},
     {value: 'bispectrum', label: 'Биспектры', disabled: true},
     {value: 'crosscorrelation', label: 'Взаимная корреляция', disabled: true},
     {value: 'orbit', label: 'Орбита', disabled: true},
     {value: 'distribution', label: 'Плотность распределения', disabled: true},
     {value: 'fullSpectrum', label: 'Полный спектр', disabled: true},
-    {value: 'phaseDiff', label: 'Разность фаз', disabled: true},
 ]
 
 interface CalculationsDisplayPanelProps {

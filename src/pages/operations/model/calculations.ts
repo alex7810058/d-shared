@@ -1,7 +1,7 @@
 import type {SpectraEntry} from '@/features/measurement-selection'
 
 /** Тип отображения графика на вкладке «Расчёты». */
-export type DisplayType = 'signal' | 'spectrum' | 'phase'
+export type DisplayType = 'signal' | 'spectrum' | 'phase' | 'phaseDiff'
 
 /** Селектор записи для getAcousticSeries (view: "full"). */
 export interface SeriesRecord {
