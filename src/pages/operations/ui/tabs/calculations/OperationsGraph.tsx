@@ -4,28 +4,36 @@ import {getInstanceByDom, init, use} from 'echarts/core'
 import {CanvasRenderer} from 'echarts/renderers'
 import {useEffect, useRef} from 'react'
 
-import type {OperationsSpectrumSeries} from '../../../model/acoustic-series.ts'
-
 use([LineChart, GridComponent, CanvasRenderer])
 
-const axisLabels = {
+const axisLabels: Record<string, string> = {
     Hz: 'Частота, Гц',
     ms: 'Время, мс',
+    s: 'Время, с',
     sample: 'Номер отсчёта',
-} as const
+}
 
 const number = new Intl.NumberFormat('ru-RU', {
     maximumSignificantDigits: 6,
     useGrouping: false,
 })
 
-/** Рисует один ряд расчётов. Упрощённый вариант графика главной страницы. */
+export interface GraphSeriesData {
+    axis: {
+        origin: number
+        step: number
+        unit: string
+    }
+    amplitudes: ArrayLike<number>
+}
+
+/** Рисует один ряд данных на графике ECharts. */
 export function OperationsGraph({
     series,
-    amplitudeLabel,
+    yLabel,
 }: {
-    series: OperationsSpectrumSeries
-    amplitudeLabel: string
+    series: GraphSeriesData
+    yLabel: string
 }) {
     const container = useRef<HTMLDivElement>(null)
     const empty = series.amplitudes.length === 0
@@ -50,34 +58,38 @@ export function OperationsGraph({
         const chart = element && getInstanceByDom(element)
         if (!chart) return
 
+        const {axis, amplitudes} = series
         const data: Array<[number, number | null]> = Array.from(
-            series.amplitudes,
-            (amplitude, index): [number, number | null] => [
-                series.origin + index * series.step,
-                Number.isFinite(amplitude) ? amplitude : null,
-            ],
+            {length: amplitudes.length},
+            (_, index): [number, number | null] => {
+                const value = amplitudes[index]
+                return [
+                    axis.origin + index * axis.step,
+                    value !== undefined && Number.isFinite(value) ? value : null,
+                ]
+            },
         )
+
         const maxX =
-            series.amplitudes.length > 0
-                ? series.origin + (series.amplitudes.length - 1) * series.step
-                : series.origin + series.step
+            amplitudes.length > 0
+                ? axis.origin + (amplitudes.length - 1) * axis.step
+                : axis.origin + axis.step
 
         chart.setOption({
             animation: false,
             grid: {top: 40, right: 24, bottom: 56, left: 80},
             xAxis: {
                 type: 'value',
-                name: axisLabels[series.axisUnit],
+                name: axisLabels[axis.unit] ?? axis.unit,
                 nameLocation: 'middle',
                 nameGap: 32,
-                min: series.origin,
+                min: axis.origin,
                 max: maxX,
-                minInterval: series.axisUnit === 'sample' ? 1 : undefined,
                 axisLabel: {formatter: (value: number) => number.format(value)},
             },
             yAxis: {
                 type: 'value',
-                name: amplitudeLabel,
+                name: yLabel,
                 nameLocation: 'middle',
                 nameRotate: 90,
                 nameGap: 56,
@@ -86,20 +98,16 @@ export function OperationsGraph({
             series: [
                 {
                     type: 'line',
-                    showSymbol: series.amplitudes.length === 1,
+                    showSymbol: amplitudes.length === 1,
                     lineStyle: {width: 1.5},
                     data,
                 },
             ],
         })
-    }, [series, amplitudeLabel, empty])
+    }, [series, yLabel, empty])
 
     if (empty) {
-        return (
-            <div className="flex h-[clamp(18rem,50vh,35rem)] w-full items-center justify-center text-sm text-gray-500">
-Нет данных для отображения
-            </div>
-        )
+        return null
     }
 
     return <div ref={container} className="h-[clamp(18rem,50vh,35rem)] w-full" />
