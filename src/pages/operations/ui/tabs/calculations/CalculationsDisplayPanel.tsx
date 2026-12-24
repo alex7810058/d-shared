@@ -10,11 +10,11 @@ const OPTIONS: Array<{value: string; label: string; disabled?: boolean}> = [
     {value: 'spectrum', label: 'Спектр'},
     {value: 'phase', label: 'Фаза'},
     {value: 'phaseDiff', label: 'Разность фаз'},
-    {value: 'autocorrelation', label: 'Автокорреляция', disabled: true},
+    {value: 'autocorrelation', label: 'Автокорреляция'},
+    {value: 'distribution', label: 'Плотность распределения'},
     {value: 'bispectrum', label: 'Биспектры', disabled: true},
     {value: 'crosscorrelation', label: 'Взаимная корреляция', disabled: true},
     {value: 'orbit', label: 'Орбита', disabled: true},
-    {value: 'distribution', label: 'Плотность распределения', disabled: true},
     {value: 'fullSpectrum', label: 'Полный спектр', disabled: true},
 ]
 

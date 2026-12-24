@@ -18,6 +18,10 @@ export interface CapabilityFlags {
     phaseVisualizationEnabled: boolean
     /** Разрешён getDspVisualization kind:"phaseDifference". */
     phaseDiffVisualizationEnabled: boolean
+    /** Разрешён getDspVisualization kind:"autocorrelation". */
+    autocorrelationEnabled: boolean
+    /** Разрешён getDspVisualization kind:"density". */
+    densityEnabled: boolean
     /** capabilities загружены и валидны. */
     loaded: boolean
     /** Ошибка загрузки capabilities (если есть). */
@@ -60,17 +64,15 @@ export function useCapabilities(): CapabilityFlags & {
     const vizBaseEnabled =
         loadFailed || (vizContractVersion === 1 && vizKinds.length > 0)
 
-    const phaseVisualizationEnabled =
-        vizBaseEnabled && (loadFailed || vizKinds.includes('phase'))
-
-    const phaseDiffVisualizationEnabled =
-        vizBaseEnabled && (loadFailed || vizKinds.includes('phaseDifference'))
+    const hasKind = (kind: string) => loadFailed || vizKinds.includes(kind)
 
     return {
         rawSeriesEnabled,
         dspInlineEnabled,
-        phaseVisualizationEnabled,
-        phaseDiffVisualizationEnabled,
+        phaseVisualizationEnabled: vizBaseEnabled && hasKind('phase'),
+        phaseDiffVisualizationEnabled: vizBaseEnabled && hasKind('phaseDifference'),
+        autocorrelationEnabled: vizBaseEnabled && hasKind('autocorrelation'),
+        densityEnabled: vizBaseEnabled && hasKind('density'),
         loaded: query.isSuccess,
         error: query.error,
         isPending: query.isPending,

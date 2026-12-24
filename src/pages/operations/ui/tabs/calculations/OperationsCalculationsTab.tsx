@@ -87,38 +87,63 @@ export function OperationsCalculationsTab() {
     const isPending = activeMutation?.isPending ?? false
     const error = activeMutation?.error ?? null
 
+    // Маппинг displayType → API kind и options для getDspVisualization
+    const VISUALIZATION_CONFIG: Record<
+        string,
+        {kind: string; options: Record<string, unknown>; capability: keyof typeof capabilities}
+    > = {
+        phase: {
+            kind: 'phase',
+            options: {amplLevel: 0.5},
+            capability: 'phaseVisualizationEnabled',
+        },
+        phaseDiff: {
+            kind: 'phaseDifference',
+            options: {amplLevel: 0.5},
+            capability: 'phaseDiffVisualizationEnabled',
+        },
+        autocorrelation: {
+            kind: 'autocorrelation',
+            options: {biased: true, normalized: true},
+            capability: 'autocorrelationEnabled',
+        },
+        distribution: {
+            kind: 'density',
+            options: {},
+            capability: 'densityEnabled',
+        },
+    }
+
+    const vizConfig = VISUALIZATION_CONFIG[displayType]
+
     // Определяем, какое действие доступно по capabilities
-    const actionEnabled =
-        displayType === 'phase'
-            ? capabilities.phaseVisualizationEnabled
-            : displayType === 'phaseDiff'
-              ? capabilities.phaseDiffVisualizationEnabled
-              : selectedAssembly !== null
-                ? capabilities.dspInlineEnabled
-                : capabilities.rawSeriesEnabled
+    const actionEnabled = vizConfig
+        ? (capabilities[vizConfig.capability] as boolean)
+        : selectedAssembly !== null
+          ? capabilities.dspInlineEnabled
+          : capabilities.rawSeriesEnabled
 
     const startDisabled = selectedEntry === null || !actionEnabled
 
     function handleStart() {
         if (selectedEntry === null || !isUnit) return
 
-        if (displayType === 'phase' || displayType === 'phaseDiff') {
-            // Сценарий 1: phase/phaseDiff → getDspVisualization (сборка игнорируется)
-            const kind = displayType === 'phase' ? 'phase' : 'phaseDifference'
+        if (vizConfig) {
+            // Сценарий 1: visualization → getDspVisualization (сборка игнорируется)
             const requestData = {
                 uid,
                 unitId: unitId ?? '',
-                kind,
-                options: {amplLevel: 0.5},
+                kind: vizConfig.kind,
+                options: vizConfig.options,
                 records: [toDspSelector(selectedEntry)],
             }
-            console.log(`[API →] getDspVisualization (${kind})`, requestData)
+            console.log(`[API →] getDspVisualization (${vizConfig.kind})`, requestData)
             setLastAction('visualization')
             visualizationMutation.mutate(requestData, {
                 onSuccess: (data) =>
-                    console.log(`[API ←] getDspVisualization (${kind})`, data),
+                    console.log(`[API ←] getDspVisualization (${vizConfig.kind})`, data),
                 onError: (err) =>
-                    console.error(`[API ✕] getDspVisualization (${kind})`, err),
+                    console.error(`[API ✕] getDspVisualization (${vizConfig.kind})`, err),
             })
             return
         }
@@ -231,10 +256,13 @@ export function OperationsCalculationsTab() {
                         item.payloadSha256,
                     )
                     graphData = toSpectrumSeries(item.axis, amplitudes)
-                    yLabel =
-                        lastAction === 'visualization' && displayType === 'phaseDiff'
-                            ? 'Разность фаз, град'
-                            : 'Фаза, град'
+                    const LABELS: Record<string, string> = {
+                        phase: 'Фаза, град',
+                        phaseDiff: 'Разность фаз, град',
+                        autocorrelation: 'Автокорреляция',
+                        distribution: 'Плотность распределения',
+                    }
+                    yLabel = LABELS[displayType] ?? 'Амплитуда'
                 } catch (e) {
                     rawData = {decodeError: String(e), response: data}
                 }

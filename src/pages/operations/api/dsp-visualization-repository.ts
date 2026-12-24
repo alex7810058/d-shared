@@ -59,17 +59,23 @@ const getDspVisualizationResponseSchema = z.object({
 export type VisualizationSeriesItem = z.infer<typeof seriesItemSchema>
 export type GetDspVisualizationResponse = z.infer<typeof getDspVisualizationResponseSchema>
 
+export type VisualizationKind =
+    | 'phase'
+    | 'phaseDifference'
+    | 'autocorrelation'
+    | 'density'
+
 export interface GetDspVisualizationParams {
     uid: number
     unitId: string
-    kind: 'phase' | 'phaseDifference'
-    options: {amplLevel: number}
+    kind: VisualizationKind
+    options: Record<string, unknown>
     records: DspRecord[]
 }
 
 /**
  * Получает special visualization одним запросом.
- * Поддерживаются kind: "phase" и "phaseDifference".
+ * Поддерживаются kind: "phase", "phaseDifference", "autocorrelation", "density".
  * Сборка не передаётся — визуализатор работает напрямую с исходными записями.
  */
 export function getDspVisualization(
