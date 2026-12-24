@@ -23,6 +23,7 @@ export function CalculationsGraphPanel({
     yLabel,
     rawData,
 }: GraphPanelProps) {
+    console.log('[GraphPanel] graphData:', graphData, 'rawData:', rawData, 'error:', error, 'isPending:', isPending)
     return (
         <div className="flex shrink-0 flex-col rounded-xl bg-white px-4 py-2 shadow-[0_1px_2px_rgb(0_0_0/0.1)]">
             <div className="flex shrink-0 items-center justify-between pb-2">

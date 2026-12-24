@@ -191,10 +191,12 @@ export function OperationsCalculationsTab() {
 
     if (activeMutation?.isSuccess) {
         const data = activeMutation.data
+        console.log('[Calculations] mutation success, lastAction:', lastAction, 'data:', data)
 
         if (lastAction === 'series') {
             const response = data as GetAcousticSeriesResponse
             const item = response.series[0]
+            console.log('[Calculations] series item:', item)
             if (item && item.sampleCount > 0) {
                 try {
                     const amplitudes = decodeFloatPayload(
@@ -203,6 +205,7 @@ export function OperationsCalculationsTab() {
                         item.sampleCount,
                         item.payloadSha256,
                     )
+                    console.log('[Calculations] decoded amplitudes length:', amplitudes.length)
                     graphData = {
                         axis: {
                             origin: item.axis.origin,
@@ -211,7 +214,9 @@ export function OperationsCalculationsTab() {
                         },
                         amplitudes,
                     }
+                    console.log('[Calculations] graphData set:', graphData)
                 } catch (e) {
+                    console.error('[Calculations] decode error:', e)
                     rawData = {decodeError: String(e), response: data}
                 }
             } else {

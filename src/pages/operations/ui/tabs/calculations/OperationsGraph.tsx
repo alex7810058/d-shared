@@ -37,12 +37,15 @@ export function OperationsGraph({
 }) {
     const container = useRef<HTMLDivElement>(null)
     const empty = series.amplitudes.length === 0
+    console.log('[OperationsGraph] render, empty:', empty, 'amplitudes.length:', series.amplitudes.length, 'axis:', series.axis)
 
     useEffect(() => {
+        console.log('[OperationsGraph] effect1, empty:', empty, 'container:', container.current)
         if (empty) return
         const element = container.current
         if (!element) return
         const chart = init(element)
+        console.log('[OperationsGraph] chart initialized')
         const observer = new ResizeObserver(() => chart.resize())
         observer.observe(element)
         chart.resize()
@@ -53,9 +56,11 @@ export function OperationsGraph({
     }, [empty])
 
     useEffect(() => {
+        console.log('[OperationsGraph] effect2, empty:', empty, 'container:', container.current)
         if (empty) return
         const element = container.current
         const chart = element && getInstanceByDom(element)
+        console.log('[OperationsGraph] effect2 chart:', chart)
         if (!chart) return
 
         const {axis, amplitudes} = series
