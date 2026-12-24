@@ -1,4 +1,5 @@
 import type {AssemblyRecord} from '@/pages/operations/model/assembly'
+import {Checkbox} from '@/shared/ui/checkbox'
 import {cn} from '@/shared/lib/utils'
 import {DataState} from '@/shared/ui/data-state'
 
@@ -11,7 +12,7 @@ interface CalculationsAssembliesPanelProps {
     onSelect: (id: number | null) => void
 }
 
-/** Правая панель «Сборки»: список сборок, одна выбрана или «без сборки». */
+/** Правая панель «Сборки»: список с чекбоксами, всегда выбрана не более одной. */
 export function CalculationsAssembliesPanel({
     assemblies,
     isPending,
@@ -20,6 +21,14 @@ export function CalculationsAssembliesPanel({
     selectedId,
     onSelect,
 }: CalculationsAssembliesPanelProps) {
+    function handleToggle(assembly: AssemblyRecord, checked: boolean) {
+        if (checked) {
+            onSelect(assembly.id)
+        } else if (selectedId === assembly.id) {
+            onSelect(null)
+        }
+    }
+
     return (
         <div>
             <div className="flex items-center justify-between rounded-tl-lg rounded-tr-lg bg-blue-20 px-4">
@@ -44,32 +53,30 @@ export function CalculationsAssembliesPanel({
                 )}
                 {!isPending && !isError && (
                     <ul className="space-y-1">
-                        <li>
-                            <button
-                                type="button"
-                                onClick={() => onSelect(null)}
-                                className={cn(
-                                    'w-full rounded-lg px-3 py-2 text-left text-sm transition-colors',
-                                    selectedId === null ? 'bg-blue-20' : 'hover:bg-gray-10',
-                                )}
-                            >
-                                Без сборки
-                            </button>
-                        </li>
+                        {assemblies.length === 0 && (
+                            <li className="p-2 text-sm text-gray-500 italic">
+                                Нет доступных сборок
+                            </li>
+                        )}
                         {assemblies.map((assembly) => {
-                            const active = assembly.id === selectedId
+                            const checked = assembly.id === selectedId
                             return (
                                 <li key={assembly.id}>
-                                    <button
-                                        type="button"
-                                        onClick={() => onSelect(assembly.id)}
+                                    <label
                                         className={cn(
-                                            'w-full rounded-lg px-3 py-2 text-left text-sm transition-colors',
-                                            active ? 'bg-blue-20' : 'hover:bg-gray-10',
+                                            'flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 transition-colors',
+                                            checked ? 'bg-blue-20' : 'hover:bg-gray-10',
                                         )}
                                     >
-                                        {assembly.name}
-                                    </button>
+                                        <Checkbox
+                                            checked={checked}
+                                            onCheckedChange={(v) =>
+                                                handleToggle(assembly, v === true)
+                                            }
+                                            aria-label={`Выбрать сборку ${assembly.name}`}
+                                        />
+                                        <span className="text-sm">{assembly.name}</span>
+                                    </label>
                                 </li>
                             )
                         })}

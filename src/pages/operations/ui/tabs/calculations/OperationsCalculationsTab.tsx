@@ -25,26 +25,8 @@ import {CalculationsAcousticsPanel} from './CalculationsAcousticsPanel'
 import {CalculationsDisplayPanel} from './CalculationsDisplayPanel'
 import {CalculationsAssembliesPanel} from './CalculationsAssembliesPanel'
 import {CalculationsStatePanel} from './CalculationsStatePanel'
-import {RequestLog, type RequestLogEntry} from './RequestLog'
 
 type LastAction = 'series' | 'dsp' | 'visualization' | null
-
-let logIdCounter = 0
-
-function makeLogEntry(
-    method: string,
-    direction: RequestLogEntry['direction'],
-    data: unknown,
-): RequestLogEntry {
-    logIdCounter += 1
-    return {
-        id: logIdCounter,
-        timestamp: new Date().toLocaleTimeString('ru-RU'),
-        method,
-        direction,
-        data,
-    }
-}
 
 function toSpectrumSeries(
     axis: {origin: number; step: number; unit: string},
@@ -74,9 +56,9 @@ export function OperationsCalculationsTab() {
 
     const [displayType, setDisplayType] = useState<DisplayType>('signal')
     const [selectedEntryKey, setSelectedEntryKey] = useState<string | null>(null)
+    const [checkedEntryKeys, setCheckedEntryKeys] = useState<Set<string>>(new Set())
     const [selectedAssemblyId, setSelectedAssemblyId] = useState<number | null>(null)
     const [lastAction, setLastAction] = useState<LastAction>(null)
-    const [logEntries, setLogEntries] = useState<RequestLogEntry[]>([])
 
     const selectedEntry = entries.find((e) => e.key === selectedEntryKey) ?? null
     const selectedAssembly =
@@ -115,10 +97,6 @@ export function OperationsCalculationsTab() {
 
     const startDisabled = selectedEntry === null || !actionEnabled
 
-    function addLog(entry: RequestLogEntry) {
-        setLogEntries((prev) => [...prev, entry])
-    }
-
     function handleStart() {
         if (selectedEntry === null || !isUnit) return
 
@@ -131,18 +109,11 @@ export function OperationsCalculationsTab() {
                 options: {amplLevel: 0.5},
                 records: [toDspSelector(selectedEntry)],
             }
-            addLog(makeLogEntry('getDspVisualization', 'request', requestData))
+            console.log('[API →] getDspVisualization', requestData)
             setLastAction('visualization')
             visualizationMutation.mutate(requestData, {
-                onSuccess: (data) =>
-                    addLog(makeLogEntry('getDspVisualization', 'response', data)),
-                onError: (err) =>
-                    addLog(
-                        makeLogEntry('getDspVisualization', 'error', {
-                            message: err.message,
-                            stack: err.stack,
-                        }),
-                    ),
+                onSuccess: (data) => console.log('[API ←] getDspVisualization', data),
+                onError: (err) => console.error('[API ✕] getDspVisualization', err),
             })
             return
         }
@@ -156,18 +127,11 @@ export function OperationsCalculationsTab() {
                 expectedRevision: selectedAssembly.revision,
                 entries: [selectedEntry],
             }
-            addLog(makeLogEntry('runDspAssembly', 'request', requestData))
+            console.log('[API →] runDspAssembly', requestData)
             setLastAction('dsp')
             dspMutation.mutate(requestData, {
-                onSuccess: (data) =>
-                    addLog(makeLogEntry('runDspAssembly', 'response', data)),
-                onError: (err) =>
-                    addLog(
-                        makeLogEntry('runDspAssembly', 'error', {
-                            message: err.message,
-                            stack: err.stack,
-                        }),
-                    ),
+                onSuccess: (data) => console.log('[API ←] runDspAssembly', data),
+                onError: (err) => console.error('[API ✕] runDspAssembly', err),
             })
             return
         }
@@ -179,18 +143,11 @@ export function OperationsCalculationsTab() {
             view: 'full' as const,
             records: [toSeriesSelector(selectedEntry)],
         }
-        addLog(makeLogEntry('getAcousticSeries', 'request', requestData))
+        console.log('[API →] getAcousticSeries', requestData)
         setLastAction('series')
         seriesMutation.mutate(requestData, {
-            onSuccess: (data) =>
-                addLog(makeLogEntry('getAcousticSeries', 'response', data)),
-            onError: (err) =>
-                addLog(
-                    makeLogEntry('getAcousticSeries', 'error', {
-                        message: err.message,
-                        stack: err.stack,
-                    }),
-                ),
+            onSuccess: (data) => console.log('[API ←] getAcousticSeries', data),
+            onError: (err) => console.error('[API ✕] getAcousticSeries', err),
         })
     }
 
@@ -283,7 +240,7 @@ export function OperationsCalculationsTab() {
         <TabsContent value="calculations" className="flex h-full w-full flex-col gap-4">
             <div className="min-h-0 flex-1">
                 <div className="flex h-full gap-4">
-                    <div className="flex min-w-0 min-h-0 flex-1 flex-col gap-2">
+                    <div className="flex min-w-0 min-h-0 flex-1 flex-col">
                         <CalculationsGraphPanel
                             onStart={handleStart}
                             startDisabled={startDisabled}
@@ -293,7 +250,6 @@ export function OperationsCalculationsTab() {
                             yLabel={yLabel}
                             rawData={rawData}
                         />
-                        <RequestLog entries={logEntries} />
                     </div>
 
                     <div className="flex h-full min-w-125 flex-col gap-2 rounded-xl bg-white px-4 py-2 shadow-[0_1px_2px_rgb(0_0_0/0.1)]">
@@ -301,6 +257,15 @@ export function OperationsCalculationsTab() {
                             entries={entries}
                             selectedKey={selectedEntryKey}
                             onSelect={setSelectedEntryKey}
+                            checkedKeys={checkedEntryKeys}
+                            onToggleCheck={(key, checked) => {
+                                setCheckedEntryKeys((prev) => {
+                                    const next = new Set(prev)
+                                    if (checked) next.add(key)
+                                    else next.delete(key)
+                                    return next
+                                })
+                            }}
                         />
 
                         <CalculationsDisplayPanel
