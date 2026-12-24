@@ -58,6 +58,8 @@ export function OperationsGraph({
                 Number.isFinite(amplitude) ? amplitude : null,
             ],
         )
+        console.log('[OperationsGraph] setOption data sample:', data.slice(0, 3), '... total:', data.length)
+        console.log('[OperationsGraph] non-null count:', data.filter((d) => d[1] !== null).length)
         const maxX =
             series.amplitudes.length > 0
                 ? series.origin + (series.amplitudes.length - 1) * series.step
@@ -97,11 +99,20 @@ export function OperationsGraph({
 
     if (empty) {
         return (
-            <div className="flex h-[clamp(18rem,50vh,35rem)] w-full items-center justify-center text-sm text-gray-500">
+            <div
+                style={{height: 'clamp(18rem, 50vh, 35rem)'}}
+                className="flex w-full items-center justify-center text-sm text-gray-500"
+            >
                 Нет данных для отображения
             </div>
         )
     }
 
-    return <div ref={container} className="h-[clamp(18rem,50vh,35rem)] w-full" />
+    return (
+        <div
+            ref={container}
+            style={{height: 'clamp(18rem, 50vh, 35rem)'}}
+            className="w-full"
+        />
+    )
 }
