@@ -1,0 +1,2565 @@
+[
+  {
+    "name": "Фильтрация по амплитуде",
+    "type": "Common",
+    "notes": "",
+    "typeCode": 0,
+    "formRules": [],
+    "imageIndex": 11,
+    "parameters": [
+      {
+        "key": "AmplLevel",
+        "type": "number",
+        "label": "Уровень фильтрации",
+        "default": 0,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 1000,
+          "min": 0,
+          "increment": 1,
+          "decimalPlaces": 3
+        }
+      }
+    ],
+    "processorId": "AmplFilter",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Common/AmplFilter.cs",
+        "sha256": "500EBD724C2C23DDE0889E2B7A3458E71B3033CD3CB7C3AA28DA4B354AC8C96C"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/AmplFilterDlg.cs",
+        "sha256": "064B0295532B3A80FFFBDD7F395AB450F00102B99B9B0B22B7D38CDB4A7CAC01"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/AmplFilterDlg.Designer.cs",
+        "sha256": "8C23541CE0DD7A1E5F3F6151B194BBF479DB75D6A1000D2897FEE08CDA640A48"
+      }
+    ],
+    "formDefaults": {
+      "AmplLevel": 0
+    },
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {
+      "AmplLevel": 0
+    },
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": true,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Восстановление сигнала",
+    "type": "Common",
+    "notes": "",
+    "typeCode": 0,
+    "formRules": [],
+    "imageIndex": 0,
+    "parameters": [],
+    "processorId": "CalcSignal",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Ordinary/CalcSignal.cs",
+        "sha256": "BCC4C54B0E6ABE92E5ECD03E94EACB96CD37AFD006653D3AD1E5181501FA0900"
+      }
+    ],
+    "formDefaults": {},
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {},
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": false,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Центрирование",
+    "type": "Common",
+    "notes": "",
+    "typeCode": 0,
+    "formRules": [],
+    "imageIndex": 1,
+    "parameters": [],
+    "processorId": "Center",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Common/Center.cs",
+        "sha256": "2F05551B02EEA7A0677660C59A208044DCC084B3380DD606FD175830E22A2859"
+      }
+    ],
+    "formDefaults": {},
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {},
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": false,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Область сигнала",
+    "type": "Common",
+    "notes": "При фиксированном конце изменение начала или длины сохраняет RightPoint; длина не меньше 1. RightPoint и FixRight — только поля формы.",
+    "typeCode": 0,
+    "formRules": [
+      {
+        "kind": "inclusiveRange",
+        "source": "CutRegionDlg.cs",
+        "formula": "RightPoint = LeftPoint + RegionSize - 1; RegionSize = RightPoint - LeftPoint + 1",
+        "leftKey": "LeftPoint",
+        "rightKey": "RightPoint",
+        "lengthKey": "RegionSize",
+        "fixRightKey": "FixRight"
+      }
+    ],
+    "imageIndex": 2,
+    "parameters": [
+      {
+        "key": "LeftPoint",
+        "type": "integer",
+        "label": "Начало",
+        "default": 0,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 100000000,
+          "min": 0,
+          "increment": 1,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "RegionSize",
+        "type": "integer",
+        "label": "Длина",
+        "default": 1600,
+        "required": true,
+        "persisted": true,
+        "suggestedValues": [
+          200,
+          400,
+          800,
+          1600,
+          2000,
+          3200,
+          4000,
+          6400,
+          8000,
+          12800,
+          16000,
+          25600,
+          32000,
+          51200,
+          64000
+        ],
+        "legacyNumericInput": {
+          "max": 100000000,
+          "min": 1,
+          "increment": 1,
+          "decimalPlaces": 0
+        }
+      }
+    ],
+    "processorId": "CutRegion",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Common/CutRegion.cs",
+        "sha256": "B4185B2F5AA657D436B691FD0C498A74DA48F1885A6CAB590095CFC70D71CDE9"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/CutRegionDlg.cs",
+        "sha256": "E3500EE1F892629F3AD003DDE873B49BE29816F38934A9EA311E8D479F4045F2"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/CutRegionDlg.Designer.cs",
+        "sha256": "C8A200ACC61102ECC9DEF8DD08765D706C1CD877A98AFBCD578F342D1BA780AF"
+      }
+    ],
+    "formDefaults": {
+      "LeftPoint": 0,
+      "RegionSize": 1600
+    },
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [
+      {
+        "key": "RightPoint",
+        "type": "integer",
+        "label": "Конец",
+        "default": 1599,
+        "persisted": false,
+        "enabledWhen": {
+          "key": "FixRight",
+          "equals": false
+        },
+        "legacyNumericInput": {
+          "max": 100000000,
+          "min": 0,
+          "increment": 1,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "FixRight",
+        "type": "boolean",
+        "label": "Фиксировать",
+        "default": false,
+        "persisted": false
+      }
+    ],
+    "legacyDefaults": {
+      "LeftPoint": 0,
+      "RegionSize": 1600
+    },
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": true,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Укоротить сигнал",
+    "type": "Common",
+    "notes": "Times — длительность вырезаемого участка в миллисекундах, а не коэффициент сокращения. IsFirst=true: отрезать начало.",
+    "typeCode": 0,
+    "formRules": [],
+    "imageIndex": 2,
+    "parameters": [
+      {
+        "key": "Times",
+        "type": "integer",
+        "unit": "ms",
+        "label": "Вырезать",
+        "default": 400,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 100000000,
+          "min": 0,
+          "increment": 1,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "IsFirst",
+        "type": "boolean",
+        "label": "С начала / С конца",
+        "default": true,
+        "required": true,
+        "persisted": true,
+        "trueLabel": "С начала",
+        "falseLabel": "С конца"
+      }
+    ],
+    "processorId": "CutSignal",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Common/CutSignal.cs",
+        "sha256": "C3B0967ECAA420621DBD84D15C5FD3CE4567EE60B0783CF5E1893FC271FE029A"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/CutSignalDlg.cs",
+        "sha256": "D097A7436A1B3C68804AF44584CDC795045AE5AF9DDA6750D30DEB4B7C754D73"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/CutSignalDlg.Designer.cs",
+        "sha256": "984560977F8CAF0168A6C18B4230476E6BA9D808DC718D304D3DB6841149C990"
+      }
+    ],
+    "formDefaults": {
+      "Times": 400,
+      "IsFirst": true
+    },
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {
+      "Times": 400,
+      "IsFirst": true
+    },
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": true,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Децимация",
+    "type": "Common",
+    "notes": "",
+    "typeCode": 0,
+    "formRules": [],
+    "imageIndex": 3,
+    "parameters": [
+      {
+        "key": "DecCoef",
+        "type": "integer",
+        "label": "Коэффициент децимации",
+        "default": 1,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 20,
+          "min": 1,
+          "increment": 1,
+          "decimalPlaces": 0
+        }
+      }
+    ],
+    "processorId": "Decimate",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Common/Decimate.cs",
+        "sha256": "10D7425E9E181F0A80519C5539CB2BDF257EDB10144CDFE29E70CB18F1FF51FE"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/DecimateDlg.cs",
+        "sha256": "7FEABE2725AA1F444C1D546F18DF0077277E01A9093D1AC833F95C276371429E"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/DecimateDlg.Designer.cs",
+        "sha256": "EA58C0459AA6525198E7EB2FC486B6D8C54BCF1DD54D6FE48464BC0E269237C8"
+      }
+    ],
+    "formDefaults": {
+      "DecCoef": 1
+    },
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {
+      "DecCoef": 1
+    },
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": true,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Дифференцирование",
+    "type": "Common",
+    "notes": "",
+    "typeCode": 0,
+    "formRules": [],
+    "imageIndex": 4,
+    "parameters": [],
+    "processorId": "Differentiate",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Common/Differentiate.cs",
+        "sha256": "89F4E83474C10C5B2DEAF4C3D3E1E7A8F87A59CAEC0A02575DA9A6124A1AA969"
+      }
+    ],
+    "formDefaults": {},
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {},
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": false,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Удвоение",
+    "type": "Common",
+    "notes": "",
+    "typeCode": 0,
+    "formRules": [],
+    "imageIndex": 1,
+    "parameters": [],
+    "processorId": "Doubling",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Common/Doubling.cs",
+        "sha256": "4029740A37700109356547488E170E0EFBD76AAC07C2232911E90A30490BAD45"
+      }
+    ],
+    "formDefaults": {},
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {},
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": false,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Огибающая",
+    "type": "Common",
+    "notes": "",
+    "typeCode": 0,
+    "formRules": [],
+    "imageIndex": 0,
+    "parameters": [
+      {
+        "key": "BandPassFreq",
+        "type": "integer",
+        "unit": "Hz",
+        "label": "Фильтр",
+        "default": 100,
+        "required": true,
+        "persisted": true,
+        "suggestedValues": [
+          100,
+          200,
+          500,
+          1000,
+          2000,
+          3000,
+          5000,
+          6000,
+          8000,
+          10000,
+          12000,
+          20000,
+          40000,
+          50000,
+          80000,
+          100000,
+          200000
+        ],
+        "legacyNumericInput": {
+          "max": 100000000,
+          "min": 1,
+          "increment": 500,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "BandOrder",
+        "type": "integer",
+        "label": "Порядок полосового фильтра",
+        "default": 6,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 100,
+          "min": 1,
+          "increment": 1,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "AllowCenter",
+        "type": "boolean",
+        "label": "Применять центрирование",
+        "default": true,
+        "required": true,
+        "persisted": true
+      }
+    ],
+    "processorId": "Envelope",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Common/Envelope.cs",
+        "sha256": "A83960717B3D69DEC1FDA9755AA7BD284796DC20D46D8DA170312254A75D0EC4"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/EnvelopeDlg.cs",
+        "sha256": "768FFA07FC4062596BE835236476357BA517C7F503748D29D1C39229471C9B78"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/EnvelopeDlg.Designer.cs",
+        "sha256": "800DD465891F0E4E943EB7FCA537CFDA8F0877CC74E4312B4A67AE327D3833E6"
+      }
+    ],
+    "formDefaults": {
+      "BandOrder": 6,
+      "AllowCenter": true,
+      "BandPassFreq": 100
+    },
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {
+      "BandOrder": 6,
+      "AllowCenter": true,
+      "BandPassFreq": 0
+    },
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": true,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Фильтрация",
+    "type": "Common",
+    "notes": "Сохраняются LowFreq и HighFreq, включая поля, недоступные в текущем режиме. Центр и относительная ширина — производные поля интерфейса. BandStop отсутствует в текущем Sadko.Dsp.",
+    "typeCode": 0,
+    "formRules": [
+      {
+        "key": "FilterBandMode",
+        "kind": "forceValue",
+        "when": {
+          "in": [
+            "LowPass",
+            "HighPass"
+          ],
+          "key": "FilterMode"
+        },
+        "value": "Border"
+      },
+      {
+        "kind": "filterBandConversion",
+        "source": "FilterEnums.cs",
+        "formulas": {
+          "lower": "CenterFreq / BandWidth",
+          "upper": "CenterFreq * BandWidth",
+          "width": "HighFreq / CenterFreq",
+          "center": "sqrt(LowFreq * HighFreq)"
+        },
+        "lowerKey": "LowFreq",
+        "upperKey": "HighFreq",
+        "widthKey": "BandWidth",
+        "centerKey": "CenterFreq"
+      }
+    ],
+    "imageIndex": 5,
+    "parameters": [
+      {
+        "key": "FilterType",
+        "type": "enum",
+        "label": "Тип фильтра",
+        "default": "Butter",
+        "options": [
+          {
+            "label": "Баттерворта",
+            "value": "Butter",
+            "legacyCode": 0
+          }
+        ],
+        "required": true,
+        "persisted": true,
+        "unsupportedOptions": [
+          {
+            "label": "Бесселя",
+            "value": "Bessel",
+            "legacyCode": 1,
+            "reasonCode": "DSP_FILTER_TYPE_UNSUPPORTED"
+          }
+        ]
+      },
+      {
+        "key": "FilterMode",
+        "type": "enum",
+        "label": "Режим",
+        "default": "LowPass",
+        "options": [
+          {
+            "label": "Нижних частот",
+            "value": "LowPass",
+            "legacyCode": 0
+          },
+          {
+            "label": "Верхних частот",
+            "value": "HighPass",
+            "legacyCode": 1
+          },
+          {
+            "label": "Полосовой",
+            "value": "BandPass",
+            "legacyCode": 2
+          }
+        ],
+        "required": true,
+        "persisted": true,
+        "unsupportedOptions": [
+          {
+            "label": "Режекторный",
+            "value": "BandStop",
+            "legacyCode": 3,
+            "reasonCode": "DSP_FILTER_MODE_UNSUPPORTED"
+          }
+        ]
+      },
+      {
+        "key": "Order",
+        "type": "integer",
+        "label": "Порядок фильтра",
+        "default": 6,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 100,
+          "min": 1,
+          "increment": 1,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "FilterBandMode",
+        "type": "enum",
+        "label": "Задавать полосу",
+        "default": "Border",
+        "options": [
+          {
+            "label": "По центру и ширине",
+            "value": "Center",
+            "legacyCode": 0
+          },
+          {
+            "label": "По границам",
+            "value": "Border",
+            "legacyCode": 1
+          }
+        ],
+        "required": true,
+        "persisted": true,
+        "visibleWhen": {
+          "in": [
+            "BandPass",
+            "BandStop"
+          ],
+          "key": "FilterMode"
+        },
+        "unsupportedOptions": []
+      },
+      {
+        "key": "LowFreq",
+        "type": "number",
+        "unit": "Hz",
+        "label": "Нижняя частота среза",
+        "default": 1000,
+        "required": true,
+        "persisted": true,
+        "enabledWhen": {
+          "key": "FilterMode",
+          "notEquals": "LowPass"
+        },
+        "visibleWhen": {
+          "key": "FilterBandMode",
+          "equals": "Border"
+        },
+        "legacyNumericInput": {
+          "max": 100000,
+          "min": 1,
+          "increment": 1,
+          "decimalPlaces": 1
+        }
+      },
+      {
+        "key": "HighFreq",
+        "type": "number",
+        "unit": "Hz",
+        "label": "Верхняя частота среза",
+        "default": 2000,
+        "required": true,
+        "persisted": true,
+        "enabledWhen": {
+          "key": "FilterMode",
+          "notEquals": "HighPass"
+        },
+        "visibleWhen": {
+          "key": "FilterBandMode",
+          "equals": "Border"
+        },
+        "legacyNumericInput": {
+          "max": 100000,
+          "min": 10,
+          "increment": 1,
+          "decimalPlaces": 1
+        }
+      }
+    ],
+    "processorId": "Filter",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Common/Filter.cs",
+        "sha256": "928808C5CD363200E6B2FC6240E782F3641ECE07000DAB451090DA5C29FB66BA"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/FilterDlg.cs",
+        "sha256": "3A01342EB291710E9CCBE27EFEB667B32C278050C484E0EBDD8853DFEAD81C99"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/FilterDlg.Designer.cs",
+        "sha256": "82E72D74E47F8C2E9002531E5BA39E65700B65977377AB9368D48D8100C85474"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/FilterEnums.cs",
+        "sha256": "8B3998D89019DB35144393AD5D3150B8A129C38C1E96897257A2DAF7BA6E0900"
+      }
+    ],
+    "formDefaults": {
+      "Order": 6,
+      "LowFreq": 1000,
+      "HighFreq": 2000,
+      "FilterMode": "LowPass",
+      "FilterType": "Butter",
+      "FilterBandMode": "Border"
+    },
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [
+      {
+        "key": "CenterFreq",
+        "type": "number",
+        "unit": "Hz",
+        "label": "Частота центра полосы",
+        "default": 1414.213562373095,
+        "persisted": false,
+        "visibleWhen": {
+          "key": "FilterBandMode",
+          "equals": "Center"
+        },
+        "legacyNumericInput": {
+          "max": 100000,
+          "min": 10,
+          "increment": 1,
+          "decimalPlaces": 1
+        }
+      },
+      {
+        "key": "BandWidth",
+        "type": "number",
+        "label": "Относительная ширина",
+        "default": 1.414213562373095,
+        "persisted": false,
+        "visibleWhen": {
+          "key": "FilterBandMode",
+          "equals": "Center"
+        },
+        "legacyNumericInput": {
+          "max": 100000,
+          "min": 0.001,
+          "increment": 1,
+          "decimalPlaces": 3
+        }
+      }
+    ],
+    "legacyDefaults": {
+      "Order": 6,
+      "LowFreq": 1000,
+      "HighFreq": 2000,
+      "FilterMode": "LowPass",
+      "FilterType": "Butter",
+      "FilterBandMode": "Border"
+    },
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": true,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Окно Ханна",
+    "type": "Common",
+    "notes": "",
+    "typeCode": 0,
+    "formRules": [],
+    "imageIndex": 6,
+    "parameters": [],
+    "processorId": "HannWindow",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Common/HannWindow.cs",
+        "sha256": "0F97D67ED102394B7D63B921F12785F325A62A66FB979E920B8C27EBE107405C"
+      }
+    ],
+    "formDefaults": {},
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {},
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": false,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Интегрирование",
+    "type": "Common",
+    "notes": "",
+    "typeCode": 0,
+    "formRules": [],
+    "imageIndex": 7,
+    "parameters": [],
+    "processorId": "Integrate",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Common/Integrate.cs",
+        "sha256": "9199C60134DEF1DEA2DB754AF8EFF29F633A205C374CEA1DFF665E1981705173"
+      }
+    ],
+    "formDefaults": {},
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {},
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": false,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Линейный масштаб",
+    "type": "Common",
+    "notes": "",
+    "typeCode": 0,
+    "formRules": [],
+    "imageIndex": 0,
+    "parameters": [],
+    "processorId": "LinScale",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Common/LinScale.cs",
+        "sha256": "C05E10722076A9D8C66C500636E0959F9029FD92BBAC0D0FC2094FDB5305F6EE"
+      }
+    ],
+    "formDefaults": {},
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {},
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": false,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Линейное детектирование",
+    "type": "Common",
+    "notes": "",
+    "typeCode": 0,
+    "formRules": [],
+    "imageIndex": 8,
+    "parameters": [],
+    "processorId": "LinearDetect",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Common/LinearDetect.cs",
+        "sha256": "EAAF800CF49E0778F27A3B3498D8D89310798085E3A95E7EAE5666A5EB4F6401"
+      }
+    ],
+    "formDefaults": {},
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {},
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": false,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Логарифмический масштаб",
+    "type": "Common",
+    "notes": "",
+    "typeCode": 0,
+    "formRules": [],
+    "imageIndex": 0,
+    "parameters": [],
+    "processorId": "LogScale",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Common/LogScale.cs",
+        "sha256": "80CA79C3DBEB46533227440FCD7819DE5E91EE847663B888EDEBBFEC6AC9AD7E"
+      }
+    ],
+    "formDefaults": {},
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {},
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": false,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Расчет сигнала",
+    "type": "Common",
+    "notes": "",
+    "typeCode": 0,
+    "formRules": [],
+    "imageIndex": 1,
+    "parameters": [
+      {
+        "key": "Freq",
+        "type": "integer",
+        "unit": "Hz",
+        "label": "Макс. частота",
+        "default": 1000,
+        "required": true,
+        "persisted": true,
+        "suggestedValues": [
+          100,
+          200,
+          500,
+          1000,
+          2000,
+          5000,
+          10000,
+          20000,
+          40000,
+          50000,
+          80000,
+          100000,
+          200000
+        ],
+        "legacyNumericInput": {
+          "max": 100000000,
+          "min": 1,
+          "increment": 500,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "Length",
+        "type": "integer",
+        "label": "Длина",
+        "default": 800,
+        "required": true,
+        "persisted": true,
+        "suggestedValues": [
+          400,
+          410,
+          800,
+          820,
+          1600,
+          1640,
+          3200,
+          3280,
+          6400,
+          6560,
+          12800,
+          25600
+        ],
+        "legacyNumericInput": {
+          "max": 100000000,
+          "min": 1,
+          "increment": 100,
+          "decimalPlaces": 0
+        }
+      }
+    ],
+    "processorId": "ModifySignal",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Common/ModifySignal.cs",
+        "sha256": "5EB1A7DDE7BD0697BFB9A4303239C1FA4528474B198C6908679320D80919EDA3"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/ModifySignalDlg.cs",
+        "sha256": "1CFE52C1FB640A9C00C19FD1BDDDDCA1C26896C5F8C23E9C7365F3BDCF1F7847"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/ModifySignalDlg.Designer.cs",
+        "sha256": "E91D423FCDE5E11510676AFDCE13778D41C698A3567191EF7082E6034AD178D9"
+      }
+    ],
+    "formDefaults": {
+      "Freq": 1000,
+      "Length": 800
+    },
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {
+      "Freq": 1000,
+      "Length": 800
+    },
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": true,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Обращение",
+    "type": "Common",
+    "notes": "",
+    "typeCode": 0,
+    "formRules": [],
+    "imageIndex": 0,
+    "parameters": [],
+    "processorId": "Negative",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Common/Negative.cs",
+        "sha256": "34157D441D9E50ECE0D7F70EACFC9A3A246BFDFDA1139F55BF31D62C3958A0A0"
+      }
+    ],
+    "formDefaults": {},
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {},
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": false,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Смещение Y",
+    "type": "Common",
+    "notes": "",
+    "typeCode": 0,
+    "formRules": [],
+    "imageIndex": 10,
+    "parameters": [
+      {
+        "key": "Offset",
+        "type": "number",
+        "label": "Смещение",
+        "default": 0,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 100000000,
+          "min": 0,
+          "increment": 0.05,
+          "decimalPlaces": 2
+        }
+      }
+    ],
+    "processorId": "OffsetY",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Common/OffsetY.cs",
+        "sha256": "A2FA201F10E369D4E182DF3C606B64830AE535820B8D12D4185F8EC726C387FA"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/OffsetDlg.cs",
+        "sha256": "D747A7922EA8ADAD366887FF542F921160E8DA8FDB573ABEF1A70BC1BBD52916"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/OffsetDlg.Designer.cs",
+        "sha256": "4375E11CF79FE432850136881FFFDF2C2ECE048B12CA21B0349E709A6E80C84C"
+      }
+    ],
+    "formDefaults": {
+      "Offset": 0
+    },
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {
+      "Offset": 0
+    },
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": true,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "СКЗ",
+    "type": "Common",
+    "notes": "",
+    "typeCode": 0,
+    "formRules": [],
+    "imageIndex": 6,
+    "parameters": [],
+    "processorId": "Rms10",
+    "sourceFiles": [
+      {
+        "path": "DSP.AdditionalProcs/Rms10.cs",
+        "sha256": "9C8009E76321739C7AAB0C0B69B62DFA3BE57C31DE1B1761BE3E095996BA1371"
+      }
+    ],
+    "formDefaults": {},
+    "legacyModule": "DSP.AdditionalProcs",
+    "formOnlyFields": [],
+    "legacyDefaults": {},
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": false,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Масштабирование",
+    "type": "Common",
+    "notes": "",
+    "typeCode": 0,
+    "formRules": [],
+    "imageIndex": 10,
+    "parameters": [
+      {
+        "key": "ScaleCoef",
+        "type": "number",
+        "label": "Коэффициент масштабирования",
+        "default": 1,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 100000000,
+          "min": 0,
+          "increment": 0.05,
+          "decimalPlaces": 2
+        }
+      }
+    ],
+    "processorId": "Scale",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Common/Scale.cs",
+        "sha256": "D36FD11A417F07758C651A1890592D36C8EC1D2664D304EC6FE0DC954D6543E9"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/ScaleDlg.cs",
+        "sha256": "FCEDF10D911DE9A3CDD8C2536EE2AB2C506E61F803D301F07962B3AF8A03DFD1"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/ScaleDlg.Designer.cs",
+        "sha256": "7B8A2F9960CA20CC5479F88F5BB95093C74736C2C3308ADBA11210FBF0FD8654"
+      }
+    ],
+    "formDefaults": {
+      "ScaleCoef": 1
+    },
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {
+      "ScaleCoef": 1
+    },
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": true,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Сканирующее окно",
+    "type": "Common",
+    "notes": "",
+    "typeCode": 0,
+    "formRules": [],
+    "imageIndex": 6,
+    "parameters": [],
+    "processorId": "ScanWindow",
+    "sourceFiles": [
+      {
+        "path": "DSP.AdditionalProcs/ScanWindow.cs",
+        "sha256": "E563414CB4B842D972D0012702D3822CF78127FBA7F4CE0CEE25713E3F426DEC"
+      }
+    ],
+    "formDefaults": {},
+    "legacyModule": "DSP.AdditionalProcs",
+    "formOnlyFields": [],
+    "legacyDefaults": {},
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": false,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Дополнение нулями",
+    "type": "Common",
+    "notes": "",
+    "typeCode": 0,
+    "formRules": [],
+    "imageIndex": 1,
+    "parameters": [
+      {
+        "key": "FullSize",
+        "type": "integer",
+        "label": "Длина результата",
+        "default": 65536,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 100000000,
+          "min": 1,
+          "increment": 1,
+          "decimalPlaces": 0
+        }
+      }
+    ],
+    "processorId": "ZeroFill",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Common/ZeroFill.cs",
+        "sha256": "3412F71BB8B8731C24A87783CE388232E51A1B1940CF5F0D9D176F9D057F3762"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/ZeroFillDlg.cs",
+        "sha256": "C7E7C2BDF8C0C014C1CBCD278A7A82789DFAF80D43ACFEB33107552E604C9D0D"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/ZeroFillDlg.Designer.cs",
+        "sha256": "88B4FEDA8AC53E7D883430175D51B6D2AD44851460E1602AD021338F2426B570"
+      }
+    ],
+    "formDefaults": {
+      "FullSize": 65536
+    },
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {
+      "FullSize": 65536
+    },
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": true,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Расчет спектра",
+    "type": "Ordinary",
+    "notes": "",
+    "typeCode": 1,
+    "formRules": [],
+    "imageIndex": 12,
+    "parameters": [],
+    "processorId": "CalcSpectr",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Ordinary/CalcSpectr.cs",
+        "sha256": "D79781547D57A763DF34F26E3B0462B7038D51DAD0552AA669F58E08AB476F08"
+      }
+    ],
+    "formDefaults": {},
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {},
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": false,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Прямой спектр",
+    "type": "Ordinary",
+    "notes": "SpectrInfo в конструкторе null; при открытии формы оригинал заполняет первыми значениями списков. Списки — подсказки, числовой ввод разрешён.",
+    "typeCode": 1,
+    "formRules": [],
+    "imageIndex": 12,
+    "parameters": [
+      {
+        "key": "AllowCenter",
+        "type": "boolean",
+        "label": "Применять центрирование",
+        "default": true,
+        "required": true,
+        "persisted": true
+      },
+      {
+        "key": "AllowLowFilter",
+        "type": "boolean",
+        "label": "Применять фильтр нижних частот",
+        "default": true,
+        "required": true,
+        "persisted": true
+      },
+      {
+        "key": "FilterOrder",
+        "type": "integer",
+        "label": "Порядок фильтра",
+        "default": 6,
+        "required": true,
+        "persisted": true,
+        "enabledWhen": {
+          "key": "AllowLowFilter",
+          "equals": true
+        },
+        "legacyNumericInput": {
+          "max": 100,
+          "min": 1,
+          "increment": 1,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "AllowDecimate",
+        "type": "boolean",
+        "label": "Применять децимацию",
+        "default": true,
+        "required": true,
+        "persisted": true
+      },
+      {
+        "key": "AllowZeroFill",
+        "type": "boolean",
+        "label": "Применять дозаполнение нулями",
+        "default": true,
+        "required": true,
+        "persisted": true
+      },
+      {
+        "key": "AllowHannWindow",
+        "type": "boolean",
+        "label": "Применять окно Ханна",
+        "default": true,
+        "required": true,
+        "persisted": true
+      },
+      {
+        "key": "SpectrInfo.UpperFreq",
+        "type": "integer",
+        "unit": "Hz",
+        "label": "Макс. частота",
+        "default": 100,
+        "required": true,
+        "persisted": true,
+        "suggestedValues": [
+          100,
+          200,
+          500,
+          1000,
+          2000,
+          5000,
+          10000,
+          20000,
+          40000,
+          50000,
+          80000,
+          100000,
+          200000
+        ],
+        "legacyNumericInput": {
+          "max": 100000000,
+          "min": 1,
+          "increment": 500,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "SpectrInfo.Length",
+        "type": "integer",
+        "label": "Длина спектра",
+        "default": 400,
+        "required": true,
+        "persisted": true,
+        "suggestedValues": [
+          400,
+          410,
+          800,
+          820,
+          1600,
+          1640,
+          3200,
+          3280,
+          6400,
+          6560,
+          12800,
+          25600
+        ],
+        "legacyNumericInput": {
+          "max": 100000000,
+          "min": 1,
+          "increment": 100,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "SpectrInfo.NumAverages",
+        "type": "integer",
+        "label": "Усреднений",
+        "default": 1,
+        "required": true,
+        "persisted": true,
+        "suggestedValues": [
+          1,
+          2,
+          4,
+          8,
+          16
+        ],
+        "legacyNumericInput": {
+          "max": 100,
+          "min": 1,
+          "increment": 1,
+          "decimalPlaces": 0
+        }
+      }
+    ],
+    "processorId": "OrdSpectr",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Ordinary/OrdSpectr.cs",
+        "sha256": "BFACC69C1C6162ED67BD2179B290923F4D4E64140884DD03957EA199DAB3CF62"
+      },
+      {
+        "path": "Processors/DSP.Processors/Ordinary/OrdSpectrDlg.cs",
+        "sha256": "F59D204F5BC79E377C66E38AD0A0DF322640970593FA13E2BA167DE01F41CA1C"
+      },
+      {
+        "path": "Processors/DSP.Processors/Ordinary/OrdSpectrDlg.Designer.cs",
+        "sha256": "A76A6B636DF7F5B095BF25CA8AB0B4698FF5D21320248C4417D6FD55E09ABF62"
+      },
+      {
+        "path": "DSP.DataService/SpectrInfo.cs",
+        "sha256": "8B2D3B9815D118CFE782B59FB947E1F973638680EFAA49C9CE49BBE7E94C1492"
+      }
+    ],
+    "formDefaults": {
+      "SpectrInfo": {
+        "Length": 400,
+        "UpperFreq": 100,
+        "NumAverages": 1
+      },
+      "AllowCenter": true,
+      "FilterOrder": 6,
+      "AllowDecimate": true,
+      "AllowZeroFill": true,
+      "AllowLowFilter": true,
+      "AllowHannWindow": true
+    },
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {
+      "SpectrInfo": null,
+      "AllowCenter": true,
+      "FilterOrder": 6,
+      "AllowDecimate": true,
+      "AllowZeroFill": true,
+      "AllowLowFilter": true,
+      "AllowHannWindow": true
+    },
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": true,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Фазовый спектр",
+    "type": "Phase",
+    "notes": "",
+    "typeCode": 2,
+    "formRules": [],
+    "imageIndex": 0,
+    "parameters": [],
+    "processorId": "PhaseSpectr",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Phase/PhaseSpectr.cs",
+        "sha256": "FA10754C256F38E3F71E2346831F100E86B1E15D6E9C24FEB0DF4DAE9AD1AD3F"
+      }
+    ],
+    "formDefaults": {},
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {},
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": false,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Нормализация огибающей",
+    "type": "Rounded",
+    "notes": "",
+    "typeCode": 3,
+    "formRules": [],
+    "imageIndex": 9,
+    "parameters": [],
+    "processorId": "Normalize",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Rounded/Normalize.cs",
+        "sha256": "83985E932F71F646E320C04E16E74D2DF23EA1A654230F030DC50F794FA50415"
+      }
+    ],
+    "formDefaults": {},
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {},
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": false,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Спектр огибающей",
+    "type": "Rounded",
+    "notes": "SpectrInfo в конструкторе null; при открытии формы оригинал заполняет первыми значениями списков. Списки — подсказки, числовой ввод разрешён.",
+    "typeCode": 3,
+    "formRules": [],
+    "imageIndex": 0,
+    "parameters": [
+      {
+        "key": "BandPassFreq",
+        "type": "integer",
+        "unit": "Hz",
+        "label": "Фильтр",
+        "default": 100,
+        "required": true,
+        "persisted": true,
+        "suggestedValues": [
+          100,
+          200,
+          500,
+          1000,
+          2000,
+          3000,
+          5000,
+          6000,
+          8000,
+          10000,
+          12000,
+          20000,
+          40000,
+          50000,
+          80000,
+          100000,
+          200000
+        ],
+        "legacyNumericInput": {
+          "max": 100000000,
+          "min": 1,
+          "increment": 500,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "BandOrder",
+        "type": "integer",
+        "label": "Порядок полосового фильтра",
+        "default": 6,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 100,
+          "min": 1,
+          "increment": 1,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "AllowCenter",
+        "type": "boolean",
+        "label": "Применять центрирование",
+        "default": true,
+        "required": true,
+        "persisted": true
+      },
+      {
+        "key": "AllowLowFilter",
+        "type": "boolean",
+        "label": "Применять фильтр нижних частот",
+        "default": true,
+        "required": true,
+        "persisted": true
+      },
+      {
+        "key": "FilterOrder",
+        "type": "integer",
+        "label": "Порядок фильтра",
+        "default": 6,
+        "required": true,
+        "persisted": true,
+        "enabledWhen": {
+          "key": "AllowLowFilter",
+          "equals": true
+        },
+        "legacyNumericInput": {
+          "max": 100,
+          "min": 1,
+          "increment": 1,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "AllowDecimate",
+        "type": "boolean",
+        "label": "Применять децимацию",
+        "default": true,
+        "required": true,
+        "persisted": true
+      },
+      {
+        "key": "AllowZeroFill",
+        "type": "boolean",
+        "label": "Применять дозаполнение нулями",
+        "default": true,
+        "required": true,
+        "persisted": true
+      },
+      {
+        "key": "AllowHannWindow",
+        "type": "boolean",
+        "label": "Применять окно Ханна",
+        "default": true,
+        "required": true,
+        "persisted": true
+      },
+      {
+        "key": "SpectrInfo.UpperFreq",
+        "type": "integer",
+        "unit": "Hz",
+        "label": "Макс. частота",
+        "default": 100,
+        "required": true,
+        "persisted": true,
+        "suggestedValues": [
+          100,
+          200,
+          500,
+          1000,
+          1250,
+          2000,
+          2500,
+          5000,
+          7500,
+          10000,
+          15000,
+          20000,
+          40000,
+          50000,
+          80000,
+          100000,
+          200000
+        ],
+        "legacyNumericInput": {
+          "max": 100000000,
+          "min": 1,
+          "increment": 500,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "SpectrInfo.Length",
+        "type": "integer",
+        "label": "Длина спектра",
+        "default": 400,
+        "required": true,
+        "persisted": true,
+        "suggestedValues": [
+          400,
+          410,
+          800,
+          820,
+          1600,
+          1640,
+          3200,
+          3280,
+          6400,
+          6560,
+          12800,
+          25600
+        ],
+        "legacyNumericInput": {
+          "max": 100000000,
+          "min": 1,
+          "increment": 100,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "SpectrInfo.NumAverages",
+        "type": "integer",
+        "label": "Усреднений",
+        "default": 1,
+        "required": true,
+        "persisted": true,
+        "suggestedValues": [
+          1,
+          2,
+          4,
+          8,
+          16
+        ],
+        "legacyNumericInput": {
+          "max": 100,
+          "min": 1,
+          "increment": 1,
+          "decimalPlaces": 0
+        }
+      }
+    ],
+    "processorId": "RoundedSpectr",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Rounded/RoundedSpectr.cs",
+        "sha256": "C85608CC5B82614CFE5D8A2EB1C0F326A08E3AA7BF80839A31FC9002589A2C08"
+      },
+      {
+        "path": "Processors/DSP.Processors/Rounded/RoundedSpectrDlg.cs",
+        "sha256": "A8E50837D08295B8796D591A72750D8A28D2EBDBA6BD62E4AA87EBBFD108955C"
+      },
+      {
+        "path": "Processors/DSP.Processors/Rounded/RoundedSpectrDlg.Designer.cs",
+        "sha256": "26E04ECBDE12172EA85A4884F4E069C10DB9F76FD114D84E26C2EE417BA2C937"
+      },
+      {
+        "path": "DSP.DataService/SpectrInfo.cs",
+        "sha256": "8B2D3B9815D118CFE782B59FB947E1F973638680EFAA49C9CE49BBE7E94C1492"
+      }
+    ],
+    "formDefaults": {
+      "BandOrder": 6,
+      "SpectrInfo": {
+        "Length": 400,
+        "UpperFreq": 100,
+        "NumAverages": 1
+      },
+      "AllowCenter": true,
+      "FilterOrder": 6,
+      "BandPassFreq": 100,
+      "AllowDecimate": true,
+      "AllowZeroFill": true,
+      "AllowLowFilter": true,
+      "AllowHannWindow": true
+    },
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {
+      "BandOrder": 6,
+      "SpectrInfo": null,
+      "AllowCenter": true,
+      "FilterOrder": 6,
+      "BandPassFreq": 0,
+      "AllowDecimate": true,
+      "AllowZeroFill": true,
+      "AllowLowFilter": true,
+      "AllowHannWindow": true
+    },
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": true,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Расчет скаляров",
+    "type": "Scalar",
+    "notes": "Оригинальный конструктор задаёт Bessel. В новой форме тип не выбран; требуется явный выбор Butter. Undefined — оригинальный режим, не подменять Rms. При Order=0 исходный код пропускает фильтрацию, но штатная форма задаёт минимум 1.",
+    "typeCode": 4,
+    "formRules": [],
+    "imageIndex": 0,
+    "parameters": [
+      {
+        "key": "ScalarMode",
+        "type": "enum",
+        "label": "Тип скаляра",
+        "default": "Undefined",
+        "options": [
+          {
+            "label": "Не определен",
+            "value": "Undefined",
+            "legacyCode": 0
+          },
+          {
+            "label": "Мат.ожидание",
+            "value": "ExpectedValue",
+            "legacyCode": 1
+          },
+          {
+            "label": "СКЗ",
+            "value": "Rms",
+            "legacyCode": 2
+          },
+          {
+            "label": "Эксцесс",
+            "value": "Excess",
+            "legacyCode": 3
+          },
+          {
+            "label": "Пик-фактор",
+            "value": "PeakFactor",
+            "legacyCode": 4
+          },
+          {
+            "label": "Пик",
+            "value": "Peak",
+            "legacyCode": 5
+          },
+          {
+            "label": "Размах",
+            "value": "Scope",
+            "legacyCode": 6
+          }
+        ],
+        "required": true,
+        "persisted": true,
+        "unsupportedOptions": []
+      },
+      {
+        "key": "FilterType",
+        "type": "enum",
+        "label": "Тип фильтра",
+        "default": null,
+        "options": [
+          {
+            "label": "Баттерворта",
+            "value": "Butter",
+            "legacyCode": 0
+          }
+        ],
+        "required": true,
+        "persisted": true,
+        "unsupportedOptions": [
+          {
+            "label": "Бесселя",
+            "value": "Bessel",
+            "legacyCode": 1,
+            "reasonCode": "DSP_FILTER_TYPE_UNSUPPORTED"
+          }
+        ],
+        "requiresExplicitChoice": true
+      },
+      {
+        "key": "Order",
+        "type": "integer",
+        "label": "Порядок фильтра",
+        "default": 5,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 100,
+          "min": 1,
+          "increment": 1,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "LowFreq",
+        "type": "number",
+        "unit": "Hz",
+        "label": "Нижняя частота среза",
+        "default": 5000,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 1000000,
+          "min": 0,
+          "increment": 500,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "HighFreq",
+        "type": "number",
+        "unit": "Hz",
+        "label": "Верхняя частота среза",
+        "default": 10000,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 1000000,
+          "min": 0,
+          "increment": 500,
+          "decimalPlaces": 0
+        }
+      }
+    ],
+    "processorId": "CalcScalar",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Scalar/CalcScalar.cs",
+        "sha256": "3B5EF2F959DE0BAF89FB2F263BF3C86FA89EEEB6173EDACBE0F8B93B3E91C097"
+      },
+      {
+        "path": "Processors/DSP.Processors/Scalar/CalcScalarDlg.cs",
+        "sha256": "D54BBA15DE91A4660EBC65BAFD69628DEC49AB79E24D54D6FBB9980FF8610EF9"
+      },
+      {
+        "path": "Processors/DSP.Processors/Scalar/CalcScalarDlg.Designer.cs",
+        "sha256": "62A10317F860462B9BACD9246C3F4BAB1A19B71DD2C83AB2A2F9C6C330734D04"
+      },
+      {
+        "path": "Processors/DSP.Processors/Scalar/ScalarMode.cs",
+        "sha256": "26CB1D2C96DF4875A151888193D928733F21C43AF56F129EA2669F7DC663928E"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/FilterEnums.cs",
+        "sha256": "8B3998D89019DB35144393AD5D3150B8A129C38C1E96897257A2DAF7BA6E0900"
+      }
+    ],
+    "formDefaults": {
+      "Order": 5,
+      "LowFreq": 5000,
+      "HighFreq": 10000,
+      "FilterType": null,
+      "ScalarMode": "Undefined"
+    },
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {
+      "Order": 5,
+      "LowFreq": 5000,
+      "HighFreq": 10000,
+      "FilterType": "Bessel",
+      "ScalarMode": "Undefined"
+    },
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": true,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Клиппирование",
+    "type": "Scalar",
+    "notes": "Оригинальный конструктор задаёт Bessel. В новой форме тип не выбран; требуется явный выбор Butter. Относительная уставка хранится как множитель СКЗ, не проценты.",
+    "typeCode": 4,
+    "formRules": [],
+    "imageIndex": 6,
+    "parameters": [
+      {
+        "key": "ClippingType",
+        "type": "enum",
+        "label": "Тип параметра",
+        "default": "Count",
+        "options": [
+          {
+            "label": "Количество",
+            "value": "Count",
+            "legacyCode": 0
+          },
+          {
+            "label": "Энергия",
+            "value": "Energy",
+            "legacyCode": 1
+          }
+        ],
+        "required": true,
+        "persisted": true,
+        "unsupportedOptions": []
+      },
+      {
+        "key": "FilterType",
+        "type": "enum",
+        "label": "Тип фильтра",
+        "default": null,
+        "options": [
+          {
+            "label": "Баттерворта",
+            "value": "Butter",
+            "legacyCode": 0
+          }
+        ],
+        "required": true,
+        "persisted": true,
+        "unsupportedOptions": [
+          {
+            "label": "Бесселя",
+            "value": "Bessel",
+            "legacyCode": 1,
+            "reasonCode": "DSP_FILTER_TYPE_UNSUPPORTED"
+          }
+        ],
+        "requiresExplicitChoice": true
+      },
+      {
+        "key": "Order",
+        "type": "integer",
+        "label": "Порядок фильтра",
+        "default": 6,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 100,
+          "min": 1,
+          "increment": 1,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "LowFreq",
+        "type": "number",
+        "unit": "Hz",
+        "label": "Нижняя частота среза",
+        "default": 1000,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 1000000,
+          "min": 0,
+          "increment": 500,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "HighFreq",
+        "type": "number",
+        "unit": "Hz",
+        "label": "Верхняя частота среза",
+        "default": 2000,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 1000000,
+          "min": 0,
+          "increment": 500,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "SetpointType",
+        "type": "enum",
+        "label": "Тип уставки",
+        "default": "Relative",
+        "options": [
+          {
+            "label": "Абсолютный",
+            "value": "Absolute",
+            "legacyCode": 0
+          },
+          {
+            "label": "Относительно СКЗ",
+            "value": "Relative",
+            "legacyCode": 1
+          }
+        ],
+        "required": true,
+        "persisted": true,
+        "unsupportedOptions": []
+      },
+      {
+        "key": "Setpoint",
+        "type": "number",
+        "label": "Значение уставки",
+        "default": 1,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 1000000000,
+          "min": 0,
+          "increment": 0.1,
+          "decimalPlaces": 4
+        }
+      },
+      {
+        "key": "Norm",
+        "type": "number",
+        "label": "Нормирующий множитель",
+        "default": 1,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 1000000000,
+          "min": 0,
+          "increment": 0.1,
+          "decimalPlaces": 4
+        }
+      }
+    ],
+    "processorId": "Clipping",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Common/Clipping.cs",
+        "sha256": "9D264F27B86863E46712B0EFA18308EC7F9A5E86627F8E3FF766C98A1D0D9EE4"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/ClippingDlg.cs",
+        "sha256": "5102948EBC1060F70C88B9EF78D3CFCAC4AC82C3AF09B6650D2BEECFFDE80666"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/ClippingDlg.Designer.cs",
+        "sha256": "899A5E621AD51D0CD09CCDEA89BD33E356DF01F4ACB38B2CCB3D3841ABA799E7"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/ClippingTypes.cs",
+        "sha256": "7B2E12532CCF194519305B0F0774E43B9D5FA937DDEAC1D616AB78C0DC6AE391"
+      },
+      {
+        "path": "Processors/DSP.Processors/Common/FilterEnums.cs",
+        "sha256": "8B3998D89019DB35144393AD5D3150B8A129C38C1E96897257A2DAF7BA6E0900"
+      }
+    ],
+    "formDefaults": {
+      "Norm": 1,
+      "Order": 6,
+      "LowFreq": 1000,
+      "HighFreq": 2000,
+      "Setpoint": 1,
+      "FilterType": null,
+      "ClippingType": "Count",
+      "SetpointType": "Relative"
+    },
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {
+      "Norm": 1,
+      "Order": 6,
+      "LowFreq": 1000,
+      "HighFreq": 2000,
+      "Setpoint": 1,
+      "FilterType": "Bessel",
+      "ClippingType": "Count",
+      "SetpointType": "Relative"
+    },
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": true,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Гармоники оборотной частоты",
+    "type": "Scalar",
+    "notes": "",
+    "typeCode": 4,
+    "formRules": [],
+    "imageIndex": 0,
+    "parameters": [
+      {
+        "key": "HarmNo",
+        "type": "integer",
+        "label": "Номер гармоники",
+        "default": 1,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 100,
+          "min": 1,
+          "increment": 1,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "LBound",
+        "type": "number",
+        "unit": "Hz",
+        "label": "Левая граница",
+        "default": 0,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 1000000,
+          "min": 0,
+          "increment": 5,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "RBound",
+        "type": "number",
+        "unit": "Hz",
+        "label": "Правая граница",
+        "default": 50,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 1000000,
+          "min": 0,
+          "increment": 5,
+          "decimalPlaces": 0
+        }
+      }
+    ],
+    "processorId": "Harmonic",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Scalar/Harmonic.cs",
+        "sha256": "93B9A31F9F3AAD45CA5C39766BFEAD391593F4566153FA9AC4520E5B607A08BE"
+      },
+      {
+        "path": "Processors/DSP.Processors/Scalar/HarmonicDlg.cs",
+        "sha256": "78013E91F7B5BA8686C765511A68B38B971E71923EF64F3F4E9F76E2710F77DA"
+      },
+      {
+        "path": "Processors/DSP.Processors/Scalar/HarmonicDlg.Designer.cs",
+        "sha256": "CAF81BB279B0B7C4C6AF570B2F7BB45D33A84F8BD81CEDDBFF878777D9A496E1"
+      }
+    ],
+    "formDefaults": {
+      "HarmNo": 1,
+      "LBound": 0,
+      "RBound": 50
+    },
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {
+      "HarmNo": 1,
+      "LBound": 0,
+      "RBound": 50
+    },
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": true,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Пик-фактор",
+    "type": "Scalar",
+    "notes": "",
+    "typeCode": 4,
+    "formRules": [],
+    "imageIndex": 0,
+    "parameters": [],
+    "processorId": "PeakFactor",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Scalar/PeakFactor.cs",
+        "sha256": "F169AFD8C73E2EF3605925DA233E1B823BD95132BB4B8FA2B7064B183DA079D6"
+      }
+    ],
+    "formDefaults": {},
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {},
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": false,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Фаза на гармонике",
+    "type": "Scalar",
+    "notes": "",
+    "typeCode": 4,
+    "formRules": [],
+    "imageIndex": 8,
+    "parameters": [
+      {
+        "key": "HarmNo",
+        "type": "integer",
+        "label": "Номер гармоники",
+        "default": 1,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 100,
+          "min": 1,
+          "increment": 1,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "LBound",
+        "type": "number",
+        "unit": "Hz",
+        "label": "Левая граница",
+        "default": 0,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 1000000,
+          "min": 0,
+          "increment": 5,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "RBound",
+        "type": "number",
+        "unit": "Hz",
+        "label": "Правая граница",
+        "default": 50,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 1000000,
+          "min": 0,
+          "increment": 5,
+          "decimalPlaces": 0
+        }
+      }
+    ],
+    "processorId": "Phase",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Scalar/Phase.cs",
+        "sha256": "CB46165AB38864D1CBE4511706B8F0AB627980D2A866B12CE1D5E286FA07C80C"
+      },
+      {
+        "path": "Processors/DSP.Processors/Scalar/HarmonicDlg.cs",
+        "sha256": "78013E91F7B5BA8686C765511A68B38B971E71923EF64F3F4E9F76E2710F77DA"
+      },
+      {
+        "path": "Processors/DSP.Processors/Scalar/HarmonicDlg.Designer.cs",
+        "sha256": "CAF81BB279B0B7C4C6AF570B2F7BB45D33A84F8BD81CEDDBFF878777D9A496E1"
+      }
+    ],
+    "formDefaults": {
+      "HarmNo": 1,
+      "LBound": 0,
+      "RBound": 50
+    },
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {
+      "HarmNo": 1,
+      "LBound": 0,
+      "RBound": 50
+    },
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": true,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Оборотная частота",
+    "type": "Scalar",
+    "notes": "",
+    "typeCode": 4,
+    "formRules": [],
+    "imageIndex": 0,
+    "parameters": [
+      {
+        "key": "LBound",
+        "type": "number",
+        "unit": "Hz",
+        "label": "Левая граница",
+        "default": 0,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 1000000,
+          "min": 0,
+          "increment": 5,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "RBound",
+        "type": "number",
+        "unit": "Hz",
+        "label": "Правая граница",
+        "default": 50,
+        "required": true,
+        "persisted": true,
+        "legacyNumericInput": {
+          "max": 1000000,
+          "min": 0,
+          "increment": 5,
+          "decimalPlaces": 0
+        }
+      }
+    ],
+    "processorId": "SpinFreq",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Scalar/SpinFreq.cs",
+        "sha256": "7CA28E50310079E9711DECDBBDE08C14786243553386DC5E71FA34B6784D095B"
+      },
+      {
+        "path": "Processors/DSP.Processors/Scalar/SpinFreqDlg.cs",
+        "sha256": "F59532BB2CCCF9B3A57744C862A5442217EFE431A2A1E36825B628F55E65898E"
+      },
+      {
+        "path": "Processors/DSP.Processors/Scalar/SpinFreqDlg.Designer.cs",
+        "sha256": "0905E51674CE83480DDFEDDF698CF4748A86BAE11D26953E4CD84198D52D0881"
+      }
+    ],
+    "formDefaults": {
+      "LBound": 0,
+      "RBound": 50
+    },
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {
+      "LBound": 0,
+      "RBound": 50
+    },
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": true,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Полный спектр. Конфиг.",
+    "type": "Full",
+    "notes": "SpectrInfo в конструкторе null; при открытии формы оригинал заполняет первыми значениями списков. Списки — подсказки, числовой ввод разрешён.",
+    "typeCode": 5,
+    "formRules": [],
+    "imageIndex": 19,
+    "parameters": [
+      {
+        "key": "AllowCenter",
+        "type": "boolean",
+        "label": "Применять центрирование",
+        "default": true,
+        "required": true,
+        "persisted": true
+      },
+      {
+        "key": "AllowLowFilter",
+        "type": "boolean",
+        "label": "Применять фильтр нижних частот",
+        "default": true,
+        "required": true,
+        "persisted": true
+      },
+      {
+        "key": "FilterOrder",
+        "type": "integer",
+        "label": "Порядок фильтра",
+        "default": 6,
+        "required": true,
+        "persisted": true,
+        "enabledWhen": {
+          "key": "AllowLowFilter",
+          "equals": true
+        },
+        "legacyNumericInput": {
+          "max": 100,
+          "min": 1,
+          "increment": 1,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "AllowDecimate",
+        "type": "boolean",
+        "label": "Применять децимацию",
+        "default": true,
+        "required": true,
+        "persisted": true
+      },
+      {
+        "key": "AllowZeroFill",
+        "type": "boolean",
+        "label": "Применять дозаполнение нулями",
+        "default": true,
+        "required": true,
+        "persisted": true
+      },
+      {
+        "key": "AllowHannWindow",
+        "type": "boolean",
+        "label": "Применять окно Ханна",
+        "default": true,
+        "required": true,
+        "persisted": true
+      },
+      {
+        "key": "SpectrInfo.UpperFreq",
+        "type": "integer",
+        "unit": "Hz",
+        "label": "Макс. частота",
+        "default": 100,
+        "required": true,
+        "persisted": true,
+        "suggestedValues": [
+          100,
+          200,
+          500,
+          1000,
+          2000,
+          5000,
+          10000,
+          20000,
+          40000,
+          50000,
+          80000,
+          100000,
+          200000
+        ],
+        "legacyNumericInput": {
+          "max": 100000000,
+          "min": 1,
+          "increment": 500,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "SpectrInfo.Length",
+        "type": "integer",
+        "label": "Длина спектра",
+        "default": 400,
+        "required": true,
+        "persisted": true,
+        "suggestedValues": [
+          400,
+          410,
+          800,
+          820,
+          1600,
+          1640,
+          3200,
+          3280,
+          6400,
+          6560,
+          12800,
+          25600
+        ],
+        "legacyNumericInput": {
+          "max": 100000000,
+          "min": 1,
+          "increment": 100,
+          "decimalPlaces": 0
+        }
+      },
+      {
+        "key": "SpectrInfo.NumAverages",
+        "type": "integer",
+        "label": "Усреднений",
+        "default": 1,
+        "required": true,
+        "persisted": true,
+        "suggestedValues": [
+          1,
+          2,
+          4,
+          8,
+          16
+        ],
+        "legacyNumericInput": {
+          "max": 100,
+          "min": 1,
+          "increment": 1,
+          "decimalPlaces": 0
+        }
+      }
+    ],
+    "processorId": "FullSpectr",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Full/FullSpectr.cs",
+        "sha256": "C2077E0588285CA4377C0205CA7ABCE8EB7DD5EA7866C78886DDE5B889E93326"
+      },
+      {
+        "path": "Processors/DSP.Processors/Ordinary/OrdSpectrDlg.cs",
+        "sha256": "F59D204F5BC79E377C66E38AD0A0DF322640970593FA13E2BA167DE01F41CA1C"
+      },
+      {
+        "path": "Processors/DSP.Processors/Ordinary/OrdSpectrDlg.Designer.cs",
+        "sha256": "A76A6B636DF7F5B095BF25CA8AB0B4698FF5D21320248C4417D6FD55E09ABF62"
+      },
+      {
+        "path": "DSP.DataService/SpectrInfo.cs",
+        "sha256": "8B2D3B9815D118CFE782B59FB947E1F973638680EFAA49C9CE49BBE7E94C1492"
+      }
+    ],
+    "formDefaults": {
+      "SpectrInfo": {
+        "Length": 400,
+        "UpperFreq": 100,
+        "NumAverages": 1
+      },
+      "AllowCenter": true,
+      "FilterOrder": 6,
+      "AllowDecimate": true,
+      "AllowZeroFill": true,
+      "AllowLowFilter": true,
+      "AllowHannWindow": true
+    },
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {
+      "SpectrInfo": null,
+      "AllowCenter": true,
+      "FilterOrder": 6,
+      "AllowDecimate": true,
+      "AllowZeroFill": true,
+      "AllowLowFilter": true,
+      "AllowHannWindow": true
+    },
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": true,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Полный спектр",
+    "type": "Full",
+    "notes": "",
+    "typeCode": 5,
+    "formRules": [],
+    "imageIndex": 19,
+    "parameters": [],
+    "processorId": "FullSpectrCore",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Full/FullSpectrCore.cs",
+        "sha256": "E6CC6C015E044F387B5B7B88B4B759D089052FFA87958E97652C31F6D0E5ADAC"
+      }
+    ],
+    "formDefaults": {},
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {},
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": false,
+    "executionSupported": false,
+    "configurationSupported": true
+  },
+  {
+    "name": "Сумма сигналов",
+    "type": "Full",
+    "notes": "",
+    "typeCode": 5,
+    "formRules": [],
+    "imageIndex": 11,
+    "parameters": [],
+    "processorId": "SumSig",
+    "sourceFiles": [
+      {
+        "path": "Processors/DSP.Processors/Common/SumSig.cs",
+        "sha256": "E56FF42D7C2B9585A88EA70178E7D19CACA5F95A0F5AEC97DE246F945165B3DC"
+      }
+    ],
+    "formDefaults": {},
+    "legacyModule": "DSP.Processors",
+    "formOnlyFields": [],
+    "legacyDefaults": {},
+    "executionStatus": "NOT_CONNECTED",
+    "hasParametersDlg": false,
+    "executionSupported": false,
+    "configurationSupported": true
+  }
+]

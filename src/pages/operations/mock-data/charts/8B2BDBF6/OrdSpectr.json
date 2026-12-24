@@ -1,0 +1,5 @@
+{
+  "error": "Расчёт заблокирован",
+  "request": "getDspProcessors",
+  "response": "getDspProcessors"
+}
