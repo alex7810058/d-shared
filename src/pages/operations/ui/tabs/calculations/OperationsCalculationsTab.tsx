@@ -29,13 +29,13 @@ import {CalculationsStatePanel} from './CalculationsStatePanel'
 type LastAction = 'series' | 'dsp' | 'visualization' | null
 
 function toSpectrumSeries(
-    axis: {origin: number; step: number; unit: string},
+    axis: {origin: number | null; step: number | null; unit: string | null},
     amplitudes: Float32Array | Float64Array,
 ): OperationsSpectrumSeries {
     return {
-        axisUnit: axis.unit as OperationsSeriesAxisUnit,
-        origin: axis.origin,
-        step: axis.step,
+        axisUnit: (axis.unit ?? 'sample') as OperationsSeriesAxisUnit,
+        origin: axis.origin ?? 0,
+        step: axis.step ?? 1,
         amplitudes,
     }
 }
