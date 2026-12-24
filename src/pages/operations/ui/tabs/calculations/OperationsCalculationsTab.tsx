@@ -9,6 +9,10 @@ import type {GetAcousticSeriesResponse} from '../../api/acoustic-series-reposito
 import type {RunDspAssemblyResponse} from '../../api/dsp-execution-repository'
 import type {GetDspVisualizationResponse} from '../../api/dsp-visualization-repository'
 import {toDspSelector, toSeriesSelector, type DisplayType} from '../../model/calculations'
+import type {
+    OperationsSpectrumSeries,
+    OperationsSeriesAxisUnit,
+} from '../../model/acoustic-series'
 import {filterEntriesForAggregate} from '../../utils/aggregate-filter'
 import {useAssemblies} from '../../hooks/useAssemblies'
 import {useCapabilities} from '../../hooks/useCapabilities'
@@ -22,7 +26,6 @@ import {CalculationsDisplayPanel} from './CalculationsDisplayPanel'
 import {CalculationsAssembliesPanel} from './CalculationsAssembliesPanel'
 import {CalculationsStatePanel} from './CalculationsStatePanel'
 import {RequestLog, type RequestLogEntry} from './RequestLog'
-import type {GraphSeriesData} from './OperationsGraph'
 
 type LastAction = 'series' | 'dsp' | 'visualization' | null
 
@@ -40,6 +43,18 @@ function makeLogEntry(
         method,
         direction,
         data,
+    }
+}
+
+function toSpectrumSeries(
+    axis: {origin: number; step: number; unit: string},
+    amplitudes: Float32Array | Float64Array,
+): OperationsSpectrumSeries {
+    return {
+        axisUnit: axis.unit as OperationsSeriesAxisUnit,
+        origin: axis.origin,
+        step: axis.step,
+        amplitudes,
     }
 }
 
@@ -180,7 +195,7 @@ export function OperationsCalculationsTab() {
     }
 
     // Строим данные для графика в зависимости от активного действия
-    let graphData: GraphSeriesData | null = null
+    let graphData: OperationsSpectrumSeries | null = null
     let rawData: unknown = null
     let yLabel = 'Амплитуда'
     let stateStatus: string | null = null
@@ -191,12 +206,10 @@ export function OperationsCalculationsTab() {
 
     if (activeMutation?.isSuccess) {
         const data = activeMutation.data
-        console.log('[Calculations] mutation success, lastAction:', lastAction, 'data:', data)
 
         if (lastAction === 'series') {
             const response = data as GetAcousticSeriesResponse
             const item = response.series[0]
-            console.log('[Calculations] series item:', item)
             if (item && item.sampleCount > 0) {
                 try {
                     const amplitudes = decodeFloatPayload(
@@ -205,18 +218,8 @@ export function OperationsCalculationsTab() {
                         item.sampleCount,
                         item.payloadSha256,
                     )
-                    console.log('[Calculations] decoded amplitudes length:', amplitudes.length)
-                    graphData = {
-                        axis: {
-                            origin: item.axis.origin,
-                            step: item.axis.step,
-                            unit: item.axis.unit,
-                        },
-                        amplitudes,
-                    }
-                    console.log('[Calculations] graphData set:', graphData)
+                    graphData = toSpectrumSeries(item.axis, amplitudes)
                 } catch (e) {
-                    console.error('[Calculations] decode error:', e)
                     rawData = {decodeError: String(e), response: data}
                 }
             } else {
@@ -245,14 +248,7 @@ export function OperationsCalculationsTab() {
                         inline.values.sampleCount,
                         inline.values.payloadSha256,
                     )
-                    graphData = {
-                        axis: {
-                            origin: result.axis.origin,
-                            step: result.axis.step,
-                            unit: result.axis.unit,
-                        },
-                        amplitudes,
-                    }
+                    graphData = toSpectrumSeries(result.axis, amplitudes)
                     yLabel = result.acsType === 1 ? 'Амплитуда, спектр' : 'Амплитуда'
                 } catch (e) {
                     rawData = {decodeError: String(e), response: data}
@@ -272,14 +268,7 @@ export function OperationsCalculationsTab() {
                         item.sampleCount,
                         item.payloadSha256,
                     )
-                    graphData = {
-                        axis: {
-                            origin: item.axis.origin,
-                            step: item.axis.step,
-                            unit: item.axis.unit,
-                        },
-                        amplitudes,
-                    }
+                    graphData = toSpectrumSeries(item.axis, amplitudes)
                     yLabel = 'Фаза, град'
                 } catch (e) {
                     rawData = {decodeError: String(e), response: data}
