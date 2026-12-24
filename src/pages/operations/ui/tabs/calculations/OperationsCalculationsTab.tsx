@@ -21,9 +21,27 @@ import {CalculationsAcousticsPanel} from './CalculationsAcousticsPanel'
 import {CalculationsDisplayPanel} from './CalculationsDisplayPanel'
 import {CalculationsAssembliesPanel} from './CalculationsAssembliesPanel'
 import {CalculationsStatePanel} from './CalculationsStatePanel'
+import {RequestLog, type RequestLogEntry} from './RequestLog'
 import type {GraphSeriesData} from './OperationsGraph'
 
 type LastAction = 'series' | 'dsp' | 'visualization' | null
+
+let logIdCounter = 0
+
+function makeLogEntry(
+    method: string,
+    direction: RequestLogEntry['direction'],
+    data: unknown,
+): RequestLogEntry {
+    logIdCounter += 1
+    return {
+        id: logIdCounter,
+        timestamp: new Date().toLocaleTimeString('ru-RU'),
+        method,
+        direction,
+        data,
+    }
+}
 
 export function OperationsCalculationsTab() {
     const {selected} = useEquipmentSelection()
@@ -43,6 +61,7 @@ export function OperationsCalculationsTab() {
     const [selectedEntryKey, setSelectedEntryKey] = useState<string | null>(null)
     const [selectedAssemblyId, setSelectedAssemblyId] = useState<number | null>(null)
     const [lastAction, setLastAction] = useState<LastAction>(null)
+    const [logEntries, setLogEntries] = useState<RequestLogEntry[]>([])
 
     const selectedEntry = entries.find((e) => e.key === selectedEntryKey) ?? null
     const selectedAssembly =
@@ -81,42 +100,82 @@ export function OperationsCalculationsTab() {
 
     const startDisabled = selectedEntry === null || !actionEnabled
 
+    function addLog(entry: RequestLogEntry) {
+        setLogEntries((prev) => [...prev, entry])
+    }
+
     function handleStart() {
         if (selectedEntry === null || !isUnit) return
 
         if (displayType === 'phase') {
             // Сценарий 1: phase → getDspVisualization (сборка игнорируется)
-            setLastAction('visualization')
-            visualizationMutation.mutate({
+            const requestData = {
                 uid,
                 unitId: unitId ?? '',
                 kind: 'phase',
                 options: {amplLevel: 0.5},
                 records: [toDspSelector(selectedEntry)],
+            }
+            addLog(makeLogEntry('getDspVisualization', 'request', requestData))
+            setLastAction('visualization')
+            visualizationMutation.mutate(requestData, {
+                onSuccess: (data) =>
+                    addLog(makeLogEntry('getDspVisualization', 'response', data)),
+                onError: (err) =>
+                    addLog(
+                        makeLogEntry('getDspVisualization', 'error', {
+                            message: err.message,
+                            stack: err.stack,
+                        }),
+                    ),
             })
             return
         }
 
         if (selectedAssembly !== null) {
             // Сценарий 3: signal/spectrum + сборка → runDspAssembly
-            setLastAction('dsp')
-            dspMutation.mutate({
+            const requestData = {
                 uid,
                 unitId: unitId ?? '',
                 assemblyId: selectedAssembly.id,
                 expectedRevision: selectedAssembly.revision,
                 entries: [selectedEntry],
+            }
+            addLog(makeLogEntry('runDspAssembly', 'request', requestData))
+            setLastAction('dsp')
+            dspMutation.mutate(requestData, {
+                onSuccess: (data) =>
+                    addLog(makeLogEntry('runDspAssembly', 'response', data)),
+                onError: (err) =>
+                    addLog(
+                        makeLogEntry('runDspAssembly', 'error', {
+                            message: err.message,
+                            stack: err.stack,
+                        }),
+                    ),
             })
             return
         }
 
         // Сценарий 2: signal/spectrum без сборки → getAcousticSeries
-        setLastAction('series')
-        seriesMutation.mutate({
+        const requestData = {
             uid,
             unitId: unitId ?? undefined,
-            view: 'full',
+            view: 'full' as const,
             records: [toSeriesSelector(selectedEntry)],
+        }
+        addLog(makeLogEntry('getAcousticSeries', 'request', requestData))
+        setLastAction('series')
+        seriesMutation.mutate(requestData, {
+            onSuccess: (data) =>
+                addLog(makeLogEntry('getAcousticSeries', 'response', data)),
+            onError: (err) =>
+                addLog(
+                    makeLogEntry('getAcousticSeries', 'error', {
+                        message: err.message,
+                        stack: err.stack,
+                    }),
+                ),
         })
     }
 
@@ -138,8 +197,6 @@ export function OperationsCalculationsTab() {
             const item = response.series[0]
             if (item && item.sampleCount > 0) {
                 try {
-                    // Декодируем payload
-                    
                     const amplitudes = decodeFloatPayload(
                         item.payloadBase64,
                         item.encoding,
@@ -169,11 +226,14 @@ export function OperationsCalculationsTab() {
             stateSaveSupported = response.saveSupported
             stateFailuresCount = response.failures.length
 
-            if (response.status === 'PREVIEW_READY' && response.results[0] && response.inlineResults[0]) {
+            if (
+                response.status === 'PREVIEW_READY' &&
+                response.results[0] &&
+                response.inlineResults[0]
+            ) {
                 const result = response.results[0]
                 const inline = response.inlineResults[0]
                 try {
-                    
                     const amplitudes = decodeFloatPayload(
                         inline.values.payloadBase64,
                         inline.values.encoding,
@@ -201,7 +261,6 @@ export function OperationsCalculationsTab() {
             const item = response.series[0]
             if (item && item.sampleCount > 0) {
                 try {
-                    
                     const amplitudes = decodeFloatPayload(
                         item.payloadBase64,
                         item.encoding,
@@ -230,15 +289,18 @@ export function OperationsCalculationsTab() {
         <TabsContent value="calculations" className="flex h-full w-full flex-col gap-4">
             <div className="min-h-0 flex-1">
                 <div className="flex h-full gap-4">
-                    <CalculationsGraphPanel
-                        onStart={handleStart}
-                        startDisabled={startDisabled}
-                        isPending={isPending}
-                        error={error}
-                        graphData={graphData}
-                        yLabel={yLabel}
-                        rawData={rawData}
-                    />
+                    <div className="flex min-h-0 flex-1 flex-col gap-2">
+                        <CalculationsGraphPanel
+                            onStart={handleStart}
+                            startDisabled={startDisabled}
+                            isPending={isPending}
+                            error={error}
+                            graphData={graphData}
+                            yLabel={yLabel}
+                            rawData={rawData}
+                        />
+                        <RequestLog entries={logEntries} />
+                    </div>
 
                     <div className="flex h-full min-w-125 flex-col gap-2 rounded-xl bg-white px-4 py-2 shadow-[0_1px_2px_rgb(0_0_0/0.1)]">
                         <CalculationsAcousticsPanel

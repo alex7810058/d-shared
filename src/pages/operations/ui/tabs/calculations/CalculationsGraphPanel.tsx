@@ -24,13 +24,18 @@ export function CalculationsGraphPanel({
     rawData,
 }: GraphPanelProps) {
     return (
-        <div className="flex min-h-0 flex-1 flex-col rounded-xl bg-white px-4 py-2 shadow-[0_1px_2px_rgb(0_0_0/0.1)]">
+        <div className="flex shrink-0 flex-col rounded-xl bg-white px-4 py-2 shadow-[0_1px_2px_rgb(0_0_0/0.1)]">
             <div className="flex shrink-0 items-center justify-between pb-2">
-                <Button type="button" size="sm" onClick={onStart} disabled={startDisabled || isPending}>
+                <Button
+                    type="button"
+                    size="sm"
+                    onClick={onStart}
+                    disabled={startDisabled || isPending}
+                >
                     {isPending ? 'Загрузка…' : 'Старт'}
                 </Button>
             </div>
-            <div className="min-h-0 flex-1">
+            <div className="min-h-0">
                 {isPending ? null : error ? (
                     <RawResponse data={error} />
                 ) : graphData ? (
