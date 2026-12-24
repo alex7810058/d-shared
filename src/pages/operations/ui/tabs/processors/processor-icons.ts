@@ -1,0 +1,56 @@
+import {
+    AlignCenterHorizontal,
+    ChartArea,
+    ChartColumnBig,
+    ChartColumnDecreasing,
+    ChartNoAxesCombined,
+    ChartSpline,
+    Expand,
+    MoveUpRight,
+    RotateCcw,
+    ScanLine,
+    SearchAlertIcon,
+    SquareCenterlineDashedHorizontal,
+    SquareFunction,
+    SquareText,
+    type LucideIcon,
+} from 'lucide-react'
+
+/** Иконки одним массивом для выбора по индексу. */
+export const operationIcons: LucideIcon[] = [
+    ChartSpline,
+    ChartArea,
+    ChartColumnBig,
+    ChartColumnDecreasing,
+    ChartNoAxesCombined,
+    SquareFunction,
+    SquareCenterlineDashedHorizontal,
+    SquareText,
+    ScanLine,
+    Expand,
+    AlignCenterHorizontal,
+    SearchAlertIcon,
+    RotateCcw,
+    MoveUpRight,
+]
+
+/** Иконки обработчиков по идентификатору процессора; общий список для списка и шагов. */
+export const processorIcons: Record<string, LucideIcon> = {
+    CalcSignal: RotateCcw,
+    Decimate: ChartColumnBig,
+    Differentiate: SquareFunction,
+    ZeroFill: AlignCenterHorizontal,
+    Integrate: ChartSpline,
+    LinearDetect: SearchAlertIcon,
+    LinScale: MoveUpRight,
+    LogScale: ChartSpline,
+    Scale: Expand,
+    CutRegion: ChartArea,
+    Negative: SquareCenterlineDashedHorizontal,
+    Envelope: ChartNoAxesCombined,
+    HannWindow: ChartSpline,
+    ModifySignal: SquareText,
+    ScanWindow: ScanLine,
+    Rms10: ChartColumnBig,
+    Harmonic: ChartColumnDecreasing,
+}
