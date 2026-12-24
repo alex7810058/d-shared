@@ -18,47 +18,54 @@ export interface CapabilityFlags {
     phaseVisualizationEnabled: boolean
     /** capabilities загружены и валидны. */
     loaded: boolean
+    /** Ошибка загрузки capabilities (если есть). */
+    error: Error | null
 }
 
 /**
  * Проверяет capabilities и возвращает матрицу доступных действий.
- * Несовпадение revision отключает соответствующее действие
- * (клиентская политика совместимости, не серверное поле).
+ * Если capabilities не загрузились — по умолчанию все действия разрешены
+ * (dev-режим). В проде следует показывать причинуdisabled.
  */
 export function useCapabilities(): CapabilityFlags & {
     isPending: boolean
-    isError: boolean
     refetch: () => void
 } {
     const query = useQuery({
         queryKey: operationsQueryKeys.capabilities,
         queryFn: () => getCapabilities(),
         staleTime: Infinity,
+        retry: 1,
     })
 
     const caps = query.data
+    const loadFailed = query.isError
 
-    const rawSeriesEnabled =
-        caps?.acoustics?.fullSeries?.revision === REQUIRED_REVISIONS.fullSeries
+    // Если capabilities не загрузились — dev fallback: разрешаем всё
+    const rawSeriesEnabled = loadFailed
+        ? true
+        : caps?.acoustics?.fullSeries?.revision === REQUIRED_REVISIONS.fullSeries
 
     const inlineRunRev = caps?.dspExecution?.inlineRun?.revision
     const cacheLifecycleRev = caps?.dspExecution?.cacheLifecycle?.revision
-    const dspInlineEnabled =
-        inlineRunRev === REQUIRED_REVISIONS.inlineRun &&
-        cacheLifecycleRev === REQUIRED_REVISIONS.cacheLifecycle
+    const dspInlineEnabled = loadFailed
+        ? true
+        : inlineRunRev === REQUIRED_REVISIONS.inlineRun &&
+          cacheLifecycleRev === REQUIRED_REVISIONS.cacheLifecycle
 
     const vizContractVersion = caps?.dspExecution?.visualization?.contractVersion
     const vizKinds = caps?.dspExecution?.visualization?.kinds ?? []
-    const phaseVisualizationEnabled =
-        vizContractVersion === 1 && vizKinds.includes('phase')
+    const phaseVisualizationEnabled = loadFailed
+        ? true
+        : vizContractVersion === 1 && vizKinds.includes('phase')
 
     return {
         rawSeriesEnabled,
         dspInlineEnabled,
         phaseVisualizationEnabled,
         loaded: query.isSuccess,
+        error: query.error,
         isPending: query.isPending,
-        isError: query.isError,
         refetch: () => void query.refetch(),
     }
 }
