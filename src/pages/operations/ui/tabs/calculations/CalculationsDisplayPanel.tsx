@@ -1,6 +1,8 @@
+import {SelectField} from '@/shared/ui/select-field'
+
 import type {DisplayType} from '@/pages/operations/model/calculations'
 
-const OPTIONS: Array<{value: DisplayType; label: string}> = [
+const OPTIONS: Array<{value: string; label: string}> = [
     {value: 'signal', label: 'Сигнал'},
     {value: 'spectrum', label: 'Спектр'},
     {value: 'phase', label: 'Фаза'},
@@ -19,17 +21,13 @@ export function CalculationsDisplayPanel({value, onChange}: CalculationsDisplayP
                 <div className="py-1.5 text-sm font-semibold">Отображение</div>
             </div>
             <div className="rounded-bl-lg rounded-br-lg bg-gray-5 p-4">
-                <select
+                <SelectField
+                    aria-label="Тип отображения"
                     value={value}
-                    onChange={(e) => onChange(e.target.value as DisplayType)}
-                    className="w-full rounded-lg border border-gray-10 bg-white px-3 py-2 text-sm"
-                >
-                    {OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                        </option>
-                    ))}
-                </select>
+                    placeholder="Выберите тип"
+                    onValueChange={(next) => onChange(next as DisplayType)}
+                    options={OPTIONS}
+                />
             </div>
         </div>
     )
