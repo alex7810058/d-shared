@@ -28,6 +28,23 @@ import {CalculationsStatePanel} from './CalculationsStatePanel'
 
 type LastAction = 'series' | 'dsp' | 'visualization' | null
 
+export interface RequestLogEntry {
+    'Акустические данные': SpectraEntry
+    'Отображение': string
+    'Сборка': string | null
+    request: unknown
+    response: unknown
+}
+
+const DISPLAY_LABELS: Record<DisplayType, string> = {
+    signal: 'Сигнал',
+    spectrum: 'Спектр',
+    phase: 'Фаза',
+    phaseDiff: 'Разность фаз',
+    autocorrelation: 'Автокорреляция',
+    distribution: 'Плотность распределения',
+}
+
 function toSpectrumSeries(
     axis: {origin: number | null; step: number | null; unit: string | null},
     amplitudes: Float32Array | Float64Array,
@@ -59,6 +76,7 @@ export function OperationsCalculationsTab() {
     const [checkedEntryKeys, setCheckedEntryKeys] = useState<Set<string>>(new Set())
     const [selectedAssemblyId, setSelectedAssemblyId] = useState<number | null>(null)
     const [lastAction, setLastAction] = useState<LastAction>(null)
+    const [logEntries, setLogEntries] = useState<RequestLogEntry[]>([])
 
     const selectedEntry = entries.find((e) => e.key === selectedEntryKey) ?? null
     const selectedAssembly =
@@ -125,8 +143,18 @@ export function OperationsCalculationsTab() {
 
     const startDisabled = selectedEntry === null || !actionEnabled
 
+    function addLogEntry(entry: RequestLogEntry) {
+        setLogEntries((prev) => [...prev, entry])
+    }
+
     function handleStart() {
         if (selectedEntry === null || !isUnit) return
+
+        const logBase = {
+            'Акустические данные': selectedEntry,
+            'Отображение': DISPLAY_LABELS[displayType],
+            'Сборка': selectedAssembly?.name ?? null,
+        }
 
         if (vizConfig) {
             // Сценарий 1: visualization → getDspVisualization (сборка игнорируется)
@@ -140,10 +168,18 @@ export function OperationsCalculationsTab() {
             console.log(`[API →] getDspVisualization (${vizConfig.kind})`, requestData)
             setLastAction('visualization')
             visualizationMutation.mutate(requestData, {
-                onSuccess: (data) =>
-                    console.log(`[API ←] getDspVisualization (${vizConfig.kind})`, data),
-                onError: (err) =>
-                    console.error(`[API ✕] getDspVisualization (${vizConfig.kind})`, err),
+                onSuccess: (data) => {
+                    console.log(`[API ←] getDspVisualization (${vizConfig.kind})`, data)
+                    addLogEntry({...logBase, request: requestData, response: data})
+                },
+                onError: (err) => {
+                    console.error(`[API ✕] getDspVisualization (${vizConfig.kind})`, err)
+                    addLogEntry({
+                        ...logBase,
+                        request: requestData,
+                        response: {error: err.message},
+                    })
+                },
             })
             return
         }
@@ -160,8 +196,18 @@ export function OperationsCalculationsTab() {
             console.log('[API →] runDspAssembly', requestData)
             setLastAction('dsp')
             dspMutation.mutate(requestData, {
-                onSuccess: (data) => console.log('[API ←] runDspAssembly', data),
-                onError: (err) => console.error('[API ✕] runDspAssembly', err),
+                onSuccess: (data) => {
+                    console.log('[API ←] runDspAssembly', data)
+                    addLogEntry({...logBase, request: requestData, response: data})
+                },
+                onError: (err) => {
+                    console.error('[API ✕] runDspAssembly', err)
+                    addLogEntry({
+                        ...logBase,
+                        request: requestData,
+                        response: {error: err.message},
+                    })
+                },
             })
             return
         }
@@ -176,9 +222,35 @@ export function OperationsCalculationsTab() {
         console.log('[API →] getAcousticSeries', requestData)
         setLastAction('series')
         seriesMutation.mutate(requestData, {
-            onSuccess: (data) => console.log('[API ←] getAcousticSeries', data),
-            onError: (err) => console.error('[API ✕] getAcousticSeries', err),
+            onSuccess: (data) => {
+                console.log('[API ←] getAcousticSeries', data)
+                addLogEntry({...logBase, request: requestData, response: data})
+            },
+            onError: (err) => {
+                console.error('[API ✕] getAcousticSeries', err)
+                addLogEntry({
+                    ...logBase,
+                    request: requestData,
+                    response: {error: err.message},
+                })
+            },
         })
+    }
+
+    function handleSaveLogs() {
+        if (logEntries.length === 0) return
+        const data = JSON.stringify(logEntries, null, 2)
+        const blob = new Blob([data], {type: 'application/json'})
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        const now = new Date()
+        const dateStr = now.toISOString().slice(0, 16).replace('T', '_').replace(':', '-')
+        a.download = `SP_requests_${dateStr}.json`
+        document.body.appendChild(a)
+        a.click()
+        document.body.removeChild(a)
+        URL.revokeObjectURL(url)
     }
 
     // Строим данные для графика в зависимости от активного действия
@@ -308,6 +380,8 @@ export function OperationsCalculationsTab() {
                             onStart={handleStart}
                             startDisabled={startDisabled}
                             isPending={isPending}
+                            onSaveLogs={handleSaveLogs}
+                            hasLogs={logEntries.length > 0}
                         />
 
                         <CalculationsAssembliesPanel

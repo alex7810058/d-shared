@@ -1,4 +1,4 @@
-import {Play} from 'lucide-react'
+import {Play, Save} from 'lucide-react'
 
 import {SelectField} from '@/shared/ui/select-field'
 import {Button} from '@/shared/ui/button'
@@ -24,31 +24,48 @@ interface CalculationsDisplayPanelProps {
     onStart: () => void
     startDisabled: boolean
     isPending: boolean
+    onSaveLogs: () => void
+    hasLogs: boolean
 }
 
-/** Правая панель «Отображение»: селект типа графика и кнопка запуска. */
+/** Правая панель «Отображение»: селект типа графика, кнопки запуска и сохранения логов. */
 export function CalculationsDisplayPanel({
     value,
     onChange,
     onStart,
     startDisabled,
     isPending,
+    onSaveLogs,
+    hasLogs,
 }: CalculationsDisplayPanelProps) {
     return (
         <div>
             <div className="flex items-center justify-between rounded-tl-lg rounded-tr-lg bg-blue-20 px-4">
                 <div className="py-1.5 text-sm font-semibold">Отображение</div>
-                <Button
-                    type="button"
-                    variant="ghost"
-                    aria-label="Запрос графиков"
-                    title="Запрос графиков"
-                    className="size-6"
-                    disabled={startDisabled || isPending}
-                    onClick={onStart}
-                >
-                    <Play className="size-4" />
-                </Button>
+                <div className="flex gap-1">
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        aria-label="Сохранить логи запросов"
+                        title="Сохранить логи запросов в JSON"
+                        className="size-6"
+                        disabled={!hasLogs}
+                        onClick={onSaveLogs}
+                    >
+                        <Save className="size-4" />
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        aria-label="Запрос графиков"
+                        title="Запрос графиков"
+                        className="size-6"
+                        disabled={startDisabled || isPending}
+                        onClick={onStart}
+                    >
+                        <Play className="size-4" />
+                    </Button>
+                </div>
             </div>
             <div className="rounded-bl-lg rounded-br-lg bg-gray-5 p-4">
                 <SelectField
