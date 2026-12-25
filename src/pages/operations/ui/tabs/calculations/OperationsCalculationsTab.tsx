@@ -4,10 +4,23 @@ import {useEquipmentSelection} from '@/features/equipment-tree'
 import type {SpectraEntry} from '@/features/measurement-selection'
 import {TabsContent} from '@/shared/ui/tabs'
 
-import {decodeFloatPayload} from '../../../api/acoustic-series-repository'
-import type {GetAcousticSeriesResponse} from '../../../api/acoustic-series-repository'
-import type {RunDspAssemblyResponse} from '../../../api/dsp-execution-repository'
-import type {GetDspVisualizationResponse} from '../../../api/dsp-visualization-repository'
+import {
+    decodeFloatPayload,
+    getAcousticSeries,
+    type GetAcousticSeriesParams,
+    type GetAcousticSeriesResponse,
+} from '../../../api/acoustic-series-repository'
+import {
+    runDspAssembly,
+    type RunDspAssemblyInput,
+    type RunDspAssemblyResponse,
+} from '../../../api/dsp-execution-repository'
+import {
+    getDspVisualization,
+    type GetDspVisualizationParams,
+    type GetDspVisualizationResponse,
+    type VisualizationKind,
+} from '../../../api/dsp-visualization-repository'
 import {toDspSelector, toSeriesSelector, type DisplayType} from '../../../model/calculations'
 import type {
     OperationsSpectrumSeries,
@@ -17,16 +30,11 @@ import {filterEntriesForAggregate} from '../../../utils/aggregate-filter'
 import {useAssemblies} from '../../../hooks/useAssemblies'
 import {useCapabilities} from '../../../hooks/useCapabilities'
 import {useOperationsAcousticsSelection} from '../../../hooks/useOperationsAcousticsSelection'
-import {useAcousticSeries} from '../../../hooks/useAcousticSeries'
-import {useRunDspAssembly} from '../../../hooks/useRunDspAssembly'
-import {useDspVisualization} from '../../../hooks/useDspVisualization'
 import {CalculationsGraphPanel} from './CalculationsGraphPanel'
 import {CalculationsAcousticsPanel} from './CalculationsAcousticsPanel'
 import {CalculationsDisplayPanel} from './CalculationsDisplayPanel'
 import {CalculationsAssembliesPanel} from './CalculationsAssembliesPanel'
 import {CalculationsStatePanel} from './CalculationsStatePanel'
-
-type LastAction = 'series' | 'dsp' | 'visualization' | null
 
 export interface RequestLogEntry {
     'Акустические данные': SpectraEntry
@@ -36,11 +44,50 @@ export interface RequestLogEntry {
     response: unknown
 }
 
+type RequestKind = 'series' | 'dsp' | 'visualization'
+
+interface RequestState {
+    isPending: boolean
+    kind: RequestKind | null
+    data: unknown
+    error: Error | null
+}
+
+const initialRequestState: RequestState = {
+    isPending: false,
+    kind: null,
+    data: null,
+    error: null,
+}
+
+interface StateInfo {
+    status: string | null
+    runId: string | null
+    cacheRetained: boolean | null
+    saveSupported: boolean | null
+    failuresCount: number | null
+}
+
+const initialStateInfo: StateInfo = {
+    status: null,
+    runId: null,
+    cacheRetained: null,
+    saveSupported: null,
+    failuresCount: null,
+}
+
 const DISPLAY_LABELS: Record<DisplayType, string> = {
     signal: 'Сигнал',
     spectrum: 'Спектр',
     phase: 'Фаза',
     phaseDiff: 'Разность фаз',
+    autocorrelation: 'Автокорреляция',
+    distribution: 'Плотность распределения',
+}
+
+const VISUALIZATION_LABELS: Record<string, string> = {
+    phase: 'Фаза, град',
+    phaseDiff: 'Разность фаз, град',
     autocorrelation: 'Автокорреляция',
     distribution: 'Плотность распределения',
 }
@@ -57,6 +104,88 @@ function toSpectrumSeries(
     }
 }
 
+function deriveGraph(
+    req: RequestState,
+    displayType: DisplayType,
+): {graphData: OperationsSpectrumSeries | null; yLabel: string} {
+    const fallback = {graphData: null, yLabel: 'Амплитуда'}
+    if (!req.data || !req.kind) return fallback
+
+    if (req.kind === 'series') {
+        const item = (req.data as GetAcousticSeriesResponse).series[0]
+        if (!item || item.sampleCount <= 0) return fallback
+        try {
+            const amplitudes = decodeFloatPayload(
+                item.payloadBase64,
+                item.encoding,
+                item.sampleCount,
+                item.payloadSha256,
+            )
+            return {graphData: toSpectrumSeries(item.axis, amplitudes), yLabel: 'Амплитуда'}
+        } catch {
+            return fallback
+        }
+    }
+
+    if (req.kind === 'dsp') {
+        const response = req.data as RunDspAssemblyResponse
+        const result = response.results[0]
+        const inline = response.inlineResults[0]
+        if (response.status !== 'PREVIEW_READY' || !result || !inline) return fallback
+        try {
+            const amplitudes = decodeFloatPayload(
+                inline.values.payloadBase64,
+                inline.values.encoding,
+                inline.values.sampleCount,
+                inline.values.payloadSha256,
+            )
+            return {
+                graphData: toSpectrumSeries(result.axis, amplitudes),
+                yLabel: result.acsType === 1 ? 'Амплитуда, спектр' : 'Амплитуда',
+            }
+        } catch {
+            return fallback
+        }
+    }
+
+    const item = (req.data as GetDspVisualizationResponse).series[0]
+    if (!item || item.sampleCount <= 0) return fallback
+    try {
+        const amplitudes = decodeFloatPayload(
+            item.payloadBase64,
+            item.encoding,
+            item.sampleCount,
+            item.payloadSha256,
+        )
+        return {
+            graphData: toSpectrumSeries(item.axis, amplitudes),
+            yLabel: VISUALIZATION_LABELS[displayType] ?? 'Амплитуда',
+        }
+    } catch {
+        return fallback
+    }
+}
+
+function extractStateInfo(kind: RequestKind, data: unknown): StateInfo {
+    if (kind === 'dsp') {
+        const r = data as RunDspAssemblyResponse
+        return {
+            status: r.status,
+            runId: r.runId,
+            cacheRetained: r.cacheRetained,
+            saveSupported: r.saveSupported,
+            failuresCount: r.failures.length,
+        }
+    }
+    if (kind === 'series') {
+        return {...initialStateInfo, status: (data as GetAcousticSeriesResponse).status}
+    }
+    if (kind === 'visualization') {
+        return {...initialStateInfo, status: (data as GetDspVisualizationResponse).status}
+    }
+    return initialStateInfo
+}
+
 export function OperationsCalculationsTab() {
     const {selected} = useEquipmentSelection()
     const isUnit = selected?.kind === 'unit'
@@ -71,11 +200,14 @@ export function OperationsCalculationsTab() {
 
     const capabilities = useCapabilities()
 
-    const [displayType, setDisplayType] = useState<DisplayType>('signal')
+    const [displayType1, setDisplayType1] = useState<DisplayType>('signal')
+    const [displayType2, setDisplayType2] = useState<DisplayType>('spectrum')
     const [selectedEntryKey, setSelectedEntryKey] = useState<string | null>(null)
     const [checkedEntryKeys, setCheckedEntryKeys] = useState<Set<string>>(new Set())
     const [selectedAssemblyId, setSelectedAssemblyId] = useState<number | null>(null)
-    const [lastAction, setLastAction] = useState<LastAction>(null)
+    const [req1, setReq1] = useState<RequestState>(initialRequestState)
+    const [req2, setReq2] = useState<RequestState>(initialRequestState)
+    const [stateInfo, setStateInfo] = useState<StateInfo>(initialStateInfo)
     const [logEntries, setLogEntries] = useState<RequestLogEntry[]>([])
 
     const selectedEntry = entries.find((e) => e.key === selectedEntryKey) ?? null
@@ -89,26 +221,10 @@ export function OperationsCalculationsTab() {
         }
     }, [entries, selectedEntryKey])
 
-    const seriesMutation = useAcousticSeries()
-    const dspMutation = useRunDspAssembly()
-    const visualizationMutation = useDspVisualization()
-
-    const activeMutation =
-        lastAction === 'series'
-            ? seriesMutation
-            : lastAction === 'dsp'
-              ? dspMutation
-              : lastAction === 'visualization'
-                ? visualizationMutation
-                : null
-
-    const isPending = activeMutation?.isPending ?? false
-    const error = activeMutation?.error ?? null
-
     // Маппинг displayType → API kind и options для getDspVisualization
     const VISUALIZATION_CONFIG: Record<
         string,
-        {kind: string; options: Record<string, unknown>; capability: keyof typeof capabilities}
+        {kind: VisualizationKind; options: Record<string, unknown>; capability: keyof typeof capabilities}
     > = {
         phase: {
             kind: 'phase',
@@ -132,109 +248,96 @@ export function OperationsCalculationsTab() {
         },
     }
 
-    const vizConfig = VISUALIZATION_CONFIG[displayType]
-
-    // Определяем, какое действие доступно по capabilities
-    const actionEnabled = vizConfig
-        ? (capabilities[vizConfig.capability] as boolean)
-        : selectedAssembly !== null
-          ? capabilities.dspInlineEnabled
-          : capabilities.rawSeriesEnabled
-
-    const startDisabled = selectedEntry === null || !actionEnabled
+    const isPending = req1.isPending || req2.isPending
+    const startDisabled = selectedEntry === null
 
     function addLogEntry(entry: RequestLogEntry) {
         setLogEntries((prev) => [...prev, entry])
     }
 
-    function handleStart() {
+    async function runRequest(displayType: DisplayType, slot: 1 | 2) {
         if (selectedEntry === null || !isUnit) return
+        const setReq = slot === 1 ? setReq1 : setReq2
+
+        const vizConfig = VISUALIZATION_CONFIG[displayType]
+        const enabled = vizConfig
+            ? (capabilities[vizConfig.capability] as boolean)
+            : selectedAssembly !== null
+              ? capabilities.dspInlineEnabled
+              : capabilities.rawSeriesEnabled
+        if (!enabled) {
+            console.warn(
+                `[Calculations] display type "${displayType}" disabled by capabilities, slot ${slot} skipped`,
+            )
+            return
+        }
 
         const logBase = {
             'Акустические данные': selectedEntry,
             'Отображение': DISPLAY_LABELS[displayType],
-            'Сборка': selectedAssembly?.name ?? null,
+            'Сборка': vizConfig ? null : (selectedAssembly?.name ?? null),
         }
 
+        let kind: RequestKind
+        let method: string
+        let requestData: unknown
         if (vizConfig) {
-            // Сценарий 1: visualization → getDspVisualization (сборка игнорируется)
-            const requestData = {
+            kind = 'visualization'
+            method = 'getDspVisualization'
+            requestData = {
                 uid,
                 unitId: unitId ?? '',
                 kind: vizConfig.kind,
                 options: vizConfig.options,
                 records: [toDspSelector(selectedEntry)],
             }
-            console.log(`[API →] getDspVisualization (${vizConfig.kind})`, requestData)
-            setLastAction('visualization')
-            visualizationMutation.mutate(requestData, {
-                onSuccess: (data) => {
-                    console.log(`[API ←] getDspVisualization (${vizConfig.kind})`, data)
-                    addLogEntry({...logBase, request: requestData, response: data})
-                },
-                onError: (err) => {
-                    console.error(`[API ✕] getDspVisualization (${vizConfig.kind})`, err)
-                    addLogEntry({
-                        ...logBase,
-                        request: requestData,
-                        response: {error: err.message},
-                    })
-                },
-            })
-            return
-        }
-
-        if (selectedAssembly !== null) {
-            // Сценарий 3: signal/spectrum + сборка → runDspAssembly
-            const requestData = {
+        } else if (selectedAssembly !== null) {
+            kind = 'dsp'
+            method = 'runDspAssembly'
+            requestData = {
                 uid,
                 unitId: unitId ?? '',
                 assemblyId: selectedAssembly.id,
                 expectedRevision: selectedAssembly.revision,
                 entries: [selectedEntry],
             }
-            console.log('[API →] runDspAssembly', requestData)
-            setLastAction('dsp')
-            dspMutation.mutate(requestData, {
-                onSuccess: (data) => {
-                    console.log('[API ←] runDspAssembly', data)
-                    addLogEntry({...logBase, request: requestData, response: data})
-                },
-                onError: (err) => {
-                    console.error('[API ✕] runDspAssembly', err)
-                    addLogEntry({
-                        ...logBase,
-                        request: requestData,
-                        response: {error: err.message},
-                    })
-                },
-            })
-            return
+        } else {
+            kind = 'series'
+            method = 'getAcousticSeries'
+            requestData = {
+                uid,
+                unitId: unitId ?? undefined,
+                view: 'full' as const,
+                records: [toSeriesSelector(selectedEntry)],
+            }
         }
 
-        // Сценарий 2: signal/spectrum без сборки → getAcousticSeries
-        const requestData = {
-            uid,
-            unitId: unitId ?? undefined,
-            view: 'full' as const,
-            records: [toSeriesSelector(selectedEntry)],
+        setReq({isPending: true, kind, data: null, error: null})
+        console.log(`[API →] ${method}`, requestData)
+        try {
+            let response: unknown
+            if (kind === 'visualization') {
+                response = await getDspVisualization(requestData as GetDspVisualizationParams)
+            } else if (kind === 'dsp') {
+                response = await runDspAssembly(requestData as RunDspAssemblyInput)
+            } else {
+                response = await getAcousticSeries(requestData as GetAcousticSeriesParams)
+            }
+            console.log(`[API ←] ${method}`, response)
+            setReq({isPending: false, kind, data: response, error: null})
+            addLogEntry({...logBase, request: requestData, response})
+            setStateInfo(extractStateInfo(kind, response))
+        } catch (err) {
+            const error = err instanceof Error ? err : new Error(String(err))
+            console.error(`[API ✕] ${method}`, error)
+            setReq({isPending: false, kind, data: null, error})
+            addLogEntry({...logBase, request: requestData, response: {error: error.message}})
         }
-        console.log('[API →] getAcousticSeries', requestData)
-        setLastAction('series')
-        seriesMutation.mutate(requestData, {
-            onSuccess: (data) => {
-                console.log('[API ←] getAcousticSeries', data)
-                addLogEntry({...logBase, request: requestData, response: data})
-            },
-            onError: (err) => {
-                console.error('[API ✕] getAcousticSeries', err)
-                addLogEntry({
-                    ...logBase,
-                    request: requestData,
-                    response: {error: err.message},
-                })
-            },
-        })
+    }
+
+    function handleStart() {
+        void runRequest(displayType1, 1)
+        void runRequest(displayType2, 2)
     }
 
     function handleSaveLogs() {
@@ -253,108 +356,23 @@ export function OperationsCalculationsTab() {
         URL.revokeObjectURL(url)
     }
 
-    // Строим данные для графика в зависимости от активного действия
-    let graphData: OperationsSpectrumSeries | null = null
-    let rawData: unknown = null
-    let yLabel = 'Амплитуда'
-    let stateStatus: string | null = null
-    let stateRunId: string | null = null
-    let stateCacheRetained: boolean | null = null
-    let stateSaveSupported: boolean | null = null
-    let stateFailuresCount: number | null = null
-
-    if (activeMutation?.isSuccess) {
-        const data = activeMutation.data
-
-        if (lastAction === 'series') {
-            const response = data as GetAcousticSeriesResponse
-            const item = response.series[0]
-            if (item && item.sampleCount > 0) {
-                try {
-                    const amplitudes = decodeFloatPayload(
-                        item.payloadBase64,
-                        item.encoding,
-                        item.sampleCount,
-                        item.payloadSha256,
-                    )
-                    graphData = toSpectrumSeries(item.axis, amplitudes)
-                } catch (e) {
-                    rawData = {decodeError: String(e), response: data}
-                }
-            } else {
-                rawData = data
-            }
-            stateStatus = response.status
-        } else if (lastAction === 'dsp') {
-            const response = data as RunDspAssemblyResponse
-            stateStatus = response.status
-            stateRunId = response.runId
-            stateCacheRetained = response.cacheRetained
-            stateSaveSupported = response.saveSupported
-            stateFailuresCount = response.failures.length
-
-            if (
-                response.status === 'PREVIEW_READY' &&
-                response.results[0] &&
-                response.inlineResults[0]
-            ) {
-                const result = response.results[0]
-                const inline = response.inlineResults[0]
-                try {
-                    const amplitudes = decodeFloatPayload(
-                        inline.values.payloadBase64,
-                        inline.values.encoding,
-                        inline.values.sampleCount,
-                        inline.values.payloadSha256,
-                    )
-                    graphData = toSpectrumSeries(result.axis, amplitudes)
-                    yLabel = result.acsType === 1 ? 'Амплитуда, спектр' : 'Амплитуда'
-                } catch (e) {
-                    rawData = {decodeError: String(e), response: data}
-                }
-            } else {
-                rawData = data
-            }
-        } else if (lastAction === 'visualization') {
-            const response = data as GetDspVisualizationResponse
-            stateStatus = response.status
-            const item = response.series[0]
-            if (item && item.sampleCount > 0) {
-                try {
-                    const amplitudes = decodeFloatPayload(
-                        item.payloadBase64,
-                        item.encoding,
-                        item.sampleCount,
-                        item.payloadSha256,
-                    )
-                    graphData = toSpectrumSeries(item.axis, amplitudes)
-                    const LABELS: Record<string, string> = {
-                        phase: 'Фаза, град',
-                        phaseDiff: 'Разность фаз, град',
-                        autocorrelation: 'Автокорреляция',
-                        distribution: 'Плотность распределения',
-                    }
-                    yLabel = LABELS[displayType] ?? 'Амплитуда'
-                } catch (e) {
-                    rawData = {decodeError: String(e), response: data}
-                }
-            } else {
-                rawData = data
-            }
-        }
-    }
+    const graph1 = deriveGraph(req1, displayType1)
+    const graph2 = deriveGraph(req2, displayType2)
 
     return (
         <TabsContent value="calculations" className="flex h-full w-full flex-col gap-4">
             <div className="min-h-0 flex-1">
                 <div className="flex h-full gap-4">
-                    <div className="flex min-w-0 min-h-0 flex-1 flex-col">
+                    <div className="flex min-w-0 min-h-0 flex-1 flex-col gap-2">
                         <CalculationsGraphPanel
-                            isPending={isPending}
-                            error={error}
-                            graphData={graphData}
-                            yLabel={yLabel}
-                            rawData={rawData}
+                            isPending={req1.isPending}
+                            graphData={graph1.graphData}
+                            yLabel={graph1.yLabel}
+                        />
+                        <CalculationsGraphPanel
+                            isPending={req2.isPending}
+                            graphData={graph2.graphData}
+                            yLabel={graph2.yLabel}
                         />
                     </div>
 
@@ -375,8 +393,10 @@ export function OperationsCalculationsTab() {
                         />
 
                         <CalculationsDisplayPanel
-                            value={displayType}
-                            onChange={setDisplayType}
+                            value1={displayType1}
+                            onChange1={setDisplayType1}
+                            value2={displayType2}
+                            onChange2={setDisplayType2}
                             onStart={handleStart}
                             startDisabled={startDisabled}
                             isPending={isPending}
@@ -395,11 +415,11 @@ export function OperationsCalculationsTab() {
 
                         <CalculationsStatePanel
                             isPending={isPending}
-                            status={stateStatus}
-                            runId={stateRunId}
-                            cacheRetained={stateCacheRetained}
-                            saveSupported={stateSaveSupported}
-                            failuresCount={stateFailuresCount}
+                            status={stateInfo.status}
+                            runId={stateInfo.runId}
+                            cacheRetained={stateInfo.cacheRetained}
+                            saveSupported={stateInfo.saveSupported}
+                            failuresCount={stateInfo.failuresCount}
                         />
                     </div>
                 </div>

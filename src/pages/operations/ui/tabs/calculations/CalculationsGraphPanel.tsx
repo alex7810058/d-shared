@@ -1,34 +1,29 @@
 import type {OperationsSpectrumSeries} from '@/pages/operations/model/acoustic-series'
 
-import {RawResponse} from './RawResponse'
 import {OperationsGraph} from './OperationsGraph'
 
 export interface GraphPanelProps {
     isPending: boolean
-    error: unknown
     graphData: OperationsSpectrumSeries | null
     yLabel: string
-    rawData: unknown
 }
 
-/** Левая панель вкладки «Расчёты»: область графика/JSON. */
-export function CalculationsGraphPanel({
-    isPending,
-    error,
-    graphData,
-    yLabel,
-    rawData,
-}: GraphPanelProps) {
+/** Панель одного графика во вкладке «Расчёты». Ошибки и сырые ответы не отображаются. */
+export function CalculationsGraphPanel({isPending, graphData, yLabel}: GraphPanelProps) {
     return (
-        <div className="flex shrink-0 flex-col rounded-xl bg-white px-4 py-2 shadow-[0_1px_2px_rgb(0_0_0/0.1)]">
-            <div className="min-h-0">
-                {isPending ? null : error ? (
-                    <RawResponse data={error} />
+        <div className="flex min-h-0 flex-1 flex-col rounded-xl bg-white px-4 py-2 shadow-[0_1px_2px_rgb(0_0_0/0.1)]">
+            <div className="min-h-0 flex-1">
+                {isPending ? (
+                    <div className="flex h-full items-center justify-center text-sm text-gray-500">
+                        Загрузка…
+                    </div>
                 ) : graphData ? (
                     <OperationsGraph series={graphData} amplitudeLabel={yLabel} />
-                ) : rawData !== null && rawData !== undefined ? (
-                    <RawResponse data={rawData} />
-                ) : null}
+                ) : (
+                    <div className="flex h-full items-center justify-center text-sm text-gray-500 italic">
+                        Нет данных
+                    </div>
+                )}
             </div>
         </div>
     )

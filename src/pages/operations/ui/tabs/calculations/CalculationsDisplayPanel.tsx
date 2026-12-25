@@ -19,8 +19,10 @@ const OPTIONS: Array<{value: string; label: string; disabled?: boolean}> = [
 ]
 
 interface CalculationsDisplayPanelProps {
-    value: DisplayType
-    onChange: (value: DisplayType) => void
+    value1: DisplayType
+    onChange1: (value: DisplayType) => void
+    value2: DisplayType
+    onChange2: (value: DisplayType) => void
     onStart: () => void
     startDisabled: boolean
     isPending: boolean
@@ -28,10 +30,12 @@ interface CalculationsDisplayPanelProps {
     hasLogs: boolean
 }
 
-/** Правая панель «Отображение»: селект типа графика, кнопки запуска и сохранения логов. */
+/** Правая панель «Отображение»: два селекта типа графика, кнопки запуска и сохранения логов. */
 export function CalculationsDisplayPanel({
-    value,
-    onChange,
+    value1,
+    onChange1,
+    value2,
+    onChange2,
     onStart,
     startDisabled,
     isPending,
@@ -68,14 +72,30 @@ export function CalculationsDisplayPanel({
                 </div>
             </div>
             <div className="rounded-bl-lg rounded-br-lg bg-gray-5 p-4">
-                <SelectField
-                    className="w-full"
-                    aria-label="Тип отображения"
-                    value={value}
-                    placeholder="Выберите тип"
-                    onValueChange={(next) => onChange(next as DisplayType)}
-                    options={OPTIONS}
-                />
+                <div className="space-y-3">
+                    <div>
+                        <div className="mb-1 text-xs text-gray-500">График 1</div>
+                        <SelectField
+                            className="w-full"
+                            aria-label="Тип отображения графика 1"
+                            value={value1}
+                            placeholder="Выберите тип"
+                            onValueChange={(next) => onChange1(next as DisplayType)}
+                            options={OPTIONS}
+                        />
+                    </div>
+                    <div>
+                        <div className="mb-1 text-xs text-gray-500">График 2</div>
+                        <SelectField
+                            className="w-full"
+                            aria-label="Тип отображения графика 2"
+                            value={value2}
+                            placeholder="Выберите тип"
+                            onValueChange={(next) => onChange2(next as DisplayType)}
+                            options={OPTIONS}
+                        />
+                    </div>
+                </div>
             </div>
         </div>
     )

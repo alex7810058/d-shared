@@ -98,7 +98,7 @@ export function OperationsGraph({
     if (empty) {
         return (
             <div
-                style={{height: 'clamp(18rem, 50vh, 35rem)'}}
+                style={{height: '100%', minHeight: '12rem'}}
                 className="flex w-full items-center justify-center text-sm text-gray-500"
             >
                 Нет данных для отображения
@@ -109,7 +109,7 @@ export function OperationsGraph({
     return (
         <div
             ref={container}
-            style={{height: 'clamp(18rem, 50vh, 35rem)'}}
+            style={{height: '100%', minHeight: '12rem'}}
             className="w-full"
         />
     )
