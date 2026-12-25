@@ -77,6 +77,7 @@ const initialStateInfo: StateInfo = {
 }
 
 const DISPLAY_LABELS: Record<DisplayType, string> = {
+    none: 'Не выбрано',
     signal: 'Сигнал',
     spectrum: 'Спектр',
     phase: 'Фаза',
@@ -200,8 +201,8 @@ export function OperationsCalculationsTab() {
 
     const capabilities = useCapabilities()
 
-    const [displayType1, setDisplayType1] = useState<DisplayType>('signal')
-    const [displayType2, setDisplayType2] = useState<DisplayType>('spectrum')
+    const [displayType1, setDisplayType1] = useState<DisplayType>('none')
+    const [displayType2, setDisplayType2] = useState<DisplayType>('none')
     const [selectedEntryKey, setSelectedEntryKey] = useState<string | null>(null)
     const [checkedEntryKeys, setCheckedEntryKeys] = useState<Set<string>>(new Set())
     const [selectedAssemblyId, setSelectedAssemblyId] = useState<number | null>(null)
@@ -249,14 +250,29 @@ export function OperationsCalculationsTab() {
     }
 
     const isPending = req1.isPending || req2.isPending
-    const startDisabled = selectedEntry === null
+    const startDisabled =
+        selectedEntry === null || (displayType1 === 'none' && displayType2 === 'none')
+
+    function changeDisplayType(slot: 1 | 2, value: DisplayType) {
+        if (slot === 1) {
+            setDisplayType1(value)
+            setReq1(initialRequestState)
+        } else {
+            setDisplayType2(value)
+            setReq2(initialRequestState)
+        }
+    }
+
+    function closeGraph(slot: 1 | 2) {
+        changeDisplayType(slot, 'none')
+    }
 
     function addLogEntry(entry: RequestLogEntry) {
         setLogEntries((prev) => [...prev, entry])
     }
 
     async function runRequest(displayType: DisplayType, slot: 1 | 2) {
-        if (selectedEntry === null || !isUnit) return
+        if (selectedEntry === null || !isUnit || displayType === 'none') return
         const setReq = slot === 1 ? setReq1 : setReq2
 
         const vizConfig = VISUALIZATION_CONFIG[displayType]
@@ -365,14 +381,18 @@ export function OperationsCalculationsTab() {
                 <div className="flex h-full gap-4">
                     <div className="flex min-w-0 min-h-0 flex-1 flex-col gap-2">
                         <CalculationsGraphPanel
+                            title={DISPLAY_LABELS[displayType1]}
                             isPending={req1.isPending}
                             graphData={graph1.graphData}
                             yLabel={graph1.yLabel}
+                            onClose={() => closeGraph(1)}
                         />
                         <CalculationsGraphPanel
+                            title={DISPLAY_LABELS[displayType2]}
                             isPending={req2.isPending}
                             graphData={graph2.graphData}
                             yLabel={graph2.yLabel}
+                            onClose={() => closeGraph(2)}
                         />
                     </div>
 
@@ -394,9 +414,9 @@ export function OperationsCalculationsTab() {
 
                         <CalculationsDisplayPanel
                             value1={displayType1}
-                            onChange1={setDisplayType1}
+                            onChange1={(v) => changeDisplayType(1, v)}
                             value2={displayType2}
-                            onChange2={setDisplayType2}
+                            onChange2={(v) => changeDisplayType(2, v)}
                             onStart={handleStart}
                             startDisabled={startDisabled}
                             isPending={isPending}

@@ -6,6 +6,7 @@ import {Button} from '@/shared/ui/button'
 import type {DisplayType} from '@/pages/operations/model/calculations'
 
 const OPTIONS: Array<{value: string; label: string; disabled?: boolean}> = [
+    {value: 'none', label: 'Не выбрано'},
     {value: 'signal', label: 'Сигнал'},
     {value: 'spectrum', label: 'Спектр'},
     {value: 'phase', label: 'Фаза'},
@@ -73,28 +74,22 @@ export function CalculationsDisplayPanel({
             </div>
             <div className="rounded-bl-lg rounded-br-lg bg-gray-5 p-4">
                 <div className="space-y-3">
-                    <div>
-                        <div className="mb-1 text-xs text-gray-500">График 1</div>
-                        <SelectField
-                            className="w-full"
-                            aria-label="Тип отображения графика 1"
-                            value={value1}
-                            placeholder="Выберите тип"
-                            onValueChange={(next) => onChange1(next as DisplayType)}
-                            options={OPTIONS}
-                        />
-                    </div>
-                    <div>
-                        <div className="mb-1 text-xs text-gray-500">График 2</div>
-                        <SelectField
-                            className="w-full"
-                            aria-label="Тип отображения графика 2"
-                            value={value2}
-                            placeholder="Выберите тип"
-                            onValueChange={(next) => onChange2(next as DisplayType)}
-                            options={OPTIONS}
-                        />
-                    </div>
+                    <SelectField
+                        className="w-full"
+                        aria-label="Тип отображения графика 1"
+                        value={value1}
+                        placeholder="Выберите тип"
+                        onValueChange={(next) => onChange1(next as DisplayType)}
+                        options={OPTIONS}
+                    />
+                    <SelectField
+                        className="w-full"
+                        aria-label="Тип отображения графика 2"
+                        value={value2}
+                        placeholder="Выберите тип"
+                        onValueChange={(next) => onChange2(next as DisplayType)}
+                        options={OPTIONS}
+                    />
                 </div>
             </div>
         </div>

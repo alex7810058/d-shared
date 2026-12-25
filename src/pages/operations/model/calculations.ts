@@ -2,6 +2,7 @@ import type {SpectraEntry} from '@/features/measurement-selection'
 
 /** Тип отображения графика на вкладке «Расчёты». */
 export type DisplayType =
+    | 'none'
     | 'signal'
     | 'spectrum'
     | 'phase'
