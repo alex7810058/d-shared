@@ -1,5 +1,4 @@
 import {
-    describeAcousticPeriod,
     describeAcousticRecord,
     type SpectraEntry,
 } from '@/features/measurement-selection'
@@ -23,12 +22,12 @@ export function CalculationsAcousticsPanel({
     onToggleCheck,
 }: CalculationsAcousticsPanelProps) {
     return (
-        <div aria-label="Акустики" className="flex min-h-0 flex-1 flex-col">
+        <div aria-label="Акустики" className="flex min-h-0 flex-col">
             <div className="flex items-center justify-between rounded-tl-lg rounded-tr-lg bg-blue-20 px-4">
                 <div className="mr-5 py-1.5 text-sm font-semibold">Акустики</div>
                 <div className="py-1.5 text-xs text-gray-500">{entries.length}</div>
             </div>
-            <div className="flex-1 overflow-y-auto rounded-bl-lg rounded-br-lg bg-gray-5 p-2">
+            <div className="flex-1 min-h-50 max-h-50 overflow-y-auto rounded-bl-lg rounded-br-lg bg-gray-5 p-2">
                 {entries.length === 0 ? (
                     <div className="p-2 text-sm text-gray-500 italic">
                         Нет выбранных записей
@@ -60,10 +59,6 @@ export function CalculationsAcousticsPanel({
                                         >
                                             <div className="truncate text-sm font-medium">
                                                 {describeAcousticRecord(entry)}
-                                            </div>
-                                            <div className="truncate text-xs text-gray-500">
-                                                {entry.aggregateName} ·{' '}
-                                                {describeAcousticPeriod(entry.period)}
                                             </div>
                                         </button>
                                     </div>

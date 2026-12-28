@@ -1,7 +1,5 @@
-import {X} from 'lucide-react'
-
 import type {OperationsSpectrumSeries} from '@/pages/operations/model/acoustic-series'
-import {Button} from '@/shared/ui/button'
+import {Input} from '@/shared/ui/input.tsx'
 
 import {OperationsGraph} from './OperationsGraph'
 
@@ -10,31 +8,39 @@ export interface GraphPanelProps {
     isPending: boolean
     graphData: OperationsSpectrumSeries | null
     yLabel: string
-    onClose: () => void
 }
 
-/** Блок одного графика: голубая шапка с названием и крестиком, под ней график. */
+/** Блок одного графика: название Отображения, голубая шапка с опциями, под ней график. */
 export function CalculationsGraphPanel({
     title,
     isPending,
     graphData,
     yLabel,
-    onClose,
 }: GraphPanelProps) {
     return (
         <div className="flex min-h-0 flex-1 flex-col rounded-xl bg-white shadow-[0_1px_2px_rgb(0_0_0/0.1)]">
-            <div className="flex items-center justify-between rounded-tl-lg rounded-tr-lg bg-blue-20 px-4">
-                <div className="py-1.5 text-sm font-semibold">{title}</div>
-                <Button
-                    type="button"
-                    variant="ghost"
-                    aria-label="Закрыть график"
-                    title="Закрыть график"
-                    className="size-6"
-                    onClick={onClose}
-                >
-                    <X className="size-4" />
-                </Button>
+            <div className="py-1.5 text-sm font-semibold">{title}</div>
+            <div className="flex items-center rounded-tl-lg rounded-tr-lg bg-blue-20 px-4 h-10 gap-5 overflow-x-hidden">
+                <div className="flex items-center">
+                    <span className="mr-2 text-sm font-semibold">Дата</span>
+                    <Input className="h-7 w-25 px-2 border-0" defaultValue="" readOnly={true}/>
+                </div>
+                <div className="flex items-center">
+                    <span className="mr-2 text-sm font-semibold">Опора</span>
+                    <Input className="h-7 w-10 px-0 border-0 text-center justify-center" defaultValue="" readOnly={true}/>
+                </div>
+                <div className="flex items-center">
+                    <span className="mr-2 text-sm font-semibold">СКЗ</span>
+                    <Input className="h-7 w-25 px-2 border-0" defaultValue="" readOnly={true}/>
+                </div>
+                <div className="flex items-center">
+                    <span className="mr-2 text-sm font-semibold">Среднее</span>
+                    <Input className="h-7 w-25 px-2 border-0" defaultValue="" readOnly={true}/>
+                </div>
+                <div className="flex items-center">
+                    <span className="mr-2 text-sm font-semibold">Зона</span>
+                    <Input className="h-7 w-25 px-2 border-0" defaultValue="0" readOnly={true}/>
+                </div>
             </div>
             <div className="min-h-0 flex-1 px-4 py-2">
                 {isPending ? (

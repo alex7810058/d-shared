@@ -34,7 +34,7 @@ export function CalculationsAssembliesPanel({
             <div className="flex items-center justify-between rounded-tl-lg rounded-tr-lg bg-blue-20 px-4">
                 <div className="py-1.5 text-sm font-semibold">Сборки</div>
             </div>
-            <div className="rounded-bl-lg rounded-br-lg bg-gray-5 p-2">
+            <div className="rounded-bl-lg rounded-br-lg bg-gray-5 p-2 min-h-40 max-h-40 overflow-y-auto">
                 {isPending && <DataState tone="loading" title="Загрузка сборок…" />}
                 {isError && (
                     <DataState

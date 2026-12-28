@@ -36,7 +36,7 @@ export function OperationsPage() {
     return (
         <section
             aria-label="Операции"
-            className="bg-[#f9fafb] max-h-screen h-screen min-w-0 flex flex-col"
+            className="bg-[#f9fafb] min-h-screen max-h-screen h-screen min-w-0 flex flex-col"
         >
             <PageHeader
                 className="bg-surface px-16 pt-8 pb-2 border-b border-gray-10"
@@ -72,7 +72,7 @@ export function OperationsPage() {
                 }
             />
             {isAggregate && (
-                <div className="flex flex-1 flex-col pt-4 pb-6 px-6">
+                <div className="flex flex-1 flex-col py-4 px-6 max-h-[calc(100vh-75px)]">
                     <SegmentedControl
                         aria-label="Разделы операций"
                         listClassName="mx-2 my-2 shrink-0 self-start m-0 mb-4 bg-gray-5"

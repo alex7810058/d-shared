@@ -17,11 +17,11 @@ export function CalculationsStatePanel({
     failuresCount,
 }: CalculationsStatePanelProps) {
     return (
-        <div>
+        <div className="flex-1 flex flex-col">
             <div className="flex items-center justify-between rounded-tl-lg rounded-tr-lg bg-blue-20 px-4">
                 <div className="py-1.5 text-sm font-semibold">Состояние</div>
             </div>
-            <div className="rounded-bl-lg rounded-br-lg bg-gray-5 p-4">
+            <div className="rounded-bl-lg rounded-br-lg bg-gray-5 p-4 flex-1">
                 {isPending ? (
                     <div className="text-sm text-gray-500">Выполняется запрос…</div>
                 ) : status === null ? (
