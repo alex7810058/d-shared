@@ -32,7 +32,6 @@ import {useCapabilities} from '../../../hooks/useCapabilities'
 import {useOperationsAcousticsSelection} from '../../../hooks/useOperationsAcousticsSelection'
 import {CalculationsGraphPanel} from './CalculationsGraphPanel'
 import {CalculationsAcousticsPanel} from './CalculationsAcousticsPanel'
-import {CalculationsDisplayPanel} from './CalculationsDisplayPanel'
 import {CalculationsAssembliesPanel} from './CalculationsAssembliesPanel'
 import {CalculationsStatePanel} from './CalculationsStatePanel'
 
@@ -250,8 +249,8 @@ export function OperationsCalculationsTab() {
     }
 
     const isPending = req1.isPending || req2.isPending
-    const startDisabled =
-        selectedEntry === null || (displayType1 === 'none' && displayType2 === 'none')
+    const startDisabled1 = selectedEntry === null || displayType1 === 'none'
+    const startDisabled2 = selectedEntry === null || displayType2 === 'none'
 
     function changeDisplayType(slot: 1 | 2, value: DisplayType) {
         if (slot === 1) {
@@ -261,10 +260,6 @@ export function OperationsCalculationsTab() {
             setDisplayType2(value)
             setReq2(initialRequestState)
         }
-    }
-
-    function closeGraph(slot: 1 | 2) {
-        changeDisplayType(slot, 'none')
     }
 
     function addLogEntry(entry: RequestLogEntry) {
@@ -351,11 +346,6 @@ export function OperationsCalculationsTab() {
         }
     }
 
-    function handleStart() {
-        void runRequest(displayType1, 1)
-        void runRequest(displayType2, 2)
-    }
-
     function handleSaveLogs() {
         if (logEntries.length === 0) return
         const data = JSON.stringify(logEntries, null, 2)
@@ -381,18 +371,22 @@ export function OperationsCalculationsTab() {
                 <div className="flex h-full gap-4">
                     <div className="flex min-w-0 min-h-0 flex-1 flex-col gap-2">
                         <CalculationsGraphPanel
-                            title={DISPLAY_LABELS[displayType1]}
+                            value={displayType1}
+                            onChange={(v) => changeDisplayType(1, v)}
+                            onStart={() => void runRequest(displayType1, 1)}
+                            startDisabled={startDisabled1}
                             isPending={req1.isPending}
                             graphData={graph1.graphData}
                             yLabel={graph1.yLabel}
-                            onClose={() => closeGraph(1)}
                         />
                         <CalculationsGraphPanel
-                            title={DISPLAY_LABELS[displayType2]}
+                            value={displayType2}
+                            onChange={(v) => changeDisplayType(2, v)}
+                            onStart={() => void runRequest(displayType2, 2)}
+                            startDisabled={startDisabled2}
                             isPending={req2.isPending}
                             graphData={graph2.graphData}
                             yLabel={graph2.yLabel}
-                            onClose={() => closeGraph(2)}
                         />
                     </div>
 
@@ -410,18 +404,6 @@ export function OperationsCalculationsTab() {
                                     return next
                                 })
                             }}
-                        />
-
-                        <CalculationsDisplayPanel
-                            value1={displayType1}
-                            onChange1={(v) => changeDisplayType(1, v)}
-                            value2={displayType2}
-                            onChange2={(v) => changeDisplayType(2, v)}
-                            onStart={handleStart}
-                            startDisabled={startDisabled}
-                            isPending={isPending}
-                            onSaveLogs={handleSaveLogs}
-                            hasLogs={logEntries.length > 0}
                         />
 
                         <CalculationsAssembliesPanel
