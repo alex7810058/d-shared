@@ -6,7 +6,7 @@ import type {GetDspVisualizationParams, VisualizationKind} from '../api/dsp-visu
 import type {AssemblyRecord} from './assembly'
 import {toDspSelector, toSeriesSelector, type DisplayType} from './calculations'
 
-/** Минимальный набор capabilities, необходимый для разрешения графических действий. */
+/** Capabilities, необходимые для графических действий вкладки «Расчёты» (F12). */
 export interface GraphCapabilityFlags {
     rawSeriesEnabled: boolean
     dspInlineEnabled: boolean
@@ -14,6 +14,9 @@ export interface GraphCapabilityFlags {
     phaseDiffVisualizationEnabled: boolean
     autocorrelationEnabled: boolean
     densityEnabled: boolean
+    spectrumVisualizationEnabled: boolean
+    assemblyDisplayEnabled: boolean
+    assemblyDisplayExtendedEnabled: boolean
 }
 
 export type RequestKind = 'series' | 'dsp' | 'visualization'
@@ -38,6 +41,8 @@ export interface StateInfo {
     cacheRetained: boolean | null
     saveSupported: boolean | null
     failuresCount: number | null
+    displayStatus: string | null
+    displayReason: string | null
 }
 
 export const initialStateInfo: StateInfo = {
@@ -46,6 +51,8 @@ export const initialStateInfo: StateInfo = {
     cacheRetained: null,
     saveSupported: null,
     failuresCount: null,
+    displayStatus: null,
+    displayReason: null,
 }
 
 export interface RequestLogEntry {
@@ -81,44 +88,61 @@ export const DISPLAY_LABELS: Record<DisplayType, string> = {
     distribution: 'Плотность распределения',
 }
 
-/** Подписи оси Y для специальных визуализаторов. */
-export const VISUALIZATION_LABELS: Record<string, string> = {
+/** Подписи оси Y по kind графика из ответа API (F12). */
+export const DISPLAY_Y_LABELS: Record<string, string> = {
+    signal: 'Амплитуда',
+    spectrum: 'Амплитуда, спектр',
     phase: 'Фаза, град',
-    phaseDiff: 'Разность фаз, град',
+    phaseDifference: 'Разность фаз, град',
     autocorrelation: 'Автокорреляция',
-    distribution: 'Плотность распределения',
+    density: 'Плотность распределения',
 }
 
-type VisualizationCapability =
-    | 'phaseVisualizationEnabled'
-    | 'phaseDiffVisualizationEnabled'
-    | 'autocorrelationEnabled'
-    | 'densityEnabled'
+interface DisplayConfig {
+    /** kind для getDspVisualization и runDspAssembly.display (F12). */
+    kind: VisualizationKind
+    options: Record<string, unknown>
+    /** Capability для standalone getDspVisualization без сборки. */
+    capability: keyof GraphCapabilityFlags
+    /** Capability для display при выбранной сборке (F12 assemblyDisplay/Extended). */
+    assemblyCapability: 'assemblyDisplayEnabled' | 'assemblyDisplayExtendedEnabled'
+}
 
-/** Маппинг displayType → kind/options API getDspVisualization и требуемая capability. */
-export const VISUALIZATION_CONFIG: Record<
-    string,
-    {kind: VisualizationKind; options: Record<string, unknown>; capability: VisualizationCapability}
-> = {
+/**
+ * Конфигурация поддерживаемых типов отображения (F12 раздел 0).
+ * fullSpectrum, crossCorrelation, orbit, bicoherence временно disabled в UI
+ * и не включены в маршрутизацию.
+ */
+export const DISPLAY_CONFIG: Record<string, DisplayConfig> = {
+    spectrum: {
+        kind: 'spectrum',
+        options: {},
+        capability: 'spectrumVisualizationEnabled',
+        assemblyCapability: 'assemblyDisplayEnabled',
+    },
     phase: {
         kind: 'phase',
         options: {amplLevel: 0.5},
         capability: 'phaseVisualizationEnabled',
+        assemblyCapability: 'assemblyDisplayEnabled',
     },
     phaseDiff: {
         kind: 'phaseDifference',
         options: {amplLevel: 0.5},
         capability: 'phaseDiffVisualizationEnabled',
+        assemblyCapability: 'assemblyDisplayExtendedEnabled',
     },
     autocorrelation: {
         kind: 'autocorrelation',
         options: {biased: true, normalized: true},
         capability: 'autocorrelationEnabled',
+        assemblyCapability: 'assemblyDisplayExtendedEnabled',
     },
     distribution: {
         kind: 'density',
         options: {},
         capability: 'densityEnabled',
+        assemblyCapability: 'assemblyDisplayExtendedEnabled',
     },
 }
 
@@ -137,28 +161,48 @@ export type GraphRequest =
     | {kind: 'visualization'; method: 'getDspVisualization'; params: GetDspVisualizationParams}
 
 /**
- * Строит дескриптор запроса графика по выбору пользователя.
- * Возвращает null, если график не выбран (displayType = 'none').
- * Чистая функция без React и runtime-зависимостей от API-слоя — покрывается юнит-тестами.
+ * Строит дескриптор запроса графика по матрице F12 раздела 0.
+ *
+ * С выбранной сборкой — всегда runDspAssembly с display={kind,options}
+ * (график возвращается в Data.display.series).
+ * Без сборки:
+ * - signal → getAcousticSeries view="full"
+ * - spectrum → getDspVisualization kind="spectrum" для сигнала (acsType=2);
+ *   для готового спектра (acsType=1) → getAcousticSeries view="full"
+ * - специальные графики → getDspVisualization с соответствующим kind
+ *
+ * Возвращает null для 'none' и неподдерживаемых типов отображения.
+ * Чистая функция без React и runtime-зависимостей от API-слоя.
  */
 export function buildGraphRequest(input: GraphRequestInput): GraphRequest | null {
     const {uid, unitId, entry, assembly, displayType} = input
     if (displayType === 'none') return null
+    const unitIdStr = unitId ?? ''
 
-    const vizConfig = VISUALIZATION_CONFIG[displayType]
-    if (vizConfig) {
+    if (displayType === 'signal') {
+        if (assembly !== null) {
+            return {
+                kind: 'dsp',
+                method: 'runDspAssembly',
+                params: {
+                    uid,
+                    unitId: unitIdStr,
+                    assemblyId: assembly.id,
+                    expectedRevision: assembly.revision,
+                    entries: [entry],
+                    display: {kind: 'signal', options: {}},
+                },
+            }
+        }
         return {
-            kind: 'visualization',
-            method: 'getDspVisualization',
-            params: {
-                uid,
-                unitId: unitId ?? '',
-                kind: vizConfig.kind,
-                options: vizConfig.options,
-                records: [toDspSelector(entry)],
-            },
+            kind: 'series',
+            method: 'getAcousticSeries',
+            params: {uid, unitId, view: 'full', records: [toSeriesSelector(entry)]},
         }
     }
+
+    const config = DISPLAY_CONFIG[displayType]
+    if (!config) return null
 
     if (assembly !== null) {
         return {
@@ -166,33 +210,56 @@ export function buildGraphRequest(input: GraphRequestInput): GraphRequest | null
             method: 'runDspAssembly',
             params: {
                 uid,
-                unitId: unitId ?? '',
+                unitId: unitIdStr,
                 assemblyId: assembly.id,
                 expectedRevision: assembly.revision,
                 entries: [entry],
+                display: {kind: config.kind, options: config.options},
             },
         }
     }
 
+    // Готовый амплитудный спектр читается как есть, без пересчёта
+    if (displayType === 'spectrum' && entry.acsType === 1) {
+        return {
+            kind: 'series',
+            method: 'getAcousticSeries',
+            params: {uid, unitId, view: 'full', records: [toSeriesSelector(entry)]},
+        }
+    }
+
     return {
-        kind: 'series',
-        method: 'getAcousticSeries',
+        kind: 'visualization',
+        method: 'getDspVisualization',
         params: {
             uid,
-            unitId,
-            view: 'full',
-            records: [toSeriesSelector(entry)],
+            unitId: unitIdStr,
+            kind: config.kind,
+            options: config.options,
+            records: [toDspSelector(entry)],
         },
     }
 }
 
-/** Проверяет, разрешено ли выполнение запроса текущими capabilities. */
+/** Проверяет capabilities для запроса графика (F12 «Совместимость по capabilities»). */
 export function isGraphRequestEnabled(
     input: GraphRequestInput,
     caps: GraphCapabilityFlags,
 ): boolean {
-    if (input.displayType === 'none') return false
-    const config = VISUALIZATION_CONFIG[input.displayType]
-    if (config) return caps[config.capability]
-    return input.assembly !== null ? caps.dspInlineEnabled : caps.rawSeriesEnabled
+    const {displayType, assembly, entry} = input
+    if (displayType === 'none') return false
+
+    if (assembly !== null) {
+        if (!caps.dspInlineEnabled) return false
+        if (displayType === 'signal') return caps.assemblyDisplayEnabled
+        const config = DISPLAY_CONFIG[displayType]
+        if (!config) return false
+        return caps[config.assemblyCapability]
+    }
+
+    if (displayType === 'signal') return caps.rawSeriesEnabled
+    if (displayType === 'spectrum' && entry.acsType === 1) return caps.rawSeriesEnabled
+    const config = DISPLAY_CONFIG[displayType]
+    if (!config) return false
+    return caps[config.capability]
 }

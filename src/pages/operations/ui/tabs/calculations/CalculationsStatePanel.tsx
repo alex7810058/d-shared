@@ -5,6 +5,8 @@ interface CalculationsStatePanelProps {
     cacheRetained: boolean | null
     saveSupported: boolean | null
     failuresCount: number | null
+    displayStatus: string | null
+    displayReason: string | null
 }
 
 /** Правая панель «Состояние»: ключевые поля последнего ответа. */
@@ -15,6 +17,8 @@ export function CalculationsStatePanel({
     cacheRetained,
     saveSupported,
     failuresCount,
+    displayStatus,
+    displayReason,
 }: CalculationsStatePanelProps) {
     return (
         <div aria-label="Состояние" className="flex-1 flex flex-col rounded-xl bg-white shadow-[0_1px_2px_rgb(0_0_0/0.1)]">
@@ -54,6 +58,18 @@ export function CalculationsStatePanel({
                             <div className="flex justify-between">
                                 <dt className="text-gray-500">failures</dt>
                                 <dd className="text-red-600">{failuresCount}</dd>
+                            </div>
+                        )}
+                        {displayStatus !== null && (
+                            <div className="flex justify-between">
+                                <dt className="text-gray-500">display</dt>
+                                <dd className="font-medium">{displayStatus}</dd>
+                            </div>
+                        )}
+                        {displayReason !== null && (
+                            <div className="flex justify-between">
+                                <dt className="text-gray-500">причина</dt>
+                                <dd className="text-red-600">{displayReason}</dd>
                             </div>
                         )}
                     </dl>

@@ -118,7 +118,7 @@ export function useGraphRequests(context: UseGraphRequestsContext) {
         isPending,
         startDisabled1,
         startDisabled2,
-        graph1: mapGraphResponse(req1, displayType1),
-        graph2: mapGraphResponse(req2, displayType2),
+        graph1: mapGraphResponse(req1),
+        graph2: mapGraphResponse(req2),
     }
 }

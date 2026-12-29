@@ -5,12 +5,14 @@ import type {SpectraEntry} from '@/features/measurement-selection'
 
 import {toDspSelector} from '../model/calculations'
 
-const axisSchema = z.object({
-    origin: z.number().nullable(),
-    step: z.number().nullable(),
-    unit: z.string().nullable(),
-    source: z.string().optional(),
-})
+const axisSchema = z
+    .object({
+        origin: z.number().nullable(),
+        step: z.number().nullable(),
+        unit: z.string().nullable(),
+        source: z.string().optional(),
+    })
+    .loose()
 
 const sourceRecordSchema = z.object({
     source: z.string(),
@@ -74,6 +76,37 @@ const collectionPreviewSchema = z
     .loose()
     .optional()
 
+/** Элемент графика в Data.display (F12): серия над результатами сборки. */
+const displaySeriesItemSchema = z
+    .object({
+        resultIndices: z.array(z.number()).optional(),
+        representation: z.string().optional(),
+        sampleCount: z.number(),
+        encoding: z.literal('float64le-base64'),
+        payloadBase64: z.string(),
+        payloadSha256: z.string(),
+        axis: axisSchema,
+        units: z.number().nullable().optional(),
+        scale: z.number().nullable().optional(),
+        yUnit: z.string().nullable().optional(),
+        zeroIndex: z.number().nullable().optional(),
+        phaseSource: z.string().nullable().optional(),
+    })
+    .loose()
+
+/** График над результатами сборки: DISPLAY_READY или нефатальный DISPLAY_BLOCKED. */
+const displaySchema = z
+    .object({
+        status: z.enum(['DISPLAY_READY', 'DISPLAY_BLOCKED']),
+        kind: z.string(),
+        options: z.record(z.unknown()).optional(),
+        reason: z.string().optional(),
+        seriesCount: z.number().optional(),
+        series: z.array(displaySeriesItemSchema).optional(),
+    })
+    .loose()
+    .optional()
+
 const runDspAssemblyResponseSchema = z.object({
     contractVersion: z.number(),
     status: z.enum(['PREVIEW_READY', 'PARTIAL', 'BLOCKED']),
@@ -101,6 +134,7 @@ const runDspAssemblyResponseSchema = z.object({
     resultMode: z.literal('inline'),
     oneRequest: z.boolean(),
     transferComplete: z.boolean(),
+    display: displaySchema,
 })
 
 export type DspResultAxis = z.infer<typeof axisSchema>
@@ -109,7 +143,14 @@ export type DspResultItem = z.infer<typeof resultItemSchema>
 export type DspInlineValue = z.infer<typeof inlineValueSchema>
 export type DspInlineResult = z.infer<typeof inlineResultSchema>
 export type DspFailure = z.infer<typeof failureSchema>
+export type DspDisplaySeriesItem = z.infer<typeof displaySeriesItemSchema>
+export type DspDisplay = z.infer<typeof displaySchema>
 export type RunDspAssemblyResponse = z.infer<typeof runDspAssemblyResponseSchema>
+
+export interface RunDspAssemblyDisplay {
+    kind: string
+    options: Record<string, unknown>
+}
 
 export interface RunDspAssemblyInput {
     uid: number
@@ -117,11 +158,14 @@ export interface RunDspAssemblyInput {
     assemblyId: number
     expectedRevision: number
     entries: SpectraEntry[]
+    /** График над результатами сборки (F12 display). Если не задан — вернуть сырой primary. */
+    display?: RunDspAssemblyDisplay
 }
 
 /**
  * Запускает ручной DSP-расчёт одной сборкой на выбранных записях.
  * resultMode: "inline" — результат возвращается в ответе, без сохранения.
+ * При display график возвращается в Data.display.series (F12).
  * Timeout не меньше 150 с согласно контракту.
  */
 export function runDspAssembly(
@@ -140,6 +184,7 @@ export function runDspAssembly(
                 expectedRevision: input.expectedRevision,
                 resultMode: 'inline',
                 records,
+                ...(input.display !== undefined ? {display: input.display} : {}),
             },
         },
         (raw) => runDspAssemblyResponseSchema.parse(raw),

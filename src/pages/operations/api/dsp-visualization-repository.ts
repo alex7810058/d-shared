@@ -4,35 +4,30 @@ import {apiIfaces, diezApi} from '@/shared/api'
 
 import type {DspRecord} from '../model/calculations'
 
-const axisSchema = z.object({
-    origin: z.number(),
-    step: z.number(),
-    unit: z.string(),
-    kind: z.string().optional(),
-})
+const axisSchema = z
+    .object({
+        origin: z.number().nullable(),
+        step: z.number().nullable(),
+        unit: z.string().nullable(),
+        kind: z.string().optional(),
+    })
+    .loose()
 
-const seriesItemSchema = z.object({
-    sourceIndices: z.array(z.number()),
-    sourceRecordIds: z.array(z.number()),
-    sourceUnits: z.array(z.number()),
-    sampleCount: z.number(),
-    encoding: z.literal('float64le-base64'),
-    payloadBase64: z.string(),
-    payloadSha256: z.string(),
-    axis: axisSchema,
-    yUnit: z.string(),
-    zeroIndex: z.number().nullable(),
-    phaseSource: z
-        .enum([
-            'calculatedFromSignal',
-            'calculatedSpectrum',
-            'legacyZeroPhasePlaceholder',
-            'includesLegacyZeroPhasePlaceholder',
-            'calculatedFromSignals',
-            'calculatedFromSpectraOrSignals',
-        ])
-        .nullable(),
-})
+const seriesItemSchema = z
+    .object({
+        sourceIndices: z.array(z.number()),
+        sourceRecordIds: z.array(z.number()),
+        sourceUnits: z.array(z.number()),
+        sampleCount: z.number(),
+        encoding: z.literal('float64le-base64'),
+        payloadBase64: z.string(),
+        payloadSha256: z.string(),
+        axis: axisSchema,
+        yUnit: z.string().nullable(),
+        zeroIndex: z.number().nullable(),
+        phaseSource: z.string().nullable(),
+    })
+    .loose()
 
 const sourceRecordSchema = z.object({
     source: z.string(),
@@ -59,11 +54,17 @@ const getDspVisualizationResponseSchema = z.object({
 export type VisualizationSeriesItem = z.infer<typeof seriesItemSchema>
 export type GetDspVisualizationResponse = z.infer<typeof getDspVisualizationResponseSchema>
 
+/** Kindы standalone-визуализаторов (F12 раздел 8): spectrum и fullSpectrum добавлены в F11C/F11D. */
 export type VisualizationKind =
+    | 'autocorrelation'
+    | 'crossCorrelation'
     | 'phase'
     | 'phaseDifference'
-    | 'autocorrelation'
     | 'density'
+    | 'orbit'
+    | 'bicoherence'
+    | 'spectrum'
+    | 'fullSpectrum'
 
 export interface GetDspVisualizationParams {
     uid: number
@@ -74,9 +75,9 @@ export interface GetDspVisualizationParams {
 }
 
 /**
- * Получает special visualization одним запросом.
- * Поддерживаются kind: "phase", "phaseDifference", "autocorrelation", "density".
- * Сборка не передаётся — визуализатор работает напрямую с исходными записями.
+ * Получает special visualization одним запросом без выбранной сборки (F12 раздел 8).
+ * При выбранной сборке тот же выбор вида графика маршрутизируется
+ * в runDspAssembly.display, а не в этот метод.
  */
 export function getDspVisualization(
     params: GetDspVisualizationParams,

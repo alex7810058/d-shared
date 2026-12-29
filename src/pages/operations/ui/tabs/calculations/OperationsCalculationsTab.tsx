@@ -189,6 +189,8 @@ export function OperationsCalculationsTab() {
                             cacheRetained={stateInfo.cacheRetained}
                             saveSupported={stateInfo.saveSupported}
                             failuresCount={stateInfo.failuresCount}
+                            displayStatus={stateInfo.displayStatus}
+                            displayReason={stateInfo.displayReason}
                         />
                     </div>
                 </div>

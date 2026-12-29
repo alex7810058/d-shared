@@ -7,6 +7,10 @@ const REQUIRED_REVISIONS = {
     fullSeries: 'SP08E2',
     inlineRun: 'SP08F9B',
     cacheLifecycle: 'SP08F11A',
+    visualizationSpectrum: 'SP08F11C',
+    visualizationFullSpectrum: 'SP08F11D',
+    assemblyDisplay: 'SP08F11E',
+    assemblyDisplayExtended: 'SP08F11F',
 } as const
 
 export interface CapabilityFlags {
@@ -22,6 +26,12 @@ export interface CapabilityFlags {
     autocorrelationEnabled: boolean
     /** Разрешён getDspVisualization kind:"density". */
     densityEnabled: boolean
+    /** Разрешён getDspVisualization kind:"spectrum" (F12, revision SP08F11C). */
+    spectrumVisualizationEnabled: boolean
+    /** Разрешён display базовых kind при выбранной сборке (F12, revision SP08F11E). */
+    assemblyDisplayEnabled: boolean
+    /** Разрешён display расширенных kind при выбранной сборке (F12, revision SP08F11F). */
+    assemblyDisplayExtendedEnabled: boolean
     /** capabilities загружены и валидны. */
     loaded: boolean
     /** Ошибка загрузки capabilities (если есть). */
@@ -29,7 +39,7 @@ export interface CapabilityFlags {
 }
 
 /**
- * Проверяет capabilities и возвращает матрицу доступных действий.
+ * Проверяет capabilities и возвращает матрицу доступных действий (F12).
  * Если capabilities не загрузились — по умолчанию все действия разрешены
  * (dev-режим). В проде следует показывать причину disabled.
  */
@@ -66,6 +76,10 @@ export function useCapabilities(): CapabilityFlags & {
 
     const hasKind = (kind: string) => loadFailed || vizKinds.includes(kind)
 
+    const vizSpectrumRev = caps?.dspExecution?.visualization?.spectrum?.revision
+    const assemblyDisplayRev = caps?.dspExecution?.assemblyDisplay?.revision
+    const assemblyDisplayExtRev = caps?.dspExecution?.assemblyDisplayExtended?.revision
+
     return {
         rawSeriesEnabled,
         dspInlineEnabled,
@@ -73,6 +87,15 @@ export function useCapabilities(): CapabilityFlags & {
         phaseDiffVisualizationEnabled: vizBaseEnabled && hasKind('phaseDifference'),
         autocorrelationEnabled: vizBaseEnabled && hasKind('autocorrelation'),
         densityEnabled: vizBaseEnabled && hasKind('density'),
+        spectrumVisualizationEnabled:
+            loadFailed ||
+            (vizBaseEnabled &&
+                hasKind('spectrum') &&
+                vizSpectrumRev === REQUIRED_REVISIONS.visualizationSpectrum),
+        assemblyDisplayEnabled:
+            loadFailed || assemblyDisplayRev === REQUIRED_REVISIONS.assemblyDisplay,
+        assemblyDisplayExtendedEnabled:
+            loadFailed || assemblyDisplayExtRev === REQUIRED_REVISIONS.assemblyDisplayExtended,
         loaded: query.isSuccess,
         error: query.error,
         isPending: query.isPending,

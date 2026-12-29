@@ -33,9 +33,26 @@ const inlineRunSchema = z
     .loose()
     .optional()
 
+const visualizationBranchSchema = z
+    .object({
+        revision: z.string().optional(),
+    })
+    .loose()
+    .optional()
+
 const visualizationSchema = z
     .object({
         contractVersion: z.number().optional(),
+        kinds: z.array(z.string()).optional(),
+        spectrum: visualizationBranchSchema,
+        fullSpectrum: visualizationBranchSchema,
+    })
+    .loose()
+    .optional()
+
+const assemblyDisplaySchema = z
+    .object({
+        revision: z.string().optional(),
         kinds: z.array(z.string()).optional(),
     })
     .loose()
@@ -60,6 +77,8 @@ const dspExecutionSchema = z
         inlineRun: inlineRunSchema,
         cacheLifecycle: cacheLifecycleSchema,
         visualization: visualizationSchema,
+        assemblyDisplay: assemblyDisplaySchema,
+        assemblyDisplayExtended: assemblyDisplaySchema,
         save: saveSchema,
         collectionSave: collectionSaveSchema,
         savedFullSpectrumView: savedFullSpectrumViewSchema,
