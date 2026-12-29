@@ -95,7 +95,8 @@ const acousticsSchema = z
 
 const getCapabilitiesResponseSchema = z
     .object({
-        methods: z.array(z.string()).optional(),
+        // methods — карта «название метода → true», не массив
+        methods: z.record(z.unknown()).optional(),
         dspExecution: dspExecutionSchema,
         acoustics: acousticsSchema,
     })
