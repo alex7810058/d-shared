@@ -61,6 +61,19 @@ export function OperationsCalculationsTab() {
         onStateInfo: setStateInfo,
     })
 
+    function handleSelectEntry(key: string) {
+        const entry = entries.find((e) => e.key === key) ?? null
+        setSelectedEntryKey(key)
+        graphs.refreshGraphs({entry, assembly: selectedAssembly})
+    }
+
+    function handleSelectAssembly(id: number | null) {
+        const assembly =
+            id === null ? null : (assembliesList.find((a) => a.id === id) ?? null)
+        setSelectedAssemblyId(id)
+        graphs.refreshGraphs({entry: selectedEntry, assembly})
+    }
+
     return (
         <TabsContent value="calculations" className="flex h-full w-full flex-col gap-4">
             <div>
@@ -97,18 +110,14 @@ export function OperationsCalculationsTab() {
                             <CalculationsGraphPanel
                                 value={graphs.displayType1}
                                 onChange={(v) => graphs.changeDisplayType(1, v)}
-                                onStart={() => void graphs.runRequest(graphs.displayType1, 1)}
-                                startDisabled={graphs.startDisabled1}
-                                isPending={graphs.req1.isPending}
+                                isPending={graphs.pending1}
                                 graphData={graphs.graph1.graphData}
                                 yLabel={graphs.graph1.yLabel}
                             />
                             <CalculationsGraphPanel
                                 value={graphs.displayType2}
                                 onChange={(v) => graphs.changeDisplayType(2, v)}
-                                onStart={() => void graphs.runRequest(graphs.displayType2, 2)}
-                                startDisabled={graphs.startDisabled2}
-                                isPending={graphs.req2.isPending}
+                                isPending={graphs.pending2}
                                 graphData={graphs.graph2.graphData}
                                 yLabel={graphs.graph2.yLabel}
                             />
@@ -139,7 +148,7 @@ export function OperationsCalculationsTab() {
                         <CalculationsAcousticsPanel
                             entries={entries}
                             selectedKey={activeEntryKey}
-                            onSelect={setSelectedEntryKey}
+                            onSelect={handleSelectEntry}
                             checkedKeys={checkedEntryKeys}
                             onToggleCheck={(key, checked) => {
                                 setCheckedEntryKeys((prev) => {
@@ -157,7 +166,7 @@ export function OperationsCalculationsTab() {
                             isError={assembliesQuery.isError}
                             onRetry={() => void assembliesQuery.refetch()}
                             selectedId={selectedAssemblyId}
-                            onSelect={setSelectedAssemblyId}
+                            onSelect={handleSelectAssembly}
                         />
 
                         <CalculationsStatePanel

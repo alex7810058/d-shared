@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useRef, useState} from 'react'
 
 import type {SpectraEntry} from '@/features/measurement-selection'
 
@@ -30,6 +30,11 @@ export interface UseGraphRequestsContext {
     onStateInfo: (info: StateInfo) => void
 }
 
+export interface GraphRequestSource {
+    entry: SpectraEntry | null
+    assembly: AssemblyRecord | null
+}
+
 /**
  * Оркестрация запросов графиков вкладки «Расчёты»: состояние двух слотов,
  * вызовы API-репозиториев, логи. Построение запросов и разбор ответов
@@ -44,41 +49,56 @@ export function useGraphRequests(context: UseGraphRequestsContext) {
     const [displayType2, setDisplayType2] = useState<DisplayType>('none')
     const [req1, setReq1] = useState<RequestState>(initialRequestState)
     const [req2, setReq2] = useState<RequestState>(initialRequestState)
+    const requestIds = useRef<Record<1 | 2, number>>({1: 0, 2: 0})
 
     function changeDisplayType(slot: 1 | 2, value: DisplayType) {
         if (slot === 1) {
             setDisplayType1(value)
-            setReq1(initialRequestState)
         } else {
             setDisplayType2(value)
-            setReq2(initialRequestState)
         }
+        void runRequest(value, slot)
     }
 
-    async function runRequest(displayType: DisplayType, slot: 1 | 2) {
-        if (selectedEntry === null || uid <= 0 || displayType === 'none') return
+    async function runRequest(
+        displayType: DisplayType,
+        slot: 1 | 2,
+        source: GraphRequestSource = {entry: selectedEntry, assembly: selectedAssembly},
+    ) {
         const setReq = slot === 1 ? setReq1 : setReq2
+        const requestId = ++requestIds.current[slot]
+        const entry = source.entry
+        const assembly = source.assembly
+
+        if (entry === null || uid <= 0 || displayType === 'none') {
+            setReq(initialRequestState)
+            return
+        }
 
         const input: GraphRequestInput = {
             uid,
             unitId,
-            entry: selectedEntry,
-            assembly: selectedAssembly,
+            entry,
+            assembly,
             displayType,
         }
         if (!isGraphRequestEnabled(input, capabilities)) {
             console.warn(
                 `[Calculations] display type "${displayType}" disabled by capabilities, slot ${slot} skipped`,
             )
+            setReq(initialRequestState)
             return
         }
         const request = buildGraphRequest(input)
-        if (request === null) return
+        if (request === null) {
+            setReq(initialRequestState)
+            return
+        }
 
         const logBase = {
-            'Акустические данные': selectedEntry,
+            'Акустические данные': entry,
             'Отображение': DISPLAY_LABELS[displayType],
-            'Сборка': request.kind === 'visualization' ? null : (selectedAssembly?.name ?? null),
+            'Сборка': request.kind === 'visualization' ? null : (assembly?.name ?? null),
         }
 
         setReq({isPending: true, kind: request.kind, data: null, error: null})
@@ -92,11 +112,13 @@ export function useGraphRequests(context: UseGraphRequestsContext) {
             } else {
                 response = await getDspVisualization(request.params)
             }
+            if (requestIds.current[slot] !== requestId) return
             console.log(`[API ←] ${request.method}`, response)
             setReq({isPending: false, kind: request.kind, data: response, error: null})
             onLogEntry?.({...logBase, request: request.params, response})
             onStateInfo(mapStateInfo(request.kind, response))
         } catch (err) {
+            if (requestIds.current[slot] !== requestId) return
             const error = err instanceof Error ? err : new Error(String(err))
             console.error(`[API ✕] ${request.method}`, error)
             setReq({isPending: false, kind: request.kind, data: null, error})
@@ -104,21 +126,25 @@ export function useGraphRequests(context: UseGraphRequestsContext) {
         }
     }
 
-    const isPending = req1.isPending || req2.isPending
-    const startDisabled1 = selectedEntry === null || displayType1 === 'none'
-    const startDisabled2 = selectedEntry === null || displayType2 === 'none'
+    function refreshGraphs(source: GraphRequestSource) {
+        void runRequest(displayType1, 1, source)
+        void runRequest(displayType2, 2, source)
+    }
+
+    const hasSource = selectedEntry !== null && uid > 0
+    const emptyGraph = mapGraphResponse(initialRequestState)
+    const pending1 = hasSource && displayType1 !== 'none' && req1.isPending
+    const pending2 = hasSource && displayType2 !== 'none' && req2.isPending
 
     return {
         displayType1,
         displayType2,
         changeDisplayType,
-        runRequest,
-        req1,
-        req2,
-        isPending,
-        startDisabled1,
-        startDisabled2,
-        graph1: mapGraphResponse(req1),
-        graph2: mapGraphResponse(req2),
+        refreshGraphs,
+        isPending: pending1 || pending2,
+        pending1,
+        pending2,
+        graph1: hasSource && displayType1 !== 'none' ? mapGraphResponse(req1) : emptyGraph,
+        graph2: hasSource && displayType2 !== 'none' ? mapGraphResponse(req2) : emptyGraph,
     }
 }

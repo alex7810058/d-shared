@@ -1,4 +1,4 @@
-import {Play, Save} from 'lucide-react'
+import {Save} from 'lucide-react'
 
 import {SelectField} from '@/shared/ui/select-field'
 import {Button} from '@/shared/ui/button'
@@ -24,22 +24,16 @@ interface CalculationsDisplayPanelProps {
     onChange1: (value: DisplayType) => void
     value2: DisplayType
     onChange2: (value: DisplayType) => void
-    onStart: () => void
-    startDisabled: boolean
-    isPending: boolean
     onSaveLogs: () => void
     hasLogs: boolean
 }
 
-/** Правая панель «Отображение»: два селекта типа графика, кнопки запуска и сохранения логов. */
+/** Правая панель «Отображение»: два селекта типа графика и сохранение логов. */
 export function CalculationsDisplayPanel({
     value1,
     onChange1,
     value2,
     onChange2,
-    onStart,
-    startDisabled,
-    isPending,
     onSaveLogs,
     hasLogs,
 }: CalculationsDisplayPanelProps) {
@@ -58,17 +52,6 @@ export function CalculationsDisplayPanel({
                         onClick={onSaveLogs}
                     >
                         <Save className="size-4" />
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        aria-label="Запрос графиков"
-                        title="Запрос графиков"
-                        className="size-6"
-                        disabled={startDisabled || isPending}
-                        onClick={onStart}
-                    >
-                        <Play className="size-4" />
                     </Button>
                 </div>
             </div>
