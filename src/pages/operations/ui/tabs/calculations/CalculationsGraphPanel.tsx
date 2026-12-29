@@ -2,25 +2,12 @@ import {Play} from 'lucide-react'
 
 import type {OperationsSpectrumSeries} from '@/pages/operations/model/acoustic-series'
 import type {DisplayType} from '@/pages/operations/model/calculations'
+import {DISPLAY_OPTIONS} from '@/pages/operations/model/calculations-graph'
 import {Button} from '@/shared/ui/button'
 import {Input} from '@/shared/ui/input.tsx'
 import {SelectField} from '@/shared/ui/select-field'
 
 import {OperationsGraph} from './OperationsGraph'
-
-const OPTIONS: Array<{value: string; label: string; disabled?: boolean}> = [
-    {value: 'none', label: 'Не выбрано'},
-    {value: 'signal', label: 'Сигнал'},
-    {value: 'spectrum', label: 'Спектр'},
-    {value: 'phase', label: 'Фаза'},
-    {value: 'phaseDiff', label: 'Разность фаз'},
-    {value: 'autocorrelation', label: 'Автокорреляция'},
-    {value: 'distribution', label: 'Плотность распределения'},
-    {value: 'bispectrum', label: 'Биспектры', disabled: true},
-    {value: 'crosscorrelation', label: 'Взаимная корреляция', disabled: true},
-    {value: 'orbit', label: 'Орбита', disabled: true},
-    {value: 'fullSpectrum', label: 'Полный спектр', disabled: true},
-]
 
 export interface GraphPanelProps {
     value: DisplayType
@@ -52,7 +39,7 @@ export function CalculationsGraphPanel({
                         value={value}
                         placeholder="Выберите тип"
                         onValueChange={(next) => onChange(next as DisplayType)}
-                        options={OPTIONS}
+                        options={DISPLAY_OPTIONS}
                     />
                 </div>
                 <Button
