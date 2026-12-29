@@ -30,11 +30,11 @@ export function CalculationsGraphPanel({
     yLabel,
 }: GraphPanelProps) {
     return (
-        <div className="flex min-h-0 flex-1 flex-col rounded-xl bg-white shadow-[0_1px_2px_rgb(0_0_0/0.1)]">
+        <div className="flex min-h-0 flex-1 flex-col">
             <div className="flex items-center gap-2 px-4 py-1.5">
                 <div className="min-w-0 flex-1">
                     <SelectField
-                        className="w-full"
+                        className="h-7 text-md border-0! font-semibold pl-0"
                         aria-label="Тип отображения"
                         value={value}
                         placeholder="Выберите тип"
@@ -53,28 +53,6 @@ export function CalculationsGraphPanel({
                 >
                     <Play className="size-4" />
                 </Button>
-            </div>
-            <div className="flex h-10 items-center rounded-tl-lg rounded-tr-lg bg-blue-20 px-4 gap-5 overflow-x-hidden">
-                <div className="flex items-center">
-                    <span className="mr-2 text-sm font-semibold">Дата</span>
-                    <Input className="h-7 w-25 px-2 border-0" defaultValue="" readOnly={true}/>
-                </div>
-                <div className="flex items-center">
-                    <span className="mr-2 text-sm font-semibold">Опора</span>
-                    <Input className="h-7 w-10 px-0 border-0 text-center justify-center" defaultValue="" readOnly={true}/>
-                </div>
-                <div className="flex items-center">
-                    <span className="mr-2 text-sm font-semibold">СКЗ</span>
-                    <Input className="h-7 w-25 px-2 border-0" defaultValue="" readOnly={true}/>
-                </div>
-                <div className="flex items-center">
-                    <span className="mr-2 text-sm font-semibold">Среднее</span>
-                    <Input className="h-7 w-25 px-2 border-0" defaultValue="" readOnly={true}/>
-                </div>
-                <div className="flex items-center">
-                    <span className="mr-2 text-sm font-semibold">Зона</span>
-                    <Input className="h-7 w-25 px-2 border-0" defaultValue="0" readOnly={true}/>
-                </div>
             </div>
             <div className="min-h-0 flex-1 px-4 py-2">
                 {isPending ? (

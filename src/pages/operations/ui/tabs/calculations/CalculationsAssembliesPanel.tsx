@@ -30,11 +30,11 @@ export function CalculationsAssembliesPanel({
     }
 
     return (
-        <div>
+        <div aria-label="Сборки" className="flex min-h-0 flex-col rounded-xl bg-white shadow-[0_1px_2px_rgb(0_0_0/0.1)]">
             <div className="flex items-center justify-between rounded-tl-lg rounded-tr-lg bg-blue-20 px-4">
                 <div className="py-1.5 text-sm font-semibold">Сборки</div>
             </div>
-            <div className="rounded-bl-lg rounded-br-lg bg-gray-5 p-2 min-h-40 max-h-40 overflow-y-auto">
+            <div className="rounded-bl-lg rounded-br-lg px-2 py-1 my-1 min-h-40 max-h-40 overflow-y-auto">
                 {isPending && <DataState tone="loading" title="Загрузка сборок…" />}
                 {isError && (
                     <DataState

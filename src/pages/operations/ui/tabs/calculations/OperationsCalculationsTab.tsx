@@ -13,10 +13,12 @@ import {
     type StateInfo,
 } from '../../../model/calculations-graph'
 import {filterEntriesForAggregate} from '../../../utils/aggregate-filter'
+import {CalculationsToolbar} from './CalculationsToolbar'
 import {CalculationsGraphPanel} from './CalculationsGraphPanel'
 import {CalculationsAcousticsPanel} from './CalculationsAcousticsPanel'
 import {CalculationsAssembliesPanel} from './CalculationsAssembliesPanel'
 import {CalculationsStatePanel} from './CalculationsStatePanel'
+import {Input} from "@/shared/ui/input.tsx";
 
 /**
  * Вкладка «Расчёты»: только состояние UI и рендер панелей.
@@ -83,30 +85,79 @@ export function OperationsCalculationsTab() {
 
     return (
         <TabsContent value="calculations" className="flex h-full w-full flex-col gap-4">
+            <div>
+                <CalculationsToolbar />
+            </div>
             <div className="min-h-0 flex-1">
                 <div className="flex h-full gap-4">
-                    <div className="flex min-w-0 min-h-0 flex-1 flex-col gap-2">
-                        <CalculationsGraphPanel
-                            value={graphs.displayType1}
-                            onChange={(v) => graphs.changeDisplayType(1, v)}
-                            onStart={() => void graphs.runRequest(graphs.displayType1, 1)}
-                            startDisabled={graphs.startDisabled1}
-                            isPending={graphs.req1.isPending}
-                            graphData={graphs.graph1.graphData}
-                            yLabel={graphs.graph1.yLabel}
-                        />
-                        <CalculationsGraphPanel
-                            value={graphs.displayType2}
-                            onChange={(v) => graphs.changeDisplayType(2, v)}
-                            onStart={() => void graphs.runRequest(graphs.displayType2, 2)}
-                            startDisabled={graphs.startDisabled2}
-                            isPending={graphs.req2.isPending}
-                            graphData={graphs.graph2.graphData}
-                            yLabel={graphs.graph2.yLabel}
-                        />
+                    <div className="flex min-w-0 min-h-0 flex-1 flex-col rounded-xl bg-white shadow-[0_1px_2px_rgb(0_0_0/0.1)]">
+                        <div
+                            className="flex h-9 items-center rounded-tl-lg rounded-tr-lg bg-blue-20 px-4 gap-5 overflow-x-hidden">
+                            <div className="flex items-center">
+                                <span className="mr-2 text-sm font-semibold">Дата</span>
+                                <Input className="h-6 w-25 px-2 border-0" defaultValue="" readOnly={true}/>
+                            </div>
+                            <div className="flex items-center">
+                                <span className="mr-2 text-sm font-semibold">Опора</span>
+                                <Input className="h-6 w-10 px-0 border-0 text-center justify-center" defaultValue=""
+                                       readOnly={true}/>
+                            </div>
+                            <div className="flex items-center">
+                                <span className="mr-2 text-sm font-semibold">СКЗ</span>
+                                <Input className="h-6 w-25 px-2 border-0" defaultValue="" readOnly={true}/>
+                            </div>
+                            <div className="flex items-center">
+                                <span className="mr-2 text-sm font-semibold">Среднее</span>
+                                <Input className="h-6 w-25 px-2 border-0" defaultValue="" readOnly={true}/>
+                            </div>
+                            <div className="flex items-center">
+                                <span className="mr-2 text-sm font-semibold">Зона</span>
+                                <Input className="h-6 w-25 px-2 border-0" defaultValue="0" readOnly={true}/>
+                            </div>
+                        </div>
+                        <div className="flex min-w-0 min-h-0 flex-1 flex-col">
+                            <CalculationsGraphPanel
+                                value={graphs.displayType1}
+                                onChange={(v) => graphs.changeDisplayType(1, v)}
+                                onStart={() => void graphs.runRequest(graphs.displayType1, 1)}
+                                startDisabled={graphs.startDisabled1}
+                                isPending={graphs.req1.isPending}
+                                graphData={graphs.graph1.graphData}
+                                yLabel={graphs.graph1.yLabel}
+                            />
+                            <CalculationsGraphPanel
+                                value={graphs.displayType2}
+                                onChange={(v) => graphs.changeDisplayType(2, v)}
+                                onStart={() => void graphs.runRequest(graphs.displayType2, 2)}
+                                startDisabled={graphs.startDisabled2}
+                                isPending={graphs.req2.isPending}
+                                graphData={graphs.graph2.graphData}
+                                yLabel={graphs.graph2.yLabel}
+                            />
+                        </div>
+                        <div
+                            className="flex h-9 items-center justify-between rounded-bl-lg rounded-br-lg bg-blue-20 px-4 gap-5 overflow-x-hidden">
+                            <div className="flex items-center">
+                                <span className="mr-2 text-sm font-semibold">МАРКЕР</span>
+                            </div>
+                            <div className="flex items-center">
+                                <span className="mr-6 text-sm font-semibold">Левый</span>
+                                <span className="mr-2 text-sm font-semibold">X</span>
+                                <Input className="h-6 w-25 px-2 border-0 mr-4" defaultValue="" readOnly={true}/>
+                                <span className="mr-2 text-sm font-semibold">Y</span>
+                                <Input className="h-6 w-25 px-2 border-0" defaultValue="" readOnly={true}/>
+                            </div>
+                            <div className="flex items-center">
+                                <span className="mr-6 text-sm font-semibold">Правый</span>
+                                <span className="mr-2 text-sm font-semibold">X</span>
+                                <Input className="h-6 w-25 px-2 border-0 mr-4" defaultValue="" readOnly={true}/>
+                                <span className="mr-2 text-sm font-semibold">Y</span>
+                                <Input className="h-6 w-25 px-2 border-0" defaultValue="" readOnly={true}/>
+                            </div>
+                        </div>
                     </div>
 
-                    <div className="flex h-full min-w-125 flex-col gap-2 rounded-xl bg-white px-4 py-2 shadow-[0_1px_2px_rgb(0_0_0/0.1)]">
+                    <div className="flex h-full min-w-125 flex-col gap-4">
                         <CalculationsAcousticsPanel
                             entries={entries}
                             selectedKey={selectedEntryKey}
