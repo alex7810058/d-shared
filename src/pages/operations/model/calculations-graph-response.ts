@@ -31,12 +31,7 @@ function decodeSeriesItem(item: {
 }): Float32Array | Float64Array | null {
     if (item.sampleCount <= 0) return null
     try {
-        return decodeFloatPayload(
-            item.payloadBase64,
-            item.encoding,
-            item.sampleCount,
-            item.payloadSha256,
-        )
+        return decodeFloatPayload(item.payloadBase64, item.encoding, item.sampleCount)
     } catch {
         return null
     }

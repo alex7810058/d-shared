@@ -1,5 +1,5 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query'
-import {useEffect, useState} from 'react'
+import {useState} from 'react'
 import {toast} from 'sonner'
 
 import {assemblyRepository} from '@/pages/operations/api/assembly-repository.ts'
@@ -50,25 +50,6 @@ export function useOperationsAssemblies() {
             : cloneSteps(sourceSteps)
 
     const dirty = stepsFingerprint(draftSteps) !== stepsFingerprint(sourceSteps)
-
-    // Убираем устаревшие черновики при обновлении списка с сервера
-    useEffect(() => {
-        if (assembliesList.length === 0) return
-        setDrafts((prev) => {
-            let changed = false
-            const next: Record<number, DraftEntry> = {}
-            for (const [idStr, draft] of Object.entries(prev)) {
-                const id = Number(idStr)
-                const assembly = assembliesList.find((a) => a.id === id)
-                if (assembly && assembly.revision === draft.revision) {
-                    next[id] = draft
-                } else {
-                    changed = true
-                }
-            }
-            return changed ? next : prev
-        })
-    }, [assembliesList])
 
     function updateDraft(updater: (steps: AssemblyStep[]) => AssemblyStep[]): void {
         if (!selectedAssembly) return

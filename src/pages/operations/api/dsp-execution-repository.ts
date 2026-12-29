@@ -99,7 +99,7 @@ const displaySchema = z
     .object({
         status: z.enum(['DISPLAY_READY', 'DISPLAY_BLOCKED']),
         kind: z.string(),
-        options: z.record(z.unknown()).optional(),
+        options: z.record(z.string(), z.unknown()).optional(),
         reason: z.string().optional(),
         seriesCount: z.number().optional(),
         series: z.array(displaySeriesItemSchema).optional(),

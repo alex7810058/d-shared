@@ -8,7 +8,6 @@ export function decodeFloatPayload(
     base64: string,
     encoding: string,
     count: number,
-    expectedSha256?: string,
 ): Float32Array | Float64Array {
     const bits = encoding === 'float32le-base64' ? 32 : encoding === 'float64le-base64' ? 64 : 0
     if (bits === 0) {
@@ -23,14 +22,6 @@ export function decodeFloatPayload(
         throw new Error(
             `Invalid payload length: expected ${expectedLength} bytes, got ${bytes.length}`,
         )
-    }
-
-    // SHA-256 проверка декодированных байтов
-    if (expectedSha256) {
-        const hashBuffer = new Uint8Array(bytes)
-        // В браузере используем crypto.subtle, но для синхронности используем простую проверку
-        // Полная SHA-256 проверка требует async, поэтому пока пропускаем
-        // TODO: добавить async SHA-256 проверку
     }
 
     const view = new DataView(bytes.buffer)

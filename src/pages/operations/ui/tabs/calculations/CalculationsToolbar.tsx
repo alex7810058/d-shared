@@ -1,12 +1,10 @@
-import {useRef, type Ref} from 'react'
 import {cn} from '@/shared/lib/utils'
 import {Button} from '@/shared/ui/button'
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '@/shared/ui/select'
+import {Select, SelectTrigger} from '@/shared/ui/select'
 import {Tooltip, TooltipContent, TooltipProvider, TooltipTrigger} from '@/shared/ui/tooltip'
 import {
     type SpectrumDisplay,
     spectrumFills,
-    type SpectrumHarmonicsMode,
     spectrumViewModes
 } from "@/pages/home/model/spectrum-display.ts"
 import {Eye, Printer, PrinterCheck, type LucideIcon} from 'lucide-react'
@@ -18,21 +16,9 @@ const printActions = [
 ]
 
 type ToolbarOption = {label: string; icon?: string}
-type SpectrumUnit = 1 | 2 | 4
 
-const unitLabels: Record<SpectrumUnit, string> = {
-    1: 'Ускорение',
-    2: 'Скорость',
-    4: 'Перемещение',
-}
 const relativeFrequencyOption = 'Отн. F₀'
 const decibelsOption = 'В децибелах'
-const harmonicsLabels: Record<SpectrumHarmonicsMode, string> = {
-    none: 'Не показывать',
-    marker: 'Маркера',
-    rotation: 'F₀',
-    bearing: 'Подшипник',
-}
 
 const selectors = [
     {
@@ -113,12 +99,12 @@ export function CalculationsToolbar () {
                     </div>
                 </TooltipProvider>
 
-                {selectors.map(({label, compact, options, setting, defaultValue}) => (
+                {selectors.map(({label, compact, defaultValue}) => (
                     <Select
                         key={label}
                         value={undefined}
                         disabled={false}
-                        onValueChange={(value) => false}
+                        onValueChange={() => false}
                     >
                         <SelectTrigger
                             ref={undefined}

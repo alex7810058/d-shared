@@ -58,9 +58,9 @@ const assemblyDisplaySchema = z
     .loose()
     .optional()
 
-const saveSchema = z.record(z.unknown()).optional()
+const saveSchema = z.record(z.string(), z.unknown()).optional()
 
-const collectionSaveSchema = z.record(z.unknown()).optional()
+const collectionSaveSchema = z.record(z.string(), z.unknown()).optional()
 
 const fullSeriesSchema = z
     .object({
@@ -70,7 +70,7 @@ const fullSeriesSchema = z
     .loose()
     .optional()
 
-const savedFullSpectrumViewSchema = z.record(z.unknown()).optional()
+const savedFullSpectrumViewSchema = z.record(z.string(), z.unknown()).optional()
 
 const dspExecutionSchema = z
     .object({
@@ -96,7 +96,7 @@ const acousticsSchema = z
 const getCapabilitiesResponseSchema = z
     .object({
         // methods — карта «название метода → true», не массив
-        methods: z.record(z.unknown()).optional(),
+        methods: z.record(z.string(), z.unknown()).optional(),
         dspExecution: dspExecutionSchema,
         acoustics: acousticsSchema,
     })

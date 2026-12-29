@@ -26,7 +26,7 @@ export interface UseGraphRequestsContext {
     selectedEntry: SpectraEntry | null
     selectedAssembly: AssemblyRecord | null
     capabilities: CapabilityFlags
-    onLogEntry: (entry: RequestLogEntry) => void
+    onLogEntry?: (entry: RequestLogEntry) => void
     onStateInfo: (info: StateInfo) => void
 }
 
@@ -94,13 +94,13 @@ export function useGraphRequests(context: UseGraphRequestsContext) {
             }
             console.log(`[API ←] ${request.method}`, response)
             setReq({isPending: false, kind: request.kind, data: response, error: null})
-            onLogEntry({...logBase, request: request.params, response})
+            onLogEntry?.({...logBase, request: request.params, response})
             onStateInfo(mapStateInfo(request.kind, response))
         } catch (err) {
             const error = err instanceof Error ? err : new Error(String(err))
             console.error(`[API ✕] ${request.method}`, error)
             setReq({isPending: false, kind: request.kind, data: null, error})
-            onLogEntry({...logBase, request: request.params, response: {error: error.message}})
+            onLogEntry?.({...logBase, request: request.params, response: {error: error.message}})
         }
     }
 

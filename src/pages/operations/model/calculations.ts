@@ -39,8 +39,8 @@ export function toSeriesSelector(entry: SpectraEntry): SeriesRecord {
         recordKind: entry.recordKind,
         recordId: entry.recordId,
     }
-    // expectedPayloadSha256 передаём только если SHA известен и.source !== 'measurementSamples'
-    if (entry.source !== 'measurementSamples' && entry.payloadSha256) {
+    // expectedPayloadSha256 передаём только если SHA известен
+    if (entry.payloadSha256) {
         record.expectedPayloadSha256 = entry.payloadSha256
     }
     return record
@@ -63,6 +63,6 @@ export function toDspSelector(entry: SpectraEntry): DspRecord {
         payloadSha256:
             entry.source === 'archive' && entry.recordKind === 'scalar'
                 ? null
-                : entry.payloadSha256,
+                : (entry.payloadSha256 ?? null),
     }
 }

@@ -43,7 +43,7 @@ const getDspVisualizationResponseSchema = z.object({
     series: z.array(seriesItemSchema),
     sourceRecords: z.array(sourceRecordSchema),
     kind: z.string(),
-    options: z.record(z.unknown()),
+    options: z.record(z.string(), z.unknown()),
     saveSupported: z.literal(false),
     diagnosticEligible: z.literal(false),
     phasePersistence: z.literal(false),

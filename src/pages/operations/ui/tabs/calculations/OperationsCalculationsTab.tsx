@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react'
+import {useState} from 'react'
 
 import {useEquipmentSelection} from '@/features/equipment-tree'
 import {TabsContent} from '@/shared/ui/tabs'
@@ -9,7 +9,6 @@ import {useGraphRequests} from '../../../hooks/useGraphRequests'
 import {useOperationsAcousticsSelection} from '../../../hooks/useOperationsAcousticsSelection'
 import {
     initialStateInfo,
-    type RequestLogEntry,
     type StateInfo,
 } from '../../../model/calculations-graph'
 import {filterEntriesForAggregate} from '../../../utils/aggregate-filter'
@@ -44,18 +43,14 @@ export function OperationsCalculationsTab() {
     const [checkedEntryKeys, setCheckedEntryKeys] = useState<Set<string>>(new Set())
     const [selectedAssemblyId, setSelectedAssemblyId] = useState<number | null>(null)
     const [stateInfo, setStateInfo] = useState<StateInfo>(initialStateInfo)
-    const [logEntries, setLogEntries] = useState<RequestLogEntry[]>([])
 
-    const selectedEntry = entries.find((e) => e.key === selectedEntryKey) ?? null
+    const activeEntryKey =
+        selectedEntryKey !== null && entries.some((e) => e.key === selectedEntryKey)
+            ? selectedEntryKey
+            : null
+    const selectedEntry = entries.find((e) => e.key === activeEntryKey) ?? null
     const selectedAssembly =
         assembliesList.find((a) => a.id === selectedAssemblyId) ?? null
-
-    // Сбрасываем выделение, если запись исчезла из списка
-    useEffect(() => {
-        if (selectedEntryKey !== null && !entries.some((e) => e.key === selectedEntryKey)) {
-            setSelectedEntryKey(null)
-        }
-    }, [entries, selectedEntryKey])
 
     const graphs = useGraphRequests({
         uid,
@@ -63,25 +58,8 @@ export function OperationsCalculationsTab() {
         selectedEntry,
         selectedAssembly,
         capabilities,
-        onLogEntry: (entry) => setLogEntries((prev) => [...prev, entry]),
         onStateInfo: setStateInfo,
     })
-
-    function handleSaveLogs() {
-        if (logEntries.length === 0) return
-        const data = JSON.stringify(logEntries, null, 2)
-        const blob = new Blob([data], {type: 'application/json'})
-        const url = URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        const now = new Date()
-        const dateStr = now.toISOString().slice(0, 16).replace('T', '_').replace(':', '-')
-        a.download = `SP_requests_${dateStr}.json`
-        document.body.appendChild(a)
-        a.click()
-        document.body.removeChild(a)
-        URL.revokeObjectURL(url)
-    }
 
     return (
         <TabsContent value="calculations" className="flex h-full w-full flex-col gap-4">
@@ -160,7 +138,7 @@ export function OperationsCalculationsTab() {
                     <div className="flex h-full min-w-125 flex-col gap-4">
                         <CalculationsAcousticsPanel
                             entries={entries}
-                            selectedKey={selectedEntryKey}
+                            selectedKey={activeEntryKey}
                             onSelect={setSelectedEntryKey}
                             checkedKeys={checkedEntryKeys}
                             onToggleCheck={(key, checked) => {

@@ -4,7 +4,6 @@ import type {OperationsSpectrumSeries} from '@/pages/operations/model/acoustic-s
 import type {DisplayType} from '@/pages/operations/model/calculations'
 import {DISPLAY_OPTIONS} from '@/pages/operations/model/calculations-graph'
 import {Button} from '@/shared/ui/button'
-import {Input} from '@/shared/ui/input.tsx'
 import {SelectField} from '@/shared/ui/select-field'
 
 import {OperationsGraph} from './OperationsGraph'

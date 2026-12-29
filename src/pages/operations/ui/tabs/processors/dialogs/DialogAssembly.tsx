@@ -1,5 +1,5 @@
 import {useEffect} from 'react'
-import {useForm} from 'react-hook-form'
+import {useForm, useWatch} from 'react-hook-form'
 import {zodResolver} from '@hookform/resolvers/zod'
 import {z} from 'zod'
 import {type LucideIcon} from 'lucide-react'
@@ -45,13 +45,13 @@ export function DialogAssembly({
         formState: {errors},
         reset,
         setValue,
-        watch,
+        control,
     } = useForm<AssemblyFormValues>({
         resolver: zodResolver(assemblySchema),
         defaultValues: {name: '', imageIndex: 0},
     })
 
-    const currentImageIndex = watch('imageIndex')
+    const currentImageIndex = useWatch({control, name: 'imageIndex'})
 
     useEffect(() => {
         if (open) {
