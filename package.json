@@ -1,0 +1,121 @@
+{
+    "name": "diez-desktop",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "main": "electron/main.mjs",
+    "scripts": {
+        "api:bridge": "node --env-file-if-exists=.env.local scripts/api-workbench/start.mjs",
+        "api:collection": "node scripts/api-workbench/generate.mjs",
+        "test:api-workbench": "vitest run scripts/api-workbench/Tests",
+        "dev": "node scripts/dev.mjs",
+        "dev:web": "vite",
+        "dev:vite --mode web": "npx vite --mode web --open",
+        "start": "node scripts/start.mjs",
+        "build": "tsc --noEmit && vite build",
+        "build:web": "tsc --noEmit && vite build --mode web",
+        "preview": "vite preview",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run --maxWorkers=2",
+        "test:watch": "vitest",
+        "test:electron": "node scripts/start.mjs --smoke-test",
+        "test:electron:dev": "node scripts/dev.mjs --smoke-test",
+        "lint": "oxlint --type-aware . && oxfmt --check",
+        "lint:fix": "oxlint --type-aware --fix . && oxfmt",
+        "format": "oxfmt",
+        "format:check": "oxfmt --check",
+        "package:win": "npm run build && electron-builder --win --dir",
+        "package:linux": "npm run build && electron-builder --linux --dir"
+    },
+    "dependencies": {
+        "@hookform/resolvers": "5.2.2",
+        "@nats-io/nats-core": "3.4.0",
+        "@noble/hashes": "1.8.0",
+        "@radix-ui/react-checkbox": "1.4.1",
+        "@radix-ui/react-collapsible": "1.2.1",
+        "@radix-ui/react-context-menu": "2.4.1",
+        "@radix-ui/react-dialog": "1.3.1",
+        "@radix-ui/react-popover": "1.3.1",
+        "@radix-ui/react-progress": "1.2.1",
+        "@radix-ui/react-radio-group": "1.5.1",
+        "@radix-ui/react-scroll-area": "1.4.0",
+        "@radix-ui/react-select": "2.4.1",
+        "@radix-ui/react-slot": "1.5.0",
+        "@radix-ui/react-tabs": "1.2.1",
+        "@radix-ui/react-tooltip": "1.4.1",
+        "@tanstack/react-query": "5.104.5",
+        "class-variance-authority": "0.7.1",
+        "clsx": "2.1.1",
+        "cmdk": "1.1.1",
+        "date-fns": "4.4.0",
+        "echarts": "6.1.0",
+        "ini": "7.0.0",
+        "lucide-react": "1.61.0",
+        "react": "19.3.1",
+        "react-day-picker": "10.0.2",
+        "react-dom": "19.3.1",
+        "react-hook-form": "7.90.0",
+        "react-resizable-panels": "4.21.0",
+        "react-router": "8.5.0",
+        "sonner": "2.0.8",
+        "tailwind-merge": "3.7.0",
+        "tw-animate-css": "1.4.0",
+        "zod": "4.6.7",
+        "zustand": "5.0.16"
+    },
+    "devDependencies": {
+        "@tailwindcss/vite": "4.3.3",
+        "@testing-library/dom": "10.4.2",
+        "@testing-library/jest-dom": "7.0.1",
+        "@testing-library/react": "16.3.3",
+        "@testing-library/user-event": "14.6.8",
+        "@types/node": "24.19.2",
+        "@types/react": "19.3.0",
+        "@types/react-dom": "19.3.0",
+        "@vitejs/plugin-react": "6.1.2",
+        "electron": "45.0.0",
+        "electron-builder": "26.18.0",
+        "jsdom": "30.1.3",
+        "oxfmt": "0.74.0",
+        "oxlint": "1.89.0",
+        "oxlint-tsgolint": "7.0.2004",
+        "tailwindcss": "4.3.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.5",
+        "vitest": "5.0.5"
+    },
+    "engines": {
+        "node": "^24.15.0",
+        "npm": ">=11"
+    },
+    "volta": {
+        "node": "24.22.1",
+        "npm": "11.9.0"
+    },
+    "packageManager": "npm@11.9.0",
+    "build": {
+        "appId": "ru.sadko.diaes",
+        "productName": "DIAES",
+        "executableName": "diaes",
+        "directories": {
+            "output": "release"
+        },
+        "files": [
+            "dist/**/*",
+            "electron/**/*",
+            "package.json"
+        ],
+        "win": {
+            "target": [
+                "dir"
+            ],
+            "icon": "electron/assets/icon.ico"
+        },
+        "linux": {
+            "target": [
+                "dir"
+            ],
+            "icon": "electron/assets/icon.png"
+        }
+    }
+}
