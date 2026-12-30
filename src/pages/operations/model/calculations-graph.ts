@@ -1,5 +1,3 @@
-import type {SpectraEntry} from '@/features/measurement-selection'
-
 import type {GetAcousticSeriesParams} from '../api/acoustic-series-repository'
 import type {RunDspAssemblyInput} from '../api/dsp-execution-repository'
 import type {
@@ -7,6 +5,7 @@ import type {
     VisualizationKind,
 } from '../api/dsp-visualization-repository'
 import type {AssemblyRecord} from './assembly'
+import type {OperationsSpectraEntry} from './canonical-acoustics'
 import {toDspSelector, toSeriesSelector, type DisplayType} from './calculations'
 
 /** Capabilities, необходимые для графических действий вкладки «Расчёты» (F12). */
@@ -59,7 +58,7 @@ export const initialStateInfo: StateInfo = {
 }
 
 export interface RequestLogEntry {
-    'Акустические данные': SpectraEntry
+    'Акустические данные': OperationsSpectraEntry
     Отображение: string
     Сборка: string | null
     request: unknown
@@ -152,7 +151,7 @@ export const DISPLAY_CONFIG: Record<string, DisplayConfig> = {
 export interface GraphRequestInput {
     uid: number
     unitId: string | undefined
-    entry: SpectraEntry
+    entry: OperationsSpectraEntry
     assembly: AssemblyRecord | null
     displayType: DisplayType
 }
@@ -162,6 +161,11 @@ export type GraphRequest =
     | {kind: 'series'; method: 'getAcousticSeries'; params: GetAcousticSeriesParams}
     | {kind: 'dsp'; method: 'runDspAssembly'; params: RunDspAssemblyInput}
     | {kind: 'visualization'; method: 'getDspVisualization'; params: GetDspVisualizationParams}
+
+function requiredUnitId(unitId: string | undefined): string {
+    if (!unitId) throw new Error('Не задан unitId агрегата')
+    return unitId
+}
 
 /**
  * Строит дескриптор запроса графика по матрице F12 раздела 0.
@@ -180,7 +184,7 @@ export type GraphRequest =
 export function buildGraphRequest(input: GraphRequestInput): GraphRequest | null {
     const {uid, unitId, entry, assembly, displayType} = input
     if (displayType === 'none') return null
-    const unitIdStr = unitId ?? ''
+    if (assembly !== null && !assembly.configurationSupported) return null
 
     if (displayType === 'signal') {
         if (assembly !== null) {
@@ -189,10 +193,10 @@ export function buildGraphRequest(input: GraphRequestInput): GraphRequest | null
                 method: 'runDspAssembly',
                 params: {
                     uid,
-                    unitId: unitIdStr,
+                    unitId: requiredUnitId(unitId),
                     assemblyId: assembly.id,
                     expectedRevision: assembly.revision,
-                    entries: [entry],
+                    records: [toDspSelector(entry)],
                     display: {kind: 'signal', options: {}},
                 },
             }
@@ -200,7 +204,7 @@ export function buildGraphRequest(input: GraphRequestInput): GraphRequest | null
         return {
             kind: 'series',
             method: 'getAcousticSeries',
-            params: {uid, unitId, view: 'full', records: [toSeriesSelector(entry)]},
+            params: {uid, view: 'full', records: [toSeriesSelector(entry)]},
         }
     }
 
@@ -213,10 +217,10 @@ export function buildGraphRequest(input: GraphRequestInput): GraphRequest | null
             method: 'runDspAssembly',
             params: {
                 uid,
-                unitId: unitIdStr,
+                unitId: requiredUnitId(unitId),
                 assemblyId: assembly.id,
                 expectedRevision: assembly.revision,
-                entries: [entry],
+                records: [toDspSelector(entry)],
                 display: {kind: config.kind, options: config.options},
             },
         }
@@ -227,7 +231,7 @@ export function buildGraphRequest(input: GraphRequestInput): GraphRequest | null
         return {
             kind: 'series',
             method: 'getAcousticSeries',
-            params: {uid, unitId, view: 'full', records: [toSeriesSelector(entry)]},
+            params: {uid, view: 'full', records: [toSeriesSelector(entry)]},
         }
     }
 
@@ -236,7 +240,7 @@ export function buildGraphRequest(input: GraphRequestInput): GraphRequest | null
         method: 'getDspVisualization',
         params: {
             uid,
-            unitId: unitIdStr,
+            unitId: requiredUnitId(unitId),
             kind: config.kind,
             options: config.options,
             records: [toDspSelector(entry)],
@@ -253,6 +257,7 @@ export function isGraphRequestEnabled(
     if (displayType === 'none') return false
 
     if (assembly !== null) {
+        if (!assembly.configurationSupported) return false
         if (!caps.dspInlineEnabled) return false
         if (displayType === 'signal') return caps.assemblyDisplayEnabled
         const config = DISPLAY_CONFIG[displayType]

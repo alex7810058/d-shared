@@ -22,6 +22,7 @@ export function CalculationsAssembliesPanel({
     onSelect,
 }: CalculationsAssembliesPanelProps) {
     function handleToggle(assembly: AssemblyRecord, checked: boolean) {
+        if (!assembly.configurationSupported) return
         if (checked) {
             onSelect(assembly.id)
         } else if (selectedId === assembly.id) {
@@ -73,6 +74,7 @@ export function CalculationsAssembliesPanel({
                                     >
                                         <Checkbox
                                             checked={checked}
+                                            disabled={!assembly.configurationSupported}
                                             onCheckedChange={(v) =>
                                                 handleToggle(assembly, v === true)
                                             }

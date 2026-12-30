@@ -6,9 +6,11 @@ import {TabsContent} from '@/shared/ui/tabs'
 
 import {useAssemblies} from '../../../hooks/useAssemblies'
 import {useCapabilities} from '../../../hooks/useCapabilities'
+import {useCanonicalAcoustics} from '../../../hooks/useCanonicalAcoustics'
 import {useGraphRequests} from '../../../hooks/useGraphRequests'
 import {useOperationsAcousticsSelection} from '../../../hooks/useOperationsAcousticsSelection'
 import {initialStateInfo, type StateInfo} from '../../../model/calculations-graph'
+import {resolveCanonicalEntries} from '../../../model/canonical-acoustics'
 import {filterEntriesForAggregate} from '../../../utils/aggregate-filter'
 import {CalculationsAcousticsPanel} from './CalculationsAcousticsPanel'
 import {CalculationsAssembliesPanel} from './CalculationsAssembliesPanel'
@@ -29,7 +31,9 @@ export function OperationsCalculationsTab() {
     const unitId = isUnit ? selected.unitId : undefined
 
     const allEntries = useOperationsAcousticsSelection((s) => s.entries)
-    const entries = filterEntriesForAggregate(allEntries, uid, unitId)
+    const canonical = useCanonicalAcoustics(uid, selected?.name ?? '')
+    const selectedEntries = filterEntriesForAggregate(allEntries, uid)
+    const entries = resolveCanonicalEntries(selectedEntries, canonical.entries)
 
     const assembliesQuery = useAssemblies()
     const assembliesList = assembliesQuery.data ?? []
@@ -65,9 +69,28 @@ export function OperationsCalculationsTab() {
 
     function handleSelectAssembly(id: number | null) {
         const assembly = id === null ? null : (assembliesList.find((a) => a.id === id) ?? null)
+        if (assembly && !assembly.configurationSupported) return
         setSelectedAssemblyId(id)
         graphs.refreshGraphs({entry: selectedEntry, assembly})
     }
+
+    async function handleRetry() {
+        const result = await canonical.refetch()
+        if (result.error) return
+        const catalog = result.data?.entries ?? []
+        const freshEntries = resolveCanonicalEntries(selectedEntries, catalog)
+        const freshEntry = freshEntries.find((entry) => entry.key === activeEntryKey) ?? null
+        graphs.refreshGraphs({entry: freshEntry, assembly: selectedAssembly})
+    }
+
+    const selectionError =
+        !canonical.isPending && !canonical.error && entries.length !== selectedEntries.length
+            ? new Error(
+                  'Выбранные записи отсутствуют в canonical-каталоге по uid. Перечитайте данные и выберите запись заново.',
+              )
+            : null
+    const requestError = graphs.error1 ?? graphs.error2
+    const catalogError = canonical.error
 
     return (
         <TabsContent value="calculations" className="flex h-full w-full flex-col gap-4">
@@ -206,6 +229,8 @@ export function OperationsCalculationsTab() {
                             failuresCount={stateInfo.failuresCount}
                             displayStatus={stateInfo.displayStatus}
                             displayReason={stateInfo.displayReason}
+                            error={requestError ?? selectionError ?? catalogError}
+                            onRetry={() => void handleRetry()}
                         />
                     </div>
                 </div>

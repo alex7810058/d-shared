@@ -1,23 +1,20 @@
 import {useMemo, useState, type Dispatch, type SetStateAction} from 'react'
 
-import {
-    useSpectraSelection,
-    type AcousticSource,
-    type SpectraEntry,
-} from '@/features/measurement-selection'
+import {useSpectraSelection} from '@/features/measurement-selection/hooks/useSpectraSelection'
 
+import type {OperationsSpectraEntry} from '../model/canonical-acoustics'
 import {getCompatibleAcousticAdditions} from '../utils/acoustic-view-set.ts'
 
-/** Управляет набором просмотра и выделением записей для текущего источника. */
+/** Управляет набором просмотра и выделением записей текущего агрегата. */
 export function useOperationsSpectraViewSet(
-    source: AcousticSource,
-    allEntries: SpectraEntry[],
-    setEntries: Dispatch<SetStateAction<SpectraEntry[]>>,
-    selected: SpectraEntry[],
+    uid: number,
+    allEntries: OperationsSpectraEntry[],
+    setEntries: Dispatch<SetStateAction<OperationsSpectraEntry[]>>,
+    selected: OperationsSpectraEntry[],
 ) {
     const entries = useMemo(
-        () => allEntries.filter((entry) => entry.source === source),
-        [allEntries, source],
+        () => allEntries.filter((entry) => entry.uid === uid),
+        [allEntries, uid],
     )
     const [viewedKey, selectViewedEntry] = useState<string>()
     const selection = useSpectraSelection(entries.map(({key}) => key))
@@ -28,9 +25,9 @@ export function useOperationsSpectraViewSet(
         entries[0]
     const canAdd = getCompatibleAcousticAdditions(entries, selected).length > 0
 
-    function addEntries(candidates: SpectraEntry[]) {
+    function addEntries(candidates: OperationsSpectraEntry[]) {
         setEntries((current) => {
-            const chosen = current.filter((entry) => entry.source === source)
+            const chosen = current.filter((entry) => entry.uid === uid)
             const additions = getCompatibleAcousticAdditions(chosen, candidates)
             return additions.length > 0 ? [...current, ...additions] : current
         })
@@ -44,7 +41,7 @@ export function useOperationsSpectraViewSet(
 
     function removeAll() {
         selectViewedEntry(undefined)
-        setEntries((current) => current.filter((entry) => entry.source !== source))
+        setEntries((current) => current.filter((entry) => entry.uid !== uid))
         selection.clear()
     }
 

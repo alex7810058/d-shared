@@ -1,30 +1,30 @@
-import type {SpectraEntry} from '@/features/measurement-selection'
+import type {OperationsSpectraEntry} from '../model/canonical-acoustics'
 
 export interface AcousticSelector {
     uid?: number
     unitId?: string
 }
 
-/**
- * Возвращает селектор для запроса ряда: для сохранённых измерений — unitId,
- * для архивных — uid. Не бросает исключение при отсутствии unitId —
- * валидация выполняется через {@link requireAcousticSelector}.
- */
-export function deriveAcousticSelector(entry: SpectraEntry): AcousticSelector {
-    if (entry.source === 'savedMeasurements') {
-        const unitId = entry.period.source === 'savedMeasurements' ? entry.period.unitId : undefined
-        return {unitId}
-    }
+/** Canonical selector для DSP и графиков: всегда используется uid выбранного агрегата. */
+export function deriveAcousticSelector(entry: OperationsSpectraEntry): AcousticSelector {
     return {uid: entry.uid}
 }
 
-/**
- * Проверяет, что селектор достаточен для запроса. Бросает, если данных не хватает.
- */
-export function requireAcousticSelector(entry: SpectraEntry): AcousticSelector {
+/** Проверяет, что канонический selector достаточен для запроса. */
+export function requireAcousticSelector(entry: OperationsSpectraEntry): AcousticSelector {
     const selector = deriveAcousticSelector(entry)
-    if (entry.source === 'savedMeasurements' && !selector.unitId) {
-        throw new Error('Отсутствует исходный идентификатор агрегата')
+    if (!Number.isSafeInteger(selector.uid) || (selector.uid ?? 0) <= 0) {
+        throw new Error('Отсутствует uid агрегата')
     }
     return selector
+}
+
+/** Отдельный selector для аналитического/аудитного чтения по unitId. */
+export function deriveUnitAnalyticsSelector(entry: OperationsSpectraEntry): AcousticSelector {
+    if (entry.source === 'savedMeasurements') {
+        const unitId = entry.period.source === 'savedMeasurements' ? entry.period.unitId : undefined
+        if (!unitId) throw new Error('Отсутствует unitId агрегата')
+        return {unitId}
+    }
+    return {uid: entry.uid}
 }

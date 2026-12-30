@@ -1,7 +1,7 @@
-import type {SpectraEntry} from '@/features/measurement-selection'
+import type {OperationsSpectraEntry} from '../model/canonical-acoustics'
 
 /** Проверяет совместимость одной записи с референсной. */
-function isCompatibleWithReference(item: SpectraEntry, reference: SpectraEntry): boolean {
+function isCompatibleWithReference(item: OperationsSpectraEntry, reference: OperationsSpectraEntry): boolean {
     return (
         item.recordKind === 'vector' &&
         item.acsType === reference.acsType &&
@@ -16,9 +16,9 @@ function isCompatibleWithReference(item: SpectraEntry, reference: SpectraEntry):
  * Проверяет согласованность как кандидатов, так и уже выбранных записей.
  */
 export function getCompatibleAcousticAdditions(
-    chosen: SpectraEntry[],
-    candidates: SpectraEntry[],
-): SpectraEntry[] {
+    chosen: OperationsSpectraEntry[],
+    candidates: OperationsSpectraEntry[],
+): OperationsSpectraEntry[] {
     const chosenKeys = new Set(chosen.map(({key}) => key))
     const additions = candidates.filter(({key}) => !chosenKeys.has(key))
     if (additions.length === 0) return []

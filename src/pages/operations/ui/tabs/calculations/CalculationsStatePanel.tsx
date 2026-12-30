@@ -7,6 +7,8 @@ interface CalculationsStatePanelProps {
     failuresCount: number | null
     displayStatus: string | null
     displayReason: string | null
+    error?: Error | null
+    onRetry?: () => void
 }
 
 /** Правая панель «Состояние»: ключевые поля последнего ответа. */
@@ -19,6 +21,8 @@ export function CalculationsStatePanel({
     failuresCount,
     displayStatus,
     displayReason,
+    error = null,
+    onRetry,
 }: CalculationsStatePanelProps) {
     return (
         <div
@@ -31,6 +35,19 @@ export function CalculationsStatePanel({
             <div className="flex-1 rounded-br-lg rounded-bl-lg p-4">
                 {isPending ? (
                     <div className="text-sm text-gray-500">Выполняется запрос…</div>
+                ) : error ? (
+                    <div className="space-y-3">
+                        <div className="text-sm text-red-600">{error.message}</div>
+                        {onRetry && (
+                            <button
+                                type="button"
+                                onClick={onRetry}
+                                className="rounded-md bg-blue-20 px-3 py-1.5 text-sm font-medium hover:bg-gray-10"
+                            >
+                                Перечитать и повторить
+                            </button>
+                        )}
+                    </div>
                 ) : status === null ? (
                     <div className="text-sm text-gray-500 italic">Нет данных</div>
                 ) : (

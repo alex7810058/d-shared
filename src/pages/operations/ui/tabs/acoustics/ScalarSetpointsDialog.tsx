@@ -1,11 +1,11 @@
 import {useId} from 'react'
 
+import type {AcousticRecord} from '@/features/measurement-selection/model/spectra'
 import {
-    type AcousticRecord,
     describeScalarType,
     formatScalarNumber,
     scalarLowerSetpoint,
-} from '@/features/measurement-selection'
+} from '@/features/measurement-selection/utils/utils'
 import {
     Dialog,
     DialogContent,

@@ -1,11 +1,11 @@
 import type {Dispatch, SetStateAction} from 'react'
 import {create} from 'zustand'
 
-import type {SpectraEntry} from '@/features/measurement-selection'
+import type {OperationsSpectraEntry} from '../model/canonical-acoustics'
 
 interface OperationsAcousticsSelectionState {
-    entries: SpectraEntry[]
-    setEntries: Dispatch<SetStateAction<SpectraEntry[]>>
+    entries: OperationsSpectraEntry[]
+    setEntries: Dispatch<SetStateAction<OperationsSpectraEntry[]>>
     selectedAssemblyId: number | null
     expectedRevision: number | null
     setSelectedAssembly: (assemblyId: number | null, revision: number | null) => void

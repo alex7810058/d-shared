@@ -1,9 +1,9 @@
 import {z} from 'zod'
 
-import type {SpectraEntry} from '@/features/measurement-selection'
 import {apiIfaces, diezApi} from '@/shared/api'
 
-import {toDspSelector} from '../model/calculations'
+import {toDspSelector, type DspRecord} from '../model/calculations'
+import type {OperationsSpectraEntry} from '../model/canonical-acoustics'
 
 const axisSchema = z
     .object({
@@ -152,15 +152,17 @@ export interface RunDspAssemblyDisplay {
     options: Record<string, unknown>
 }
 
-export interface RunDspAssemblyInput {
+export type RunDspAssemblyInput = {
     uid: number
     unitId: string
     assemblyId: number
     expectedRevision: number
-    entries: SpectraEntry[]
     /** График над результатами сборки (F12 display). Если не задан — вернуть сырой primary. */
     display?: RunDspAssemblyDisplay
-}
+} & (
+    | {records: DspRecord[]; entries?: OperationsSpectraEntry[]}
+    | {records?: DspRecord[]; entries: OperationsSpectraEntry[]}
+)
 
 /**
  * Запускает ручной DSP-расчёт одной сборкой на выбранных записях.
@@ -169,7 +171,8 @@ export interface RunDspAssemblyInput {
  * Timeout не меньше 150 с согласно контракту.
  */
 export function runDspAssembly(input: RunDspAssemblyInput): Promise<RunDspAssemblyResponse> {
-    const records = input.entries.map(toDspSelector)
+    const records = input.records ?? input.entries?.map(toDspSelector)
+    if (!records) throw new Error('Не заданы записи для runDspAssembly')
 
     return diezApi.request<RunDspAssemblyResponse>(
         {

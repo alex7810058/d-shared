@@ -8,7 +8,7 @@ Feature-страница «Операции» приложения DiesSP. По�
 
 | Вкладка         | Компонент                                            | Назначение                                                                                                                                                                                          |
 | --------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Акустики**    | `ui/tabs/acoustics/OperationsAcousticsTab.tsx`       | Выбор акустических данных (периоды, опоры, записи) для последующих расчётов. Источники: `archive`, `savedMeasurements`, `measurementSamples`. Удаление записей — отдельное подтверждаемое действие. |
+| **Акустики**    | `ui/tabs/acoustics/OperationsAcousticsTab.tsx`       | Canonical-каталог периодов и записей по `uid`; выбор точной записи и её периода для последующих расчётов. `measurementSamples` не отправляется в DSP. Удаление сохранённых записей — отдельное подтверждаемое действие. |
 | **Расчёты**     | `ui/tabs/calculations/OperationsCalculationsTab.tsx` | Два независимых слота графиков: выбор записи, сборки и типа отображения с автоматическим запросом расчёта и построением графика.                                                                    |
 | **Обработчики** | `ui/tabs/processors/OperationsProcessorsTab.tsx`     | Справочник обработчиков (`getDspProcessors`) и редактор сборок (CRUD через `getDspAssemblies` и связанные методы).                                                                                  |
 
@@ -23,7 +23,7 @@ Feature-страница «Операции» приложения DiesSP. По�
 | Метод                                                               | Где используется                                             | Назначение                                                                                                             |
 | ------------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
 | `getCapabilities`                                                   | `api/capabilities-repository.ts`, `hooks/useCapabilities.ts` | Контракт возможностей сессии: ревизии и kind'ы визуализаторов, display сборок, лимиты. Загружается один раз на сессию. |
-| `getAcousticPeriods` / `getAcousticFulcrums` / `getAcousticRecords` | `features/measurement-selection` (вкладка «Акустики»)        | Списки периодов, опор и записей акустики.                                                                              |
+| `getAcousticPeriods` / `getAcousticRecords`                         | `api/acoustic-catalog-repository.ts`, `hooks/useCanonicalAcoustics.ts` | Canonical-каталог по `uid`: периоды и все страницы записей; `unitId` и `source` не подмешиваются в запросы периодов. |
 | `getAcousticSeries` `view:"full"`                                   | `api/acoustic-series-repository.ts`                          | Исходный вектор/спектр целиком одним запросом (без чанков).                                                            |
 | `getAcousticSeries` `view:"fullSpectrum"` + `groupId`               | (не задействован в UI пока)                                  | Чтение сохранённой полной группы спектра.                                                                              |
 | `getDspVisualization`                                               | `api/dsp-visualization-repository.ts`                        | Standalone-визуализаторы **без сборки**: `spectrum`, `phase`, `phaseDifference`, `autocorrelation`, `density` и др.    |
@@ -36,6 +36,9 @@ Feature-страница «Операции» приложения DiesSP. По�
 - **Один бизнес-запрос = один полный ответ.** Никаких циклов чтения чанков по 8192 отсчёта; лимиты — `maxReplyBytes` из capabilities.
 - **Все вычисления на сервере.** Браузер только декодирует base64 (`utils/float-payload.ts`) и строит график. FFT на клиенте запрещено.
 - **Три независимых выбора:** источник данных (`source`), физический тип записи (`acsType`/`acsMode`) и `display type` графика. Сборка — необязательный отдельный расчёт.
+- **Canonical-выбор по `uid`:** `getAcousticPeriods` получает `{uid,from,till,limit,offset}`, а `getAcousticRecords` — точный период `{uid,source,ts,objectIdKnown,objectId,limit,offset}`. Все страницы читаются по `hasMore`; `unitId` не используется для каталога DSP.
+- **Точный selector:** `dspSelector(record, period)` проверяет совпадение `source` и берёт `ts`, `objectIdKnown`, `objectId` из периода, а `payloadSha256` — из записи. Timestamp передаётся строкой с шестью дробными знаками без `Date.toISOString()`. `measurementSamples` не отправляется в DSP.
+- **`uid` и точный `unitId` агрегата** передаются вместе в `runDspAssembly` и `getDspVisualization`; для канонического `getAcousticSeries` используется `uid`.
 - **С выбранной сборкой** график запрашивается всегда через `runDspAssembly` с полем `display:{kind,options}`; график приходит в **`Data.display.series`**. Отдельный `getDspVisualization` после сборки не вызывается.
 - **`DISPLAY_BLOCKED`** — нефатальный отказ графика: показывается причина, primary-результат и сохранение не блокируются.
 - **`inlineResults`** используются только для сырого primary-результата, когда `display` не запрошен.
@@ -45,8 +48,10 @@ Feature-страница «Операции» приложения DiesSP. По�
 ```
 useEquipmentSelection (агрегат)
   → uid / unitId
-    → вкладка «Акустики»: записи (SpectraEntry[]) → zustand-store useOperationsAcousticsSelection
+    → useCanonicalAcoustics → getAcousticPeriods/getAcousticRecords по uid
+    → вкладка «Акустики»: точные записи и периоды → zustand-store useOperationsAcousticsSelection
     → вкладка «Расчёты»:
+        resolveCanonicalEntries → повторная проверка выбранных записей по canonical-каталогу
         useAssemblies        → список сборок (react-query)
         useCapabilities      → флаги доступности действий
         useGraphRequests     → оркестрация двух слотов графиков
@@ -89,6 +94,7 @@ Capabilities проверяются в `isGraphRequestEnabled()`: для сбо�
 ```
 src/pages/operations/
 ├── api/                          # репозитории: параметры на вход, ответ на выход, zod-схемы
+│   ├── acoustic-catalog-repository.ts # canonical period/record catalog by uid
 │   ├── acoustic-series-repository.ts
 │   ├── dsp-execution-repository.ts   # runDspAssembly + Data.display
 │   ├── dsp-visualization-repository.ts
@@ -96,6 +102,7 @@ src/pages/operations/
 │   ├── assembly-repository.ts
 │   └── processor-repository.ts
 ├── hooks/                        # React-оркестрация и запросы списков
+│   ├── useCanonicalAcoustics.ts  # canonical catalog by uid
 │   ├── useGraphRequests.ts       # два слота графиков: состояние, вызовы, логи
 │   ├── useCapabilities.ts        # флаги доступности (ревизии F12)
 │   ├── useAssemblies.ts
@@ -103,7 +110,8 @@ src/pages/operations/
 ├── model/                        # ЧИСТАЯ бизнес-логика (.ts, без React) — юнит-тестируется
 │   ├── calculations-graph.ts         # buildGraphRequest, isGraphRequestEnabled, конфиги
 │   ├── calculations-graph-response.ts # mapGraphResponse, mapStateInfo
-│   ├── calculations.ts           # DisplayType, селекторы toDspSelector/toSeriesSelector
+│   ├── calculations.ts           # DisplayType, dspSelector/toDspSelector/toSeriesSelector
+│   ├── canonical-acoustics.ts    # canonical types, keys и resolveCanonicalEntries
 │   ├── acoustic-series.ts        # OperationsSpectrumSeries (модель графика)
 │   ├── assembly.ts               # AssemblyRecord
 │   └── ...
@@ -135,8 +143,9 @@ src/pages/operations/
 Юнит-тесты писать на чистые функции из `model/` и `utils/` — они не требуют React, JSX или моков `@/shared/api`:
 
 - `buildGraphRequest()` — маршрутизация по матрице F12 (сборка/без сборки, `acsType` ветки спектра)
-- `isGraphRequestEnabled()` — проверки capabilities
+- `isGraphRequestEnabled()` — проверки capabilities и `configurationSupported`
+- `dspSelector()` / `resolveCanonicalEntries()` — точный record+period selector и запрет подмены записи
 - `mapGraphResponse()` / `mapStateInfo()` — разбор мок-ответов API, включая `DISPLAY_BLOCKED`
 - `decodeFloatPayload()` — декодирование base64 payload
 
-Репозитории тестируются моком `@/shared/api` (`diezApi.request`), как в `api/dsp-execution-repository.test.tsx`.
+Репозитории можно тестировать моком `@/shared/api` (`diezApi.request`); тестовые файлы в этом scoped-репозитории временно удалены.

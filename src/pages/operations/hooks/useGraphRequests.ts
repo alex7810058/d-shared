@@ -1,17 +1,18 @@
 import {useRef, useState} from 'react'
 
-import type {SpectraEntry} from '@/features/measurement-selection'
-
 import {getAcousticSeries} from '../api/acoustic-series-repository'
 import {runDspAssembly} from '../api/dsp-execution-repository'
 import {getDspVisualization} from '../api/dsp-visualization-repository'
 import type {AssemblyRecord} from '../model/assembly'
+import type {OperationsSpectraEntry} from '../model/canonical-acoustics'
 import type {DisplayType} from '../model/calculations'
 import {
     DISPLAY_LABELS,
     buildGraphRequest,
     initialRequestState,
+    initialStateInfo,
     isGraphRequestEnabled,
+    type GraphRequest,
     type GraphRequestInput,
     type RequestLogEntry,
     type RequestState,
@@ -23,7 +24,7 @@ import type {CapabilityFlags} from './useCapabilities'
 export interface UseGraphRequestsContext {
     uid: number
     unitId: string | undefined
-    selectedEntry: SpectraEntry | null
+    selectedEntry: OperationsSpectraEntry | null
     selectedAssembly: AssemblyRecord | null
     capabilities: CapabilityFlags
     onLogEntry?: (entry: RequestLogEntry) => void
@@ -31,8 +32,12 @@ export interface UseGraphRequestsContext {
 }
 
 export interface GraphRequestSource {
-    entry: SpectraEntry | null
+    entry: OperationsSpectraEntry | null
     assembly: AssemblyRecord | null
+}
+
+function asError(error: unknown): Error {
+    return error instanceof Error ? error : new Error(String(error))
 }
 
 /**
@@ -72,6 +77,7 @@ export function useGraphRequests(context: UseGraphRequestsContext) {
 
         if (entry === null || uid <= 0 || displayType === 'none') {
             setReq(initialRequestState)
+            onStateInfo(initialStateInfo)
             return
         }
 
@@ -87,11 +93,22 @@ export function useGraphRequests(context: UseGraphRequestsContext) {
                 `[Calculations] display type "${displayType}" disabled by capabilities, slot ${slot} skipped`,
             )
             setReq(initialRequestState)
+            onStateInfo(initialStateInfo)
             return
         }
-        const request = buildGraphRequest(input)
+
+        let request: GraphRequest | null
+        try {
+            request = buildGraphRequest(input)
+        } catch (error) {
+            const exception = asError(error)
+            setReq({isPending: false, kind: null, data: null, error: exception})
+            onStateInfo({...initialStateInfo, status: 'ERROR', displayReason: exception.message})
+            return
+        }
         if (request === null) {
             setReq(initialRequestState)
+            onStateInfo(initialStateInfo)
             return
         }
 
@@ -119,10 +136,11 @@ export function useGraphRequests(context: UseGraphRequestsContext) {
             onStateInfo(mapStateInfo(request.kind, response))
         } catch (err) {
             if (requestIds.current[slot] !== requestId) return
-            const error = err instanceof Error ? err : new Error(String(err))
+            const error = asError(err)
             console.error(`[API ✕] ${request.method}`, error)
             setReq({isPending: false, kind: request.kind, data: null, error})
             onLogEntry?.({...logBase, request: request.params, response: {error: error.message}})
+            onStateInfo({...initialStateInfo, status: 'ERROR', displayReason: error.message})
         }
     }
 
@@ -144,6 +162,8 @@ export function useGraphRequests(context: UseGraphRequestsContext) {
         isPending: pending1 || pending2,
         pending1,
         pending2,
+        error1: req1.error,
+        error2: req2.error,
         graph1: hasSource && displayType1 !== 'none' ? mapGraphResponse(req1) : emptyGraph,
         graph2: hasSource && displayType2 !== 'none' ? mapGraphResponse(req2) : emptyGraph,
     }

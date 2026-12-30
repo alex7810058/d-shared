@@ -1,9 +1,11 @@
-import {describeAcousticRecord, type SpectraEntry} from '@/features/measurement-selection'
+import {describeAcousticRecord} from '@/features/measurement-selection/utils/utils'
 import {cn} from '@/shared/lib/utils'
 import {Checkbox} from '@/shared/ui/checkbox'
 
+import type {OperationsSpectraEntry} from '../../../model/canonical-acoustics'
+
 interface CalculationsAcousticsPanelProps {
-    entries: SpectraEntry[]
+    entries: OperationsSpectraEntry[]
     selectedKey: string | null
     onSelect: (key: string) => void
     checkedKeys: Set<string>

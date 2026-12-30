@@ -74,11 +74,10 @@ export function getAcousticSeries(
         records: params.records,
     }
 
-    // unitId вместо uid — только для savedMeasurements
-    if (params.unitId !== undefined) {
-        data.unitId = params.unitId
-    } else if (params.uid !== undefined) {
+    if (params.uid !== undefined) {
         data.uid = params.uid
+    } else if (params.unitId !== undefined) {
+        data.unitId = params.unitId
     }
 
     if (params.view === 'fullSpectrum' && params.groupId) {

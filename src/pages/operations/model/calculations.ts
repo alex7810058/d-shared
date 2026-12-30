@@ -1,4 +1,8 @@
-import type {SpectraEntry} from '@/features/measurement-selection'
+import type {
+    CanonicalAcousticPeriod,
+    CanonicalAcousticRecord,
+    OperationsSpectraEntry,
+} from './canonical-acoustics'
 
 /** Тип отображения графика на вкладке «Расчёты». */
 export type DisplayType =
@@ -33,17 +37,38 @@ export interface DspRecord {
  * Преобразует запись акустики в селектор для getAcousticSeries.
  * Использует expectedPayloadSha256 (именно это поле ожидает API).
  */
-export function toSeriesSelector(entry: SpectraEntry): SeriesRecord {
+export function toSeriesSelector(entry: OperationsSpectraEntry): SeriesRecord {
     const record: SeriesRecord = {
         source: entry.source,
         recordKind: entry.recordKind,
         recordId: entry.recordId,
     }
-    // expectedPayloadSha256 передаём только если SHA известен
-    if (entry.payloadSha256) {
+    if (entry.recordKind === 'vector' && entry.payloadSha256) {
         record.expectedPayloadSha256 = entry.payloadSha256
     }
     return record
+}
+
+export function dspSelector(
+    record: CanonicalAcousticRecord,
+    period: CanonicalAcousticPeriod,
+): DspRecord {
+    if (record.source !== period.source) throw new Error('Source mismatch')
+    if (record.source === 'measurementSamples' || period.source === 'measurementSamples') {
+        throw new Error('measurementSamples не поддерживается для DSP')
+    }
+    return {
+        source: record.source,
+        recordKind: record.recordKind,
+        recordId: record.recordId,
+        ts: period.ts,
+        objectIdKnown: period.objectIdKnown,
+        objectId: period.objectId,
+        payloadSha256:
+            record.source === 'archive' && record.recordKind === 'scalar'
+                ? null
+                : (record.payloadSha256 ?? null),
+    }
 }
 
 /**
@@ -51,18 +76,14 @@ export function toSeriesSelector(entry: SpectraEntry): SeriesRecord {
  * Использует payloadSha256, ts и objectId из периода записи.
  * ts — строка UTC как есть (6 знаков), не через Date.toISOString().
  */
-export function toDspSelector(entry: SpectraEntry): DspRecord {
-    return {
-        source: entry.source,
-        recordKind: entry.recordKind,
-        recordId: entry.recordId,
-        ts: entry.period.ts,
-        objectIdKnown: entry.period.objectIdKnown,
-        objectId: entry.period.objectId,
-        // archive scalar → payloadSha256: null; остальные — SHA из записи
-        payloadSha256:
-            entry.source === 'archive' && entry.recordKind === 'scalar'
-                ? null
-                : (entry.payloadSha256 ?? null),
-    }
+export function toDspSelector(entry: OperationsSpectraEntry): DspRecord {
+    return dspSelector(
+        {
+            source: entry.source,
+            recordKind: entry.recordKind,
+            recordId: entry.recordId,
+            payloadSha256: entry.payloadSha256,
+        },
+        entry.period,
+    )
 }

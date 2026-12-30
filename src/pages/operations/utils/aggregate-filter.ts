@@ -1,29 +1,17 @@
-import type {SpectraEntry} from '@/features/measurement-selection'
+import type {OperationsSpectraEntry} from '../model/canonical-acoustics'
 
-/**
- * Проверяет, принадлежит ли запись указанному агрегату.
- * Для архивных записей сверяется uid, для сохранённых — unitId.
- */
+/** canonical-каталог принадлежит агрегату по uid; unitId не участвует в DSP-выборе. */
 export function entryBelongsToAggregate(
-    entry: SpectraEntry,
+    entry: OperationsSpectraEntry,
     uid: number,
-    unitId: string | undefined,
 ): boolean {
-    if (entry.source === 'savedMeasurements') {
-        return (
-            unitId !== undefined &&
-            entry.period.source === 'savedMeasurements' &&
-            entry.period.unitId === unitId
-        )
-    }
     return entry.uid === uid
 }
 
 /** Фильтрует набор записей, оставляя только относящиеся к текущему агрегату. */
 export function filterEntriesForAggregate(
-    entries: SpectraEntry[],
+    entries: OperationsSpectraEntry[],
     uid: number,
-    unitId: string | undefined,
-): SpectraEntry[] {
-    return entries.filter((entry) => entryBelongsToAggregate(entry, uid, unitId))
+): OperationsSpectraEntry[] {
+    return entries.filter((entry) => entryBelongsToAggregate(entry, uid))
 }
