@@ -1,13 +1,15 @@
+import {ChartLine, FolderDown, FolderUp, Info} from 'lucide-react'
 import {useEffect} from 'react'
-import {PageHeader} from '@/shared/ui/page-header'
+
 import {useEquipmentSelection} from '@/features/equipment-tree'
-import {Button} from '@/shared/ui/button'
-import {SegmentedControl} from '@/shared/ui/segmented-control'
 import {useOperationsTab} from '@/pages/operations/hooks/useOperationsTab'
+import {Button} from '@/shared/ui/button'
+import {PageHeader} from '@/shared/ui/page-header'
+import {SegmentedControl} from '@/shared/ui/segmented-control'
+
 import {OperationsAcousticsTab} from './tabs/acoustics/OperationsAcousticsTab'
 import {OperationsCalculationsTab} from './tabs/calculations/OperationsCalculationsTab'
 import {OperationsProcessorsTab} from './tabs/processors/OperationsProcessorsTab'
-import {ChartLine, FolderDown, FolderUp, Info} from 'lucide-react'
 
 const processorButtons = [
     {label: 'Обработка сигналов', icon: ChartLine, emphasized: true, disabled: true},
@@ -36,10 +38,10 @@ export function OperationsPage() {
     return (
         <section
             aria-label="Операции"
-            className="bg-[#f9fafb] min-h-screen max-h-screen h-screen min-w-0 flex flex-col"
+            className="flex h-screen max-h-screen min-h-screen min-w-0 flex-col bg-[#f9fafb]"
         >
             <PageHeader
-                className="bg-surface px-16 pt-8 pb-2 border-b border-gray-10"
+                className="bg-surface border-gray-10 border-b px-16 pt-8 pb-2"
                 rowClassName="min-h-8 gap-5 flex-nowrap"
                 heading={
                     <div>
@@ -72,7 +74,7 @@ export function OperationsPage() {
                 }
             />
             {isAggregate && (
-                <div className="flex flex-1 flex-col py-4 px-6 max-h-[calc(100vh-75px)]">
+                <div className="flex max-h-[calc(100vh-75px)] flex-1 flex-col px-6 py-4">
                     <SegmentedControl
                         aria-label="Разделы операций"
                         listClassName="mx-2 my-2 shrink-0 self-start m-0 mb-4 bg-gray-5"

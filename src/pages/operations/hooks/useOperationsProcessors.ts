@@ -1,7 +1,7 @@
 import {useQuery} from '@tanstack/react-query'
-import {queryKeys} from '@/shared/api'
 
 import {getDspProcessors} from '@/pages/operations/api/processor-repository.ts'
+import {queryKeys} from '@/shared/api'
 
 export function useOperationsProcessors() {
     const processorsQuery = useQuery({

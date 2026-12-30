@@ -28,7 +28,10 @@ export function decodeFloatPayload(
     const result = bits === 32 ? new Float32Array(count) : new Float64Array(count)
 
     for (let i = 0; i < count; i += 1) {
-        const value = bits === 32 ? view.getFloat32(i * bytesPerItem, true) : view.getFloat64(i * bytesPerItem, true)
+        const value =
+            bits === 32
+                ? view.getFloat32(i * bytesPerItem, true)
+                : view.getFloat64(i * bytesPerItem, true)
         if (!Number.isFinite(value)) {
             // NaN/Infinity допускаются, но отмечаем их
             result[i] = value

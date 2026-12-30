@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+import {create} from 'zustand'
 
 interface OperationsTabState {
     tab: string
@@ -7,5 +7,5 @@ interface OperationsTabState {
 
 export const useOperationsTab = create<OperationsTabState>((set) => ({
     tab: 'acoustics',
-    select: (tab) => set({ tab })
+    select: (tab) => set({tab}),
 }))

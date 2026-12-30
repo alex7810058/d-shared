@@ -17,9 +17,7 @@ function enumOptions(param: ProcessorParameter): EnumOption[] {
 }
 
 function unsupportedEnumOptions(param: ProcessorParameter): EnumOption[] {
-    return Array.isArray(param.unsupportedOptions)
-        ? (param.unsupportedOptions as EnumOption[])
-        : []
+    return Array.isArray(param.unsupportedOptions) ? (param.unsupportedOptions as EnumOption[]) : []
 }
 
 /** Читает значение параметра по ключу, поддерживая вложенные ключи вида `SpectrInfo.UpperFreq`. */

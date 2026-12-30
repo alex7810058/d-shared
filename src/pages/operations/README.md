@@ -6,11 +6,11 @@ Feature-страница «Операции» приложения DiesSP. По�
 
 ## Вкладки
 
-| Вкладка | Компонент | Назначение |
-|---|---|---|
-| **Акустики** | `ui/tabs/acoustics/OperationsAcousticsTab.tsx` | Выбор акустических данных (периоды, опоры, записи) для последующих расчётов. Источники: `archive`, `savedMeasurements`, `measurementSamples`. Удаление записей — отдельное подтверждаемое действие. |
-| **Расчёты** | `ui/tabs/calculations/OperationsCalculationsTab.tsx` | Два независимых слота графиков: выбор записи, сборки и типа отображения с автоматическим запросом расчёта и построением графика. |
-| **Обработчики** | `ui/tabs/processors/OperationsProcessorsTab.tsx` | Справочник обработчиков (`getDspProcessors`) и редактор сборок (CRUD через `getDspAssemblies` и связанные методы). |
+| Вкладка         | Компонент                                            | Назначение                                                                                                                                                                                          |
+| --------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Акустики**    | `ui/tabs/acoustics/OperationsAcousticsTab.tsx`       | Выбор акустических данных (периоды, опоры, записи) для последующих расчётов. Источники: `archive`, `savedMeasurements`, `measurementSamples`. Удаление записей — отдельное подтверждаемое действие. |
+| **Расчёты**     | `ui/tabs/calculations/OperationsCalculationsTab.tsx` | Два независимых слота графиков: выбор записи, сборки и типа отображения с автоматическим запросом расчёта и построением графика.                                                                    |
+| **Обработчики** | `ui/tabs/processors/OperationsProcessorsTab.tsx`     | Справочник обработчиков (`getDspProcessors`) и редактор сборок (CRUD через `getDspAssemblies` и связанные методы).                                                                                  |
 
 Страница рендерится только при выбранном агрегате (`useEquipmentSelection` → `kind === 'unit'`). В шапке — название агрегата; кнопки действий («Обработка сигналов», «Экспорт», «Импорт», «О программе») — заглушки, disabled.
 
@@ -20,16 +20,16 @@ Feature-страница «Операции» приложения DiesSP. По�
 
 Основные методы, используемые feature:
 
-| Метод | Где используется | Назначение |
-|---|---|---|
-| `getCapabilities` | `api/capabilities-repository.ts`, `hooks/useCapabilities.ts` | Контракт возможностей сессии: ревизии и kind'ы визуализаторов, display сборок, лимиты. Загружается один раз на сессию. |
-| `getAcousticPeriods` / `getAcousticFulcrums` / `getAcousticRecords` | `features/measurement-selection` (вкладка «Акустики») | Списки периодов, опор и записей акустики. |
-| `getAcousticSeries` `view:"full"` | `api/acoustic-series-repository.ts` | Исходный вектор/спектр целиком одним запросом (без чанков). |
-| `getAcousticSeries` `view:"fullSpectrum"` + `groupId` | (не задействован в UI пока) | Чтение сохранённой полной группы спектра. |
-| `getDspVisualization` | `api/dsp-visualization-repository.ts` | Standalone-визуализаторы **без сборки**: `spectrum`, `phase`, `phaseDifference`, `autocorrelation`, `density` и др. |
-| `runDspAssembly` `resultMode:"inline"` + `display` | `api/dsp-execution-repository.ts` | Расчёт выбранной сборкой с графиком над результатами (`Data.display`). |
-| `getDspAssemblies` / `getDspAssembly` / CRUD | `api/assembly-repository.ts` | Список и редактор сборок. |
-| `getDspProcessors` | `api/processor-repository.ts` | Справочник обработчиков и формы параметров. |
+| Метод                                                               | Где используется                                             | Назначение                                                                                                             |
+| ------------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `getCapabilities`                                                   | `api/capabilities-repository.ts`, `hooks/useCapabilities.ts` | Контракт возможностей сессии: ревизии и kind'ы визуализаторов, display сборок, лимиты. Загружается один раз на сессию. |
+| `getAcousticPeriods` / `getAcousticFulcrums` / `getAcousticRecords` | `features/measurement-selection` (вкладка «Акустики»)        | Списки периодов, опор и записей акустики.                                                                              |
+| `getAcousticSeries` `view:"full"`                                   | `api/acoustic-series-repository.ts`                          | Исходный вектор/спектр целиком одним запросом (без чанков).                                                            |
+| `getAcousticSeries` `view:"fullSpectrum"` + `groupId`               | (не задействован в UI пока)                                  | Чтение сохранённой полной группы спектра.                                                                              |
+| `getDspVisualization`                                               | `api/dsp-visualization-repository.ts`                        | Standalone-визуализаторы **без сборки**: `spectrum`, `phase`, `phaseDifference`, `autocorrelation`, `density` и др.    |
+| `runDspAssembly` `resultMode:"inline"` + `display`                  | `api/dsp-execution-repository.ts`                            | Расчёт выбранной сборкой с графиком над результатами (`Data.display`).                                                 |
+| `getDspAssemblies` / `getDspAssembly` / CRUD                        | `api/assembly-repository.ts`                                 | Список и редактор сборок.                                                                                              |
+| `getDspProcessors`                                                  | `api/processor-repository.ts`                                | Справочник обработчиков и формы параметров.                                                                            |
 
 Ключевые правила контракта (F12):
 
@@ -68,13 +68,13 @@ useEquipmentSelection (агрегат)
 
 Маршрутизация реализована в чистой функции `model/calculations-graph.ts → buildGraphRequest()`:
 
-| Выбор | Запрос |
-|---|---|
-| Сборка + любой график | `runDspAssembly` **с `display:{kind,options}`**; график из `Data.display.series` |
-| Сигнал без сборки | `getAcousticSeries view:"full"` |
-| Спектр без сборки, `acsType=2` (сигнал) | `getDspVisualization kind:"spectrum"` (сервер делает CalcSpectr) |
-| Спектр без сборки, `acsType=1` (готовый спектр) | `getAcousticSeries view:"full"` |
-| Фаза / разность фаз / автокорреляция / плотность без сборки | `getDspVisualization` с соответствующим kind |
+| Выбор                                                       | Запрос                                                                           |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Сборка + любой график                                       | `runDspAssembly` **с `display:{kind,options}`**; график из `Data.display.series` |
+| Сигнал без сборки                                           | `getAcousticSeries view:"full"`                                                  |
+| Спектр без сборки, `acsType=2` (сигнал)                     | `getDspVisualization kind:"spectrum"` (сервер делает CalcSpectr)                 |
+| Спектр без сборки, `acsType=1` (готовый спектр)             | `getAcousticSeries view:"full"`                                                  |
+| Фаза / разность фаз / автокорреляция / плотность без сборки | `getDspVisualization` с соответствующим kind                                     |
 
 Capabilities проверяются в `isGraphRequestEnabled()`: для сборки требуются `dspInlineEnabled` + `assemblyDisplayEnabled`/`assemblyDisplayExtendedEnabled` (F11E/F11F); для standalone — флаги kinds и ревизии (F11C для `spectrum`).
 
@@ -124,9 +124,9 @@ src/pages/operations/
 ## Отладка
 
 - Все запросы/ответы графиков логируются в консоль браузера:
-  - `[API →] <method>` — запрос (параметры)
-  - `[API ←] <method>` — ответ
-  - `[API ✕] <method>` — ошибка
+    - `[API →] <method>` — запрос (параметры)
+    - `[API ←] <method>` — ответ
+    - `[API ✕] <method>` — ошибка
 - Для выгрузки логов в JSON `useGraphRequests` предоставляет опциональный колбэк `onLogEntry` (сейчас не используется; консольные логи выше — основной способ отладки).
 - Ответ `getCapabilities` можно посмотреть тем же логом при первом входе в раздел.
 

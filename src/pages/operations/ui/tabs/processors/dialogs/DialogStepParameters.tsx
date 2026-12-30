@@ -8,13 +8,13 @@ import {
     normalizeStepParameters,
     readParameterValue,
 } from '@/pages/operations/utils/step-parameters.ts'
+import {cn} from '@/shared/lib/utils'
 import {Button} from '@/shared/ui/button.tsx'
 import {Checkbox} from '@/shared/ui/checkbox.tsx'
 import {Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle} from '@/shared/ui/dialog'
 import {Input} from '@/shared/ui/input.tsx'
 import {Label} from '@/shared/ui/label.tsx'
 import {SelectField} from '@/shared/ui/select-field.tsx'
-import {cn} from '@/shared/lib/utils'
 
 interface DialogStepParametersProps {
     open: boolean
@@ -91,7 +91,7 @@ export function DialogStepParameters({
                                         key={param.key}
                                         className={cn(
                                             'space-y-1.5',
-                                            (param.type !== 'boolean' && paramIndex > 0) && 'my-3'
+                                            param.type !== 'boolean' && paramIndex > 0 && 'my-3',
                                         )}
                                     >
                                         {param.type !== 'boolean' && (

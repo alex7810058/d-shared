@@ -71,8 +71,7 @@ export function useCapabilities(): CapabilityFlags & {
 
     const vizContractVersion = caps?.dspExecution?.visualization?.contractVersion
     const vizKinds = caps?.dspExecution?.visualization?.kinds ?? []
-    const vizBaseEnabled =
-        loadFailed || (vizContractVersion === 1 && vizKinds.length > 0)
+    const vizBaseEnabled = loadFailed || (vizContractVersion === 1 && vizKinds.length > 0)
 
     const hasKind = (kind: string) => loadFailed || vizKinds.includes(kind)
 

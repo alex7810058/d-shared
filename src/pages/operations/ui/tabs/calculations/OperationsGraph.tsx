@@ -106,11 +106,5 @@ export function OperationsGraph({
         )
     }
 
-    return (
-        <div
-            ref={container}
-            style={{height: '100%', minHeight: '12rem'}}
-            className="w-full"
-        />
-    )
+    return <div ref={container} style={{height: '100%', minHeight: '12rem'}} className="w-full" />
 }

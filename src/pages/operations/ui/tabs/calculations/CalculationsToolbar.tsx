@@ -1,13 +1,23 @@
+import {
+    Eye,
+    Printer,
+    PrinterCheck,
+    AudioLines,
+    ChartColumnDecreasing,
+    ListX,
+    ChartArea,
+    type LucideIcon,
+} from 'lucide-react'
+
+import {
+    type SpectrumDisplay,
+    spectrumFills,
+    spectrumViewModes,
+} from '@/pages/home/model/spectrum-display.ts'
 import {cn} from '@/shared/lib/utils'
 import {Button} from '@/shared/ui/button'
 import {Select, SelectTrigger} from '@/shared/ui/select'
 import {Tooltip, TooltipContent, TooltipProvider, TooltipTrigger} from '@/shared/ui/tooltip'
-import {
-    type SpectrumDisplay,
-    spectrumFills,
-    spectrumViewModes
-} from "@/pages/home/model/spectrum-display.ts"
-import {Eye, Printer, PrinterCheck, type LucideIcon} from 'lucide-react'
 
 const printActions = [
     {label: 'Предварительный просмотр печати', icon: Eye, emphasized: false},
@@ -26,13 +36,13 @@ const selectors = [
         setting: 'view',
         compact: true,
         options: [...spectrumViewModes.map((label) => ({label})), {label: 'Установить шаг…'}],
-        defaultValue: spectrumViewModes[0]
+        defaultValue: spectrumViewModes[0],
     },
     {
         label: 'Заливка',
         setting: 'fill',
         options: spectrumFills.map((label) => ({label})),
-        defaultValue: spectrumFills[0]
+        defaultValue: spectrumFills[0],
     },
     {
         label: 'Размерность',
@@ -43,7 +53,7 @@ const selectors = [
             {label: decibelsOption, icon: 'decibels'},
             {label: relativeFrequencyOption, icon: 'relative-frequency'},
         ],
-        defaultValue: 'Не выбрана'
+        defaultValue: 'Не выбрана',
     },
     {
         label: 'Гармоники',
@@ -53,7 +63,7 @@ const selectors = [
             {label: 'Маркера', icon: 'marker-harmonics'},
             {label: 'Подшипник', icon: 'bearing-harmonics'},
         ],
-        defaultValue: 'Не показывать'
+        defaultValue: 'Не показывать',
     },
 ] satisfies Array<{
     label: string
@@ -63,8 +73,7 @@ const selectors = [
     options: ToolbarOption[]
 }>
 
-
-export function CalculationsToolbar () {
+export function CalculationsToolbar() {
     return (
         <fieldset
             aria-label="Управление просмотром спектров"
@@ -132,13 +141,42 @@ export function CalculationsToolbar () {
                 <Button
                     type="button"
                     variant="ghost"
-                    className=""
-                    aria-haspopup="dialog"
-                    aria-keyshortcuts="F5"
-                    disabled={true}
+                    className="bg-gray-5 text-icon hover:bg-blue-10 hover:text-blue-80 h-10 rounded-[8px] text-sm"
+                    disabled={false}
                     onClick={() => false}
                 >
+                    <AudioLines className="size-6" />
                     Инф. частоты
+                </Button>
+                <Button
+                    type="button"
+                    variant="ghost"
+                    className="bg-gray-5 text-icon hover:bg-blue-10 hover:text-blue-80 h-10 rounded-[8px] text-sm"
+                    disabled={false}
+                    onClick={() => false}
+                >
+                    <ChartColumnDecreasing className="size-6" />
+                    Анализ пиков
+                </Button>
+                <Button
+                    type="button"
+                    variant="ghost"
+                    className="bg-gray-5 text-icon hover:bg-blue-10 hover:text-blue-80 h-10 rounded-[8px] text-sm"
+                    disabled={false}
+                    onClick={() => false}
+                >
+                    <ListX className="size-6" />
+                    Легенда
+                </Button>
+                <Button
+                    type="button"
+                    variant="ghost"
+                    className="bg-gray-5 text-icon hover:bg-blue-10 hover:text-blue-80 h-10 rounded-[8px] text-sm"
+                    disabled={false}
+                    onClick={() => false}
+                >
+                    <ChartArea className="size-6" />
+                    Сечение
                 </Button>
             </div>
         </fieldset>

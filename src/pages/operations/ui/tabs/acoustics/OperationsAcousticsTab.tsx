@@ -1,6 +1,7 @@
 import {ListX, Minus, Plus} from 'lucide-react'
 import {useState} from 'react'
 
+import {useEquipmentSelection} from '@/features/equipment-tree'
 import {
     describeAcousticPeriod,
     describeAcousticRecord,
@@ -12,7 +13,6 @@ import {
     type AcousticSource,
     type SpectraEntry,
 } from '@/features/measurement-selection'
-import {useEquipmentSelection} from '@/features/equipment-tree'
 import {Button} from '@/shared/ui/button'
 import {TabsContent} from '@/shared/ui/tabs'
 import {Tooltip, TooltipContent, TooltipProvider, TooltipTrigger} from '@/shared/ui/tooltip'

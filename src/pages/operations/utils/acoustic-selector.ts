@@ -12,8 +12,7 @@ export interface AcousticSelector {
  */
 export function deriveAcousticSelector(entry: SpectraEntry): AcousticSelector {
     if (entry.source === 'savedMeasurements') {
-        const unitId =
-            entry.period.source === 'savedMeasurements' ? entry.period.unitId : undefined
+        const unitId = entry.period.source === 'savedMeasurements' ? entry.period.unitId : undefined
         return {unitId}
     }
     return {uid: entry.uid}

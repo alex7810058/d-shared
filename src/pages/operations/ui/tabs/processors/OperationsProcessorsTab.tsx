@@ -1,16 +1,21 @@
-import {Plus, Pen, Copy, Trash, SquareFunction, EllipsisVertical, type LucideIcon} from 'lucide-react'
+import {
+    Plus,
+    Pen,
+    Copy,
+    Trash,
+    SquareFunction,
+    EllipsisVertical,
+    type LucideIcon,
+} from 'lucide-react'
 
 import {useOperationsAssemblies} from '@/pages/operations/hooks/useOperationsAssemblies.ts'
 import {useOperationsProcessors} from '@/pages/operations/hooks/useOperationsProcessors.ts'
 import type {AssemblyRecord} from '@/pages/operations/model/assembly.ts'
 import type {ProcessorRecord} from '@/pages/operations/model/processor.ts'
 import {DialogAssembly} from '@/pages/operations/ui/tabs/processors/dialogs/DialogAssembly.tsx'
+import {operationIcons} from '@/pages/operations/ui/tabs/processors/processor-icons.ts'
 import {cn} from '@/shared/lib/utils'
 import {Button} from '@/shared/ui/button.tsx'
-import {DataState} from '@/shared/ui/data-state.tsx'
-import {TabsContent} from '@/shared/ui/tabs'
-import {operationIcons} from '@/pages/operations/ui/tabs/processors/processor-icons.ts'
-
 import {
     ContextMenu,
     ContextMenuContent,
@@ -18,6 +23,8 @@ import {
     ContextMenuSeparator,
     ContextMenuTrigger,
 } from '@/shared/ui/context-menu'
+import {DataState} from '@/shared/ui/data-state.tsx'
+import {TabsContent} from '@/shared/ui/tabs'
 
 import {AssemblyStepsView} from './AssemblyStepsView.tsx'
 import {processorIcons} from './processor-icons.ts'
@@ -51,7 +58,7 @@ export function ProcessorItem({
                 <Button
                     type="button"
                     variant="ghost"
-                    className="hidden text-icon hover:text-black size-6 group-hover:inline-flex"
+                    className="text-icon hidden size-6 group-hover:inline-flex hover:text-black"
                     aria-label={`Добавить обработчик «${processor.name}» в сборку`}
                     title={addDisabled ? 'Сначала выберите сборку' : 'Добавить в сборку'}
                     disabled={addDisabled}
@@ -200,21 +207,21 @@ export function AssemblyItem({
                     className={contextMenuItemClassName}
                     onSelect={() => onEdit(assembly)}
                 >
-                    <Pen className="size-5 mr-2" />
+                    <Pen className="mr-2 size-5" />
                     Редактировать
                 </ContextMenuItem>
                 <ContextMenuItem
                     className={contextMenuItemClassName}
                     onSelect={() => onCopy(assembly)}
                 >
-                    <Copy className="size-5 mr-2" />
+                    <Copy className="mr-2 size-5" />
                     Копировать
                 </ContextMenuItem>
                 <ContextMenuItem
                     className={cn(contextMenuItemClassName, 'text-red-600')}
                     onSelect={() => onDelete(assembly)}
                 >
-                    <Trash className="size-5 mr-2" />
+                    <Trash className="mr-2 size-5" />
                     Удалить
                 </ContextMenuItem>
             </ContextMenuContent>
@@ -304,8 +311,8 @@ export function OperationsProcessorsTab() {
         <TabsContent value="processors" className="flex min-h-0 select-none">
             <div className="flex flex-1 flex-col rounded-xl bg-white px-3 pt-2 pb-3 shadow-[0_1px_2px_rgb(0_0_0/0.1)]">
                 <div className="flex flex-1 gap-6">
-                    <div className="flex flex-1 flex-col min-h-0">
-                        <div className="bg-blue-20 flex items-center justify-between px-2 rounded-tl-lg rounded-tr-lg">
+                    <div className="flex min-h-0 flex-1 flex-col">
+                        <div className="bg-blue-20 flex items-center justify-between rounded-tl-lg rounded-tr-lg px-2">
                             <div className="py-1.5 text-sm font-semibold">
                                 Доступные обработчики
                             </div>
@@ -322,7 +329,9 @@ export function OperationsProcessorsTab() {
                                         <Button
                                             size="xs"
                                             variant="outline"
-                                            onClick={() => void processorsData.processorsQuery.refetch()}
+                                            onClick={() =>
+                                                void processorsData.processorsQuery.refetch()
+                                            }
                                         >
                                             Повторить
                                         </Button>
@@ -339,8 +348,8 @@ export function OperationsProcessorsTab() {
                         </div>
                     </div>
 
-                    <div className="flex flex-1 flex-col min-h-0">
-                        <div className="bg-blue-20 flex items-center justify-between px-2 rounded-tl-lg rounded-tr-lg">
+                    <div className="flex min-h-0 flex-1 flex-col">
+                        <div className="bg-blue-20 flex items-center justify-between rounded-tl-lg rounded-tr-lg px-2">
                             <div className="py-1.5 text-sm font-semibold">Доступные сборки</div>
                             <div className="flex gap-1">
                                 <Button
@@ -394,7 +403,7 @@ export function OperationsProcessorsTab() {
                             {assembliesData.selectedAssembly ? (
                                 <AssemblyStepsView
                                     processors={processorsData.processorsList}
-steps={assembliesData.draftSteps}
+                                    steps={assembliesData.draftSteps}
                                     dirty={assembliesData.stepsDirty}
                                     saving={assembliesData.savingSteps}
                                     onRemoveStep={assembliesData.removeStep}
@@ -404,7 +413,7 @@ steps={assembliesData.draftSteps}
                                     onSave={assembliesData.saveSteps}
                                 />
                             ) : (
-                                <div className="text-sm text-gray-500 italic pt-2 pl-3">
+                                <div className="pt-2 pl-3 text-sm text-gray-500 italic">
                                     Выберите сборку, чтобы настроить её шаги
                                 </div>
                             )}

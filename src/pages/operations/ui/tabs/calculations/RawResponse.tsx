@@ -12,7 +12,7 @@ export function RawResponse({data}: {data: unknown}) {
     }
 
     return (
-        <pre className="h-full overflow-auto rounded-lg bg-gray-5 p-4 text-xs whitespace-pre-wrap">
+        <pre className="bg-gray-5 h-full overflow-auto rounded-lg p-4 text-xs whitespace-pre-wrap">
             {text}
         </pre>
     )

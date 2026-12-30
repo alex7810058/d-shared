@@ -97,8 +97,8 @@ export function useGraphRequests(context: UseGraphRequestsContext) {
 
         const logBase = {
             'Акустические данные': entry,
-            'Отображение': DISPLAY_LABELS[displayType],
-            'Сборка': request.kind === 'visualization' ? null : (assembly?.name ?? null),
+            Отображение: DISPLAY_LABELS[displayType],
+            Сборка: request.kind === 'visualization' ? null : (assembly?.name ?? null),
         }
 
         setReq({isPending: true, kind: request.kind, data: null, error: null})

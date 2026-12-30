@@ -1,7 +1,7 @@
 import {z} from 'zod'
 
-import {apiIfaces, diezApi} from '@/shared/api'
 import type {SpectraEntry} from '@/features/measurement-selection'
+import {apiIfaces, diezApi} from '@/shared/api'
 
 import {toDspSelector} from '../model/calculations'
 
@@ -168,9 +168,7 @@ export interface RunDspAssemblyInput {
  * При display график возвращается в Data.display.series (F12).
  * Timeout не меньше 150 с согласно контракту.
  */
-export function runDspAssembly(
-    input: RunDspAssemblyInput,
-): Promise<RunDspAssemblyResponse> {
+export function runDspAssembly(input: RunDspAssemblyInput): Promise<RunDspAssemblyResponse> {
     const records = input.entries.map(toDspSelector)
 
     return diezApi.request<RunDspAssemblyResponse>(

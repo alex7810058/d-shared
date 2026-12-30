@@ -1,9 +1,8 @@
 import {Save} from 'lucide-react'
 
-import {SelectField} from '@/shared/ui/select-field'
-import {Button} from '@/shared/ui/button'
-
 import type {DisplayType} from '@/pages/operations/model/calculations'
+import {Button} from '@/shared/ui/button'
+import {SelectField} from '@/shared/ui/select-field'
 
 const OPTIONS: Array<{value: string; label: string; disabled?: boolean}> = [
     {value: 'none', label: 'Не выбрано'},
@@ -39,7 +38,7 @@ export function CalculationsDisplayPanel({
 }: CalculationsDisplayPanelProps) {
     return (
         <div>
-            <div className="flex items-center justify-between rounded-tl-lg rounded-tr-lg bg-blue-20 px-4">
+            <div className="bg-blue-20 flex items-center justify-between rounded-tl-lg rounded-tr-lg px-4">
                 <div className="py-1.5 text-sm font-semibold">Отображение</div>
                 <div className="flex gap-1">
                     <Button
@@ -55,7 +54,7 @@ export function CalculationsDisplayPanel({
                     </Button>
                 </div>
             </div>
-            <div className="rounded-bl-lg rounded-br-lg bg-gray-5 p-4">
+            <div className="bg-gray-5 rounded-br-lg rounded-bl-lg p-4">
                 <div className="space-y-3">
                     <SelectField
                         className="w-full"

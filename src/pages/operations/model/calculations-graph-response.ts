@@ -44,9 +44,10 @@ function decodeSeriesItem(item: {
  * Без display — сырой primary результат из inlineResults.
  * Чистая функция без React — покрывается юнит-тестами на мок-ответах API.
  */
-export function mapGraphResponse(
-    req: RequestState,
-): {graphData: OperationsSpectrumSeries | null; yLabel: string} {
+export function mapGraphResponse(req: RequestState): {
+    graphData: OperationsSpectrumSeries | null
+    yLabel: string
+} {
     const fallback = {graphData: null, yLabel: 'Амплитуда'}
     if (!req.data || !req.kind) return fallback
 

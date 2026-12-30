@@ -14,20 +14,20 @@ interface RequestLogProps {
 export function RequestLog({entries}: RequestLogProps) {
     if (entries.length === 0) {
         return (
-            <div className="rounded-lg bg-gray-5 p-3 text-xs text-gray-500 italic">
+            <div className="bg-gray-5 rounded-lg p-3 text-xs text-gray-500 italic">
                 Лог пуст. Нажмите «Старт» для первого запроса.
             </div>
         )
     }
 
     return (
-        <div className="min-w-0 max-w-full overflow-hidden rounded-lg bg-gray-5 p-3">
+        <div className="bg-gray-5 max-w-full min-w-0 overflow-hidden rounded-lg p-3">
             <div className="mb-2 text-xs font-semibold text-gray-600">Лог запросов</div>
             <div className="min-w-0 space-y-2">
                 {entries.map((entry) => (
                     <div
                         key={entry.id}
-                        className="min-w-0 rounded border border-gray-10 bg-white p-2 text-xs"
+                        className="border-gray-10 min-w-0 rounded border bg-white p-2 text-xs"
                     >
                         <div className="mb-1 flex items-center justify-between">
                             <span
@@ -48,7 +48,7 @@ export function RequestLog({entries}: RequestLogProps) {
                             <span className="text-gray-400">{entry.timestamp}</span>
                         </div>
                         <div className="mb-1 font-mono text-gray-700">{entry.method}</div>
-                        <pre className="max-h-40 overflow-auto rounded bg-gray-5 p-2 font-mono text-[10px] break-all whitespace-pre-wrap">
+                        <pre className="bg-gray-5 max-h-40 overflow-auto rounded p-2 font-mono text-[10px] break-all whitespace-pre-wrap">
                             {typeof entry.data === 'string'
                                 ? entry.data
                                 : JSON.stringify(entry.data, null, 2)}

@@ -26,7 +26,7 @@ export function CalculationsGraphPanel({
             <div className="flex items-center gap-2 px-4 py-1.5">
                 <div className="min-w-0 flex-1">
                     <SelectField
-                        className="h-7 text-md border-0! font-semibold pl-0"
+                        className="text-md h-7 border-0! pl-0 font-semibold"
                         aria-label="Тип отображения"
                         value={value}
                         placeholder="Выберите тип"

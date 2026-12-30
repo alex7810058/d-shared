@@ -75,20 +75,20 @@ export function AssemblyStepsView({
 
     return (
         <div className="flex h-full flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-2 h-8">
+            <div className="flex h-8 flex-wrap items-center gap-2">
                 <span className="text-sm font-semibold">Шаги сборки</span>
                 {dirty && (
-                    <span className="text-xs font-medium text-amber-600 mt-0.5">
+                    <span className="mt-0.5 text-xs font-medium text-amber-600">
                         Есть несохранённые изменения
                     </span>
                 )}
                 <div className="ml-auto flex items-center gap-2">
                     {hasAnyBlockers && (
-                        <span className="text-xs font-medium text-red-600 mt-0.5">
+                        <span className="mt-0.5 text-xs font-medium text-red-600">
                             Нельзя сохранить: есть недопустимые параметры
                         </span>
                     )}
-                    {dirty &&
+                    {dirty && (
                         <Button
                             type="button"
                             size="sm"
@@ -98,8 +98,8 @@ export function AssemblyStepsView({
                         >
                             Отменить
                         </Button>
-                    }
-                    {dirty &&
+                    )}
+                    {dirty && (
                         <Button
                             type="button"
                             size="sm"
@@ -108,7 +108,7 @@ export function AssemblyStepsView({
                         >
                             Сохранить
                         </Button>
-                    }
+                    )}
                 </div>
             </div>
 
@@ -137,10 +137,10 @@ export function AssemblyStepsView({
                                 )}
                             >
                                 <div className="mb-2 flex items-center gap-2">
-                                    <span className="text-sm font-semibold text-gray-500 w-4">
+                                    <span className="w-4 text-sm font-semibold text-gray-500">
                                         {stepIndex + 1}
                                     </span>
-                                    <Icon aria-hidden="true" className="text-icon size-6 mr-0.5" />
+                                    <Icon aria-hidden="true" className="text-icon mr-0.5 size-6" />
                                     <span className="text-sm font-medium">{processorName}</span>
                                     {hasBlockers && (
                                         <span className="text-xs font-medium text-red-600">
@@ -252,9 +252,7 @@ export function AssemblyStepsView({
                                         })}
                                     </div>
                                 ) : (
-                                    <div className="ml-7 text-xs text-gray-500">
-                                        Нет параметров
-                                    </div>
+                                    <div className="ml-7 text-xs text-gray-500">Нет параметров</div>
                                 )}
                             </li>
                         )

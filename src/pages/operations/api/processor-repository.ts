@@ -1,5 +1,5 @@
-import {apiIfaces, diezApi} from '@/shared/api'
 import type {ProcessorRecord} from '@/pages/operations/model/processor'
+import {apiIfaces, diezApi} from '@/shared/api'
 
 export type GetDspProcessorsResponse = {
     catalogSource: string

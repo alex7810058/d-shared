@@ -1,6 +1,6 @@
 import type {AssemblyRecord} from '@/pages/operations/model/assembly'
-import {Checkbox} from '@/shared/ui/checkbox'
 import {cn} from '@/shared/lib/utils'
+import {Checkbox} from '@/shared/ui/checkbox'
 import {DataState} from '@/shared/ui/data-state'
 
 interface CalculationsAssembliesPanelProps {
@@ -30,11 +30,14 @@ export function CalculationsAssembliesPanel({
     }
 
     return (
-        <div aria-label="Сборки" className="flex min-h-0 flex-col rounded-xl bg-white shadow-[0_1px_2px_rgb(0_0_0/0.1)]">
-            <div className="flex items-center justify-between rounded-tl-lg rounded-tr-lg bg-blue-20 px-4">
+        <div
+            aria-label="Сборки"
+            className="flex min-h-0 flex-col rounded-xl bg-white shadow-[0_1px_2px_rgb(0_0_0/0.1)]"
+        >
+            <div className="bg-blue-20 flex items-center justify-between rounded-tl-lg rounded-tr-lg px-4">
                 <div className="py-1.5 text-sm font-semibold">Сборки</div>
             </div>
-            <div className="rounded-bl-lg rounded-br-lg px-2 py-1 my-1 min-h-40 max-h-40 overflow-y-auto">
+            <div className="my-1 max-h-40 min-h-40 overflow-y-auto rounded-br-lg rounded-bl-lg px-2 py-1">
                 {isPending && <DataState tone="loading" title="Загрузка сборок…" />}
                 {isError && (
                     <DataState

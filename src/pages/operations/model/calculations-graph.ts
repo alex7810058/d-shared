@@ -2,7 +2,10 @@ import type {SpectraEntry} from '@/features/measurement-selection'
 
 import type {GetAcousticSeriesParams} from '../api/acoustic-series-repository'
 import type {RunDspAssemblyInput} from '../api/dsp-execution-repository'
-import type {GetDspVisualizationParams, VisualizationKind} from '../api/dsp-visualization-repository'
+import type {
+    GetDspVisualizationParams,
+    VisualizationKind,
+} from '../api/dsp-visualization-repository'
 import type {AssemblyRecord} from './assembly'
 import {toDspSelector, toSeriesSelector, type DisplayType} from './calculations'
 
@@ -57,8 +60,8 @@ export const initialStateInfo: StateInfo = {
 
 export interface RequestLogEntry {
     'Акустические данные': SpectraEntry
-    'Отображение': string
-    'Сборка': string | null
+    Отображение: string
+    Сборка: string | null
     request: unknown
     response: unknown
 }

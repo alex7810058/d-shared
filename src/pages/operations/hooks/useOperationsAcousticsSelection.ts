@@ -12,16 +12,14 @@ interface OperationsAcousticsSelectionState {
 }
 
 /** Хранит выбранные на вкладке «Акустики» данные и выбранную сборку для расчётов. */
-export const useOperationsAcousticsSelection = create<OperationsAcousticsSelectionState>(
-    (set) => ({
-        entries: [],
-        setEntries: (update) =>
-            set((state) => ({
-                entries: typeof update === 'function' ? update(state.entries) : update,
-            })),
-        selectedAssemblyId: null,
-        expectedRevision: null,
-        setSelectedAssembly: (assemblyId, revision) =>
-            set({selectedAssemblyId: assemblyId, expectedRevision: revision}),
-    }),
-)
+export const useOperationsAcousticsSelection = create<OperationsAcousticsSelectionState>((set) => ({
+    entries: [],
+    setEntries: (update) =>
+        set((state) => ({
+            entries: typeof update === 'function' ? update(state.entries) : update,
+        })),
+    selectedAssemblyId: null,
+    expectedRevision: null,
+    setSelectedAssembly: (assemblyId, revision) =>
+        set({selectedAssemblyId: assemblyId, expectedRevision: revision}),
+}))

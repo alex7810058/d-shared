@@ -1,24 +1,20 @@
+import {zodResolver} from '@hookform/resolvers/zod'
+import {type LucideIcon} from 'lucide-react'
 import {useEffect} from 'react'
 import {useForm, useWatch} from 'react-hook-form'
-import {zodResolver} from '@hookform/resolvers/zod'
 import {z} from 'zod'
-import {type LucideIcon} from 'lucide-react'
 
-import {cn} from '@/shared/lib/utils'
 import type {useOperationsAssemblies} from '@/pages/operations/hooks/useOperationsAssemblies.ts'
 import type {AssemblyRecord} from '@/pages/operations/model/assembly.ts'
 import {operationIcons} from '@/pages/operations/ui/tabs/processors/processor-icons.ts'
+import {cn} from '@/shared/lib/utils'
 import {Button} from '@/shared/ui/button.tsx'
 import {Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle} from '@/shared/ui/dialog'
 import {Input} from '@/shared/ui/input.tsx'
 import {Label} from '@/shared/ui/label.tsx'
 
 const assemblySchema = z.object({
-    name: z
-        .string()
-        .trim()
-        .min(1, 'Имя обязательно')
-        .max(255, 'Максимум 255 символов'),
+    name: z.string().trim().min(1, 'Имя обязательно').max(255, 'Максимум 255 символов'),
     imageIndex: z.number().int().min(0),
 })
 
@@ -91,8 +87,8 @@ export function DialogAssembly({
         mode === 'create'
             ? 'Создание сборки'
             : mode === 'edit'
-                ? 'Редактирование сборки'
-                : 'Копирование сборки'
+              ? 'Редактирование сборки'
+              : 'Копирование сборки'
     const submitLabel = mode === 'create' ? 'Создать' : mode === 'edit' ? 'Сохранить' : 'Копировать'
 
     return (

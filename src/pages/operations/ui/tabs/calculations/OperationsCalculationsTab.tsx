@@ -1,23 +1,20 @@
 import {useState} from 'react'
 
 import {useEquipmentSelection} from '@/features/equipment-tree'
+import {Input} from '@/shared/ui/input.tsx'
 import {TabsContent} from '@/shared/ui/tabs'
 
 import {useAssemblies} from '../../../hooks/useAssemblies'
 import {useCapabilities} from '../../../hooks/useCapabilities'
 import {useGraphRequests} from '../../../hooks/useGraphRequests'
 import {useOperationsAcousticsSelection} from '../../../hooks/useOperationsAcousticsSelection'
-import {
-    initialStateInfo,
-    type StateInfo,
-} from '../../../model/calculations-graph'
+import {initialStateInfo, type StateInfo} from '../../../model/calculations-graph'
 import {filterEntriesForAggregate} from '../../../utils/aggregate-filter'
-import {CalculationsToolbar} from './CalculationsToolbar'
-import {CalculationsGraphPanel} from './CalculationsGraphPanel'
 import {CalculationsAcousticsPanel} from './CalculationsAcousticsPanel'
 import {CalculationsAssembliesPanel} from './CalculationsAssembliesPanel'
+import {CalculationsGraphPanel} from './CalculationsGraphPanel'
 import {CalculationsStatePanel} from './CalculationsStatePanel'
-import {Input} from "@/shared/ui/input.tsx";
+import {CalculationsToolbar} from './CalculationsToolbar'
 
 /**
  * Вкладка «Расчёты»: только состояние UI и рендер панелей.
@@ -49,8 +46,7 @@ export function OperationsCalculationsTab() {
             ? selectedEntryKey
             : null
     const selectedEntry = entries.find((e) => e.key === activeEntryKey) ?? null
-    const selectedAssembly =
-        assembliesList.find((a) => a.id === selectedAssemblyId) ?? null
+    const selectedAssembly = assembliesList.find((a) => a.id === selectedAssemblyId) ?? null
 
     const graphs = useGraphRequests({
         uid,
@@ -68,8 +64,7 @@ export function OperationsCalculationsTab() {
     }
 
     function handleSelectAssembly(id: number | null) {
-        const assembly =
-            id === null ? null : (assembliesList.find((a) => a.id === id) ?? null)
+        const assembly = id === null ? null : (assembliesList.find((a) => a.id === id) ?? null)
         setSelectedAssemblyId(id)
         graphs.refreshGraphs({entry: selectedEntry, assembly})
     }
@@ -81,32 +76,50 @@ export function OperationsCalculationsTab() {
             </div>
             <div className="min-h-0 flex-1">
                 <div className="flex h-full gap-4">
-                    <div className="flex min-w-0 min-h-0 flex-1 flex-col rounded-xl bg-white shadow-[0_1px_2px_rgb(0_0_0/0.1)]">
-                        <div
-                            className="flex h-9 items-center rounded-tl-lg rounded-tr-lg bg-blue-20 px-4 gap-5 overflow-x-hidden">
+                    <div className="flex min-h-0 min-w-0 flex-1 flex-col rounded-xl bg-white shadow-[0_1px_2px_rgb(0_0_0/0.1)]">
+                        <div className="bg-blue-20 flex h-9 items-center gap-5 overflow-x-hidden rounded-tl-lg rounded-tr-lg px-4">
                             <div className="flex items-center">
                                 <span className="mr-2 text-sm font-semibold">Дата</span>
-                                <Input className="h-6 w-25 px-2 border-0" defaultValue="" readOnly={true}/>
+                                <Input
+                                    className="h-6 w-25 border-0 px-2"
+                                    defaultValue=""
+                                    readOnly={true}
+                                />
                             </div>
                             <div className="flex items-center">
                                 <span className="mr-2 text-sm font-semibold">Опора</span>
-                                <Input className="h-6 w-10 px-0 border-0 text-center justify-center" defaultValue=""
-                                       readOnly={true}/>
+                                <Input
+                                    className="h-6 w-10 justify-center border-0 px-0 text-center"
+                                    defaultValue=""
+                                    readOnly={true}
+                                />
                             </div>
                             <div className="flex items-center">
                                 <span className="mr-2 text-sm font-semibold">СКЗ</span>
-                                <Input className="h-6 w-25 px-2 border-0" defaultValue="" readOnly={true}/>
+                                <Input
+                                    className="h-6 w-25 border-0 px-2"
+                                    defaultValue=""
+                                    readOnly={true}
+                                />
                             </div>
                             <div className="flex items-center">
                                 <span className="mr-2 text-sm font-semibold">Среднее</span>
-                                <Input className="h-6 w-25 px-2 border-0" defaultValue="" readOnly={true}/>
+                                <Input
+                                    className="h-6 w-25 border-0 px-2"
+                                    defaultValue=""
+                                    readOnly={true}
+                                />
                             </div>
                             <div className="flex items-center">
                                 <span className="mr-2 text-sm font-semibold">Зона</span>
-                                <Input className="h-6 w-25 px-2 border-0" defaultValue="0" readOnly={true}/>
+                                <Input
+                                    className="h-6 w-25 border-0 px-2"
+                                    defaultValue="0"
+                                    readOnly={true}
+                                />
                             </div>
                         </div>
-                        <div className="flex min-w-0 min-h-0 flex-1 flex-col">
+                        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                             <CalculationsGraphPanel
                                 value={graphs.displayType1}
                                 onChange={(v) => graphs.changeDisplayType(1, v)}
@@ -122,24 +135,39 @@ export function OperationsCalculationsTab() {
                                 yLabel={graphs.graph2.yLabel}
                             />
                         </div>
-                        <div
-                            className="flex h-9 items-center justify-between rounded-bl-lg rounded-br-lg bg-blue-20 px-4 gap-5 overflow-x-hidden">
+                        <div className="bg-blue-20 flex h-9 items-center justify-between gap-5 overflow-x-hidden rounded-br-lg rounded-bl-lg px-4">
                             <div className="flex items-center">
                                 <span className="mr-2 text-sm font-semibold">МАРКЕР</span>
                             </div>
                             <div className="flex items-center">
                                 <span className="mr-6 text-sm font-semibold">Левый</span>
                                 <span className="mr-2 text-sm font-semibold">X</span>
-                                <Input className="h-6 w-25 px-2 border-0 mr-4" defaultValue="" readOnly={true}/>
+                                <Input
+                                    className="mr-4 h-6 w-25 border-0 px-2"
+                                    defaultValue=""
+                                    readOnly={true}
+                                />
                                 <span className="mr-2 text-sm font-semibold">Y</span>
-                                <Input className="h-6 w-25 px-2 border-0" defaultValue="" readOnly={true}/>
+                                <Input
+                                    className="h-6 w-25 border-0 px-2"
+                                    defaultValue=""
+                                    readOnly={true}
+                                />
                             </div>
                             <div className="flex items-center">
                                 <span className="mr-6 text-sm font-semibold">Правый</span>
                                 <span className="mr-2 text-sm font-semibold">X</span>
-                                <Input className="h-6 w-25 px-2 border-0 mr-4" defaultValue="" readOnly={true}/>
+                                <Input
+                                    className="mr-4 h-6 w-25 border-0 px-2"
+                                    defaultValue=""
+                                    readOnly={true}
+                                />
                                 <span className="mr-2 text-sm font-semibold">Y</span>
-                                <Input className="h-6 w-25 px-2 border-0" defaultValue="" readOnly={true}/>
+                                <Input
+                                    className="h-6 w-25 border-0 px-2"
+                                    defaultValue=""
+                                    readOnly={true}
+                                />
                             </div>
                         </div>
                     </div>
