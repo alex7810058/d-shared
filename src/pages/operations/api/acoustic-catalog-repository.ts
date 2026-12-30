@@ -37,6 +37,9 @@ const recordSchema = z
         recordId: z.number().int().positive(),
         payloadSha256: z.string().nullish(),
         periodIndex: z.number().int().nonnegative().optional(),
+        pointNo: z.number().int().optional(),
+        acsType: z.number().int().optional(),
+        acsMode: z.number().int().optional(),
     })
     .loose()
 

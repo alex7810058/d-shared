@@ -103,6 +103,7 @@ src/pages/operations/
 │   └── processor-repository.ts
 ├── hooks/                        # React-оркестрация и запросы списков
 │   ├── useCanonicalAcoustics.ts  # canonical catalog by uid
+│   ├── useOperationsMeasurementData.ts # adapter canonical data for MeasurementSelection
 │   ├── useGraphRequests.ts       # два слота графиков: состояние, вызовы, логи
 │   ├── useCapabilities.ts        # флаги доступности (ревизии F12)
 │   ├── useAssemblies.ts
