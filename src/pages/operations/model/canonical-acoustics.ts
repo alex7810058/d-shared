@@ -107,7 +107,10 @@ export function resolveCanonicalEntries(
     const resolved: OperationsSpectraEntry[] = []
     for (const entry of selected) {
         const matches = catalog.filter((candidate) => sameIdentity(entry, candidate))
-        if (matches.length === 1) resolved.push(matches[0])
+        if (matches.length === 1) {
+            const match = matches[0]
+            if (match) resolved.push(match)
+        }
     }
     return resolved
 }
