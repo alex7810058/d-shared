@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Dsp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DspName>Расчет спектра</DspName>
+  <ImageIndex>12</ImageIndex>
+  <Processors>
+    <Processor>
+      <ProcName>Укоротить сигнал</ProcName>
+      <Parameters>
+        <Parameter name="Times">
+          <Value>
+            <int>400</int>
+          </Value>
+        </Parameter>
+        <Parameter name="IsFirst">
+          <Value>
+            <boolean>true</boolean>
+          </Value>
+        </Parameter>
+      </Parameters>
+    </Processor>
+    <Processor>
+      <ProcName>Фильтрация</ProcName>
+      <Parameters>
+        <Parameter name="FilterType">
+          <Value type="DSP.Processors.Common.FilterType, DSP.Processors, Version=1.1.0.0, Culture=neutral, PublicKeyToken=null">
+            <FilterType>Butter</FilterType>
+          </Value>
+        </Parameter>
+        <Parameter name="FilterMode">
+          <Value type="DSP.Processors.Common.FilterMode, DSP.Processors, Version=1.1.0.0, Culture=neutral, PublicKeyToken=null">
+            <FilterMode>HighPass</FilterMode>
+          </Value>
+        </Parameter>
+        <Parameter name="Order">
+          <Value>
+            <int>3</int>
+          </Value>
+        </Parameter>
+        <Parameter name="FilterBandMode">
+          <Value type="DSP.Processors.Common.FilterBandMode, DSP.Processors, Version=1.1.0.0, Culture=neutral, PublicKeyToken=null">
+            <FilterBandMode>Border</FilterBandMode>
+          </Value>
+        </Parameter>
+        <Parameter name="LowFreq">
+          <Value>
+            <double>5</double>
+          </Value>
+        </Parameter>
+        <Parameter name="HighFreq">
+          <Value>
+            <double>2000</double>
+          </Value>
+        </Parameter>
+      </Parameters>
+    </Processor>
+    <Processor>
+      <ProcName>Прямой спектр</ProcName>
+      <Parameters>
+        <Parameter name="AllowCenter">
+          <Value>
+            <boolean>true</boolean>
+          </Value>
+        </Parameter>
+        <Parameter name="AllowLowFilter">
+          <Value>
+            <boolean>true</boolean>
+          </Value>
+        </Parameter>
+        <Parameter name="FilterOrder">
+          <Value>
+            <int>6</int>
+          </Value>
+        </Parameter>
+        <Parameter name="AllowDecimate">
+          <Value>
+            <boolean>true</boolean>
+          </Value>
+        </Parameter>
+        <Parameter name="AllowZeroFill">
+          <Value>
+            <boolean>true</boolean>
+          </Value>
+        </Parameter>
+        <Parameter name="AllowHannWindow">
+          <Value>
+            <boolean>true</boolean>
+          </Value>
+        </Parameter>
+        <Parameter name="SpectrInfo">
+          <Value type="DSP.DataService.SpectrInfo, DSP.DataService, Version=1.1.0.0, Culture=neutral, PublicKeyToken=null">
+            <SpectrInfo>
+              <UpperFreq>100</UpperFreq>
+              <Length>400</Length>
+              <NumAverages>1</NumAverages>
+            </SpectrInfo>
+          </Value>
+        </Parameter>
+      </Parameters>
+    </Processor>
+  </Processors>
+</Dsp>

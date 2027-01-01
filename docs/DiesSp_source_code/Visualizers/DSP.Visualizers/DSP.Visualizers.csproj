@@ -1,0 +1,320 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <ProjectType>Local</ProjectType>
+    <ProductVersion>9.0.21022</ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{F592740E-2E5B-464F-AE58-EDC59238D3AA}</ProjectGuid>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ApplicationIcon>
+    </ApplicationIcon>
+    <AssemblyKeyContainerName>
+    </AssemblyKeyContainerName>
+    <AssemblyName>DSP.Visualizers</AssemblyName>
+    <AssemblyOriginatorKeyFile>
+    </AssemblyOriginatorKeyFile>
+    <DefaultClientScript>JScript</DefaultClientScript>
+    <DefaultHTMLPageLayout>Grid</DefaultHTMLPageLayout>
+    <DefaultTargetSchema>IE50</DefaultTargetSchema>
+    <DelaySign>false</DelaySign>
+    <OutputType>Library</OutputType>
+    <RootNamespace>DSP.Visualizers</RootNamespace>
+    <RunPostBuildEvent>OnBuildSuccess</RunPostBuildEvent>
+    <StartupObject>
+    </StartupObject>
+    <FileUpgradeFlags>
+    </FileUpgradeFlags>
+    <UpgradeBackupLocation>
+    </UpgradeBackupLocation>
+    <OldToolsVersion>3.5</OldToolsVersion>
+    <TargetFrameworkVersion>v4.6.2</TargetFrameworkVersion>
+    <TargetFrameworkProfile />
+    <PublishUrl>publish\</PublishUrl>
+    <Install>true</Install>
+    <InstallFrom>Disk</InstallFrom>
+    <UpdateEnabled>false</UpdateEnabled>
+    <UpdateMode>Foreground</UpdateMode>
+    <UpdateInterval>7</UpdateInterval>
+    <UpdateIntervalUnits>Days</UpdateIntervalUnits>
+    <UpdatePeriodically>false</UpdatePeriodically>
+    <UpdateRequired>false</UpdateRequired>
+    <MapFileExtensions>true</MapFileExtensions>
+    <ApplicationRevision>0</ApplicationRevision>
+    <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
+    <IsWebBootstrapper>false</IsWebBootstrapper>
+    <UseApplicationTrust>false</UseApplicationTrust>
+    <BootstrapperEnabled>true</BootstrapperEnabled>
+    <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\..\</SolutionDir>
+    <RestorePackages>true</RestorePackages>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <OutputPath>bin\Debug\</OutputPath>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <BaseAddress>285212672</BaseAddress>
+    <CheckForOverflowUnderflow>false</CheckForOverflowUnderflow>
+    <ConfigurationOverrideFile>
+    </ConfigurationOverrideFile>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <DocumentationFile>
+    </DocumentationFile>
+    <DebugSymbols>true</DebugSymbols>
+    <FileAlignment>4096</FileAlignment>
+    <NoStdLib>false</NoStdLib>
+    <NoWarn>
+    </NoWarn>
+    <Optimize>false</Optimize>
+    <RegisterForComInterop>false</RegisterForComInterop>
+    <RemoveIntegerChecks>false</RemoveIntegerChecks>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <WarningLevel>4</WarningLevel>
+    <DebugType>full</DebugType>
+    <ErrorReport>prompt</ErrorReport>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <OutputPath>bin\Release\</OutputPath>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <BaseAddress>285212672</BaseAddress>
+    <CheckForOverflowUnderflow>false</CheckForOverflowUnderflow>
+    <ConfigurationOverrideFile>
+    </ConfigurationOverrideFile>
+    <DefineConstants>TRACE</DefineConstants>
+    <DocumentationFile>
+    </DocumentationFile>
+    <DebugSymbols>false</DebugSymbols>
+    <FileAlignment>4096</FileAlignment>
+    <NoStdLib>false</NoStdLib>
+    <NoWarn>
+    </NoWarn>
+    <Optimize>true</Optimize>
+    <RegisterForComInterop>false</RegisterForComInterop>
+    <RemoveIntegerChecks>false</RemoveIntegerChecks>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <WarningLevel>4</WarningLevel>
+    <DebugType>none</DebugType>
+    <ErrorReport>prompt</ErrorReport>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Dew.Math, Version=4.0.0.0, Culture=neutral, PublicKeyToken=41d4dd75228c4ccb, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\lib\Dew.Math.dll</HintPath>
+    </Reference>
+    <Reference Include="Dew.Signal, Version=4.0.0.0, Culture=neutral, PublicKeyToken=41d4dd75228c4ccb, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\lib\Dew.Signal.dll</HintPath>
+    </Reference>
+    <Reference Include="Dew.Stats, Version=4.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\lib\Dew.Stats.dll</HintPath>
+    </Reference>
+    <Reference Include="System">
+      <Name>System</Name>
+    </Reference>
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing">
+      <Name>System.Drawing</Name>
+    </Reference>
+    <Reference Include="System.Reactive, Version=4.4.0.0, Culture=neutral, PublicKeyToken=94bc3704cddfc263, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.Reactive.4.4.1\lib\net46\System.Reactive.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=4.0.6.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.Runtime.CompilerServices.Unsafe.4.7.1\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ValueTuple, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.ValueTuple.4.5.0\lib\net461\System.ValueTuple.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Windows" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+    <Reference Include="TeeChart">
+      <HintPath>..\..\lib\TeeChart.dll</HintPath>
+    </Reference>
+    <Reference Include="WindowsBase" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="AutocorrelationForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AutocorrelationForm.Designer.cs">
+      <DependentUpon>AutocorrelationForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="AutocorrelationVisualizer.cs" />
+    <Compile Include="BicoherenceForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="BicoherenceForm.Designer.cs">
+      <DependentUpon>BicoherenceForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="BicoherenceVisualizer.cs" />
+    <Compile Include="CrossCorrelationForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CrossCorrelationForm.Designer.cs">
+      <DependentUpon>CrossCorrelationForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="PhaseForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="PhaseForm.Designer.cs">
+      <DependentUpon>PhaseForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SignalsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SignalsForm.Designer.cs">
+      <DependentUpon>SignalsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="DensityForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="DensityForm.Designer.cs">
+      <DependentUpon>DensityForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FullSpectrForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FullSpectrForm.Designer.cs">
+      <DependentUpon>FullSpectrForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="OrbitsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="OrbitsForm.Designer.cs">
+      <DependentUpon>OrbitsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="PhaseDiffForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="PhaseDiffForm.Designer.cs">
+      <DependentUpon>PhaseDiffForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\AssemblyInfo.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Include="SpectrsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SpectrsForm.Designer.cs">
+      <DependentUpon>SpectrsForm.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="AutocorrelationForm.resx">
+      <DependentUpon>AutocorrelationForm.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="BicoherenceForm.resx">
+      <DependentUpon>BicoherenceForm.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="CrossCorrelationForm.resx">
+      <DependentUpon>CrossCorrelationForm.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="DensityForm.resx">
+      <DependentUpon>DensityForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FullSpectrForm.resx">
+      <DependentUpon>FullSpectrForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="OrbitsForm.resx">
+      <DependentUpon>OrbitsForm.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="PhaseDiffForm.resx">
+      <DependentUpon>PhaseDiffForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="PhaseForm.resx">
+      <DependentUpon>PhaseForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Properties\licenses.licx" />
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SignalsForm.resx">
+      <DependentUpon>SignalsForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SpectrsForm.resx">
+      <DependentUpon>SpectrsForm.cs</DependentUpon>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.config" />
+    <None Include="packages.config" />
+    <None Include="Resources\AnalysisSpectrum.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\DSP.DataService\DSP.DataService.csproj">
+      <Project>{ACA8F170-C722-4F3C-9317-AA8912B8D5C1}</Project>
+      <Name>DSP.DataService</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\DSP.DspService\DSP.DspService.csproj">
+      <Project>{D55C9C14-56B1-4408-9E39-90B498B0630C}</Project>
+      <Name>DSP.DspService</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\DSP.SupportServices\DSP.SupportServices.csproj">
+      <Project>{F278BC85-251F-4244-B039-64C98D61758C}</Project>
+      <Name>DSP.SupportServices</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\DSP.VisualService\DSP.VisualService.csproj">
+      <Project>{15EC4885-E12F-4DDF-9633-3B1D93F166BE}</Project>
+      <Name>DSP.VisualService</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Processors\DSP.Processors\DSP.Processors.csproj">
+      <Project>{7234CDF5-BAD6-4E4E-951B-286FCE98149F}</Project>
+      <Name>DSP.Processors</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Autocorrelation.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\groups.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\VertArrows.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Bicoherence.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\CrossCorrelation.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\DensityDistribution.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\FullSpectr.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Orbits.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Colors.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\DefaultIcon.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\SymCursors.png" />
+  </ItemGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <PropertyGroup>
+    <PreBuildEvent>
+    </PreBuildEvent>
+    <PostBuildEvent>copy "$(TargetPath)"  "$(SolutionDir)$(OutDir)Visualizers\$(TargetFileName)"</PostBuildEvent>
+  </PropertyGroup>
+</Project>

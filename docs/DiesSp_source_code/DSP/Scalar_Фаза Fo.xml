@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Dsp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DspName>Фаза Fo</DspName>
+  <ImageIndex>8</ImageIndex>
+  <Processors>
+    <Processor>
+      <ProcName>Расчет спектра</ProcName>
+      <Parameters />
+    </Processor>
+    <Processor>
+      <ProcName>Фаза на гармонике</ProcName>
+      <Parameters>
+        <Parameter name="HarmNo">
+          <Value>
+            <int>1</int>
+          </Value>
+        </Parameter>
+        <Parameter name="LBound">
+          <Value>
+            <double>0</double>
+          </Value>
+        </Parameter>
+        <Parameter name="RBound">
+          <Value>
+            <double>50</double>
+          </Value>
+        </Parameter>
+      </Parameters>
+    </Processor>
+  </Processors>
+</Dsp>

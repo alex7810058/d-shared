@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Dsp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DspName>Область сигнала</DspName>
+  <ImageIndex>2</ImageIndex>
+  <Processors>
+    <Processor>
+      <ProcName>Область сигнала</ProcName>
+      <Parameters>
+        <Parameter name="LeftPoint">
+          <Value>
+            <int>13</int>
+          </Value>
+        </Parameter>
+        <Parameter name="RegionSize">
+          <Value>
+            <int>100</int>
+          </Value>
+        </Parameter>
+      </Parameters>
+    </Processor>
+  </Processors>
+</Dsp>

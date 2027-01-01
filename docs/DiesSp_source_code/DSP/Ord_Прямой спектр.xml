@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Dsp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DspName>Прямой спектр</DspName>
+  <ImageIndex>12</ImageIndex>
+  <Processors>
+    <Processor>
+      <ProcName>Прямой спектр</ProcName>
+      <Parameters>
+        <Parameter name="AllowCenter">
+          <Value>
+            <boolean>true</boolean>
+          </Value>
+        </Parameter>
+        <Parameter name="AllowLowFilter">
+          <Value>
+            <boolean>true</boolean>
+          </Value>
+        </Parameter>
+        <Parameter name="FilterOrder">
+          <Value>
+            <int>6</int>
+          </Value>
+        </Parameter>
+        <Parameter name="AllowDecimate">
+          <Value>
+            <boolean>false</boolean>
+          </Value>
+        </Parameter>
+        <Parameter name="AllowZeroFill">
+          <Value>
+            <boolean>true</boolean>
+          </Value>
+        </Parameter>
+        <Parameter name="AllowHannWindow">
+          <Value>
+            <boolean>true</boolean>
+          </Value>
+        </Parameter>
+        <Parameter name="SpectrInfo">
+          <Value type="DSP.DataService.SpectrInfo, DSP.DataService, Version=1.1.0.0, Culture=neutral, PublicKeyToken=null">
+            <SpectrInfo>
+              <UpperFreq>2000</UpperFreq>
+              <Length>1600</Length>
+              <NumAverages>1</NumAverages>
+            </SpectrInfo>
+          </Value>
+        </Parameter>
+      </Parameters>
+    </Processor>
+  </Processors>
+</Dsp>

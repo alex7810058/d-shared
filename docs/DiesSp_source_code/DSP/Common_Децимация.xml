@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Dsp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DspName>Децимация</DspName>
+  <ImageIndex>3</ImageIndex>
+  <Processors>
+    <Processor>
+      <ProcName>Децимация</ProcName>
+      <Parameters>
+        <Parameter name="DecCoef">
+          <Value>
+            <int>2</int>
+          </Value>
+        </Parameter>
+      </Parameters>
+    </Processor>
+  </Processors>
+</Dsp>

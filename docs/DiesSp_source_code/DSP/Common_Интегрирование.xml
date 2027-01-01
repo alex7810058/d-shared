@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Dsp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DspName>Интегрирование</DspName>
+  <ImageIndex>7</ImageIndex>
+  <Processors>
+    <Processor>
+      <ProcName>Интегрирование</ProcName>
+      <Parameters />
+    </Processor>
+  </Processors>
+</Dsp>

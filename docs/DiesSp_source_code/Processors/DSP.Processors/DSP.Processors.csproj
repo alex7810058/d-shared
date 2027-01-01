@@ -1,0 +1,268 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>8.0.30703</ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{7234CDF5-BAD6-4E4E-951B-286FCE98149F}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>DSP.Processors</RootNamespace>
+    <AssemblyName>DSP.Processors</AssemblyName>
+    <TargetFrameworkVersion>v4.6.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>none</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Dew.Math">
+      <HintPath>..\..\lib\Dew.Math.dll</HintPath>
+    </Reference>
+    <Reference Include="Dew.Signal">
+      <HintPath>..\..\lib\Dew.Signal.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Common\AcsScaleHelper.cs" />
+    <Compile Include="Common\AmplFilter.cs" />
+    <Compile Include="Common\AmplFilterDlg.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Common\AmplFilterDlg.Designer.cs">
+      <DependentUpon>AmplFilterDlg.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Common\Clipping.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Common\ClippingDlg.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Common\ClippingDlg.Designer.cs">
+      <DependentUpon>ClippingDlg.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Common\ClippingTypes.cs" />
+    <Compile Include="Common\CutSignal.cs" />
+    <Compile Include="Common\CutSignalDlg.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Common\CutSignalDlg.Designer.cs">
+      <DependentUpon>CutSignalDlg.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Common\ModifySignal.cs" />
+    <Compile Include="Common\ModifySignalDlg.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Common\ModifySignalDlg.Designer.cs">
+      <DependentUpon>ModifySignalDlg.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Common\OffsetY.cs" />
+    <Compile Include="Common\OffsetDlg.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Common\OffsetDlg.Designer.cs">
+      <DependentUpon>OffsetDlg.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Common\SumSig.cs" />
+    <Compile Include="Common\ZeroFill.cs" />
+    <Compile Include="Common\ZeroFillDlg.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Common\ZeroFillDlg.Designer.cs">
+      <DependentUpon>ZeroFillDlg.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Common\Doubling.cs" />
+    <Compile Include="Common\Center.cs" />
+    <Compile Include="Common\CutRegion.cs" />
+    <Compile Include="Common\CutRegionDlg.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Common\CutRegionDlg.Designer.cs">
+      <DependentUpon>CutRegionDlg.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Common\Decimate.cs" />
+    <Compile Include="Common\DecimateDlg.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Common\DecimateDlg.Designer.cs">
+      <DependentUpon>DecimateDlg.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Common\Differentiate.cs" />
+    <Compile Include="Common\Filter.cs" />
+    <Compile Include="Common\FilterDlg.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Common\FilterDlg.Designer.cs">
+      <DependentUpon>FilterDlg.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Common\FilterEnums.cs" />
+    <Compile Include="Common\HannWindow.cs" />
+    <Compile Include="Common\Integrate.cs" />
+    <Compile Include="Common\LinearDetect.cs" />
+    <Compile Include="Common\LinScale.cs" />
+    <Compile Include="Common\LogScale.cs" />
+    <Compile Include="Common\Negative.cs" />
+    <Compile Include="Full\FullSpectrCore.cs" />
+    <Compile Include="Ordinary\CalcSignal.cs" />
+    <Compile Include="Ordinary\CalcSpectr.cs" />
+    <Compile Include="Ordinary\OrdSpectr.cs" />
+    <Compile Include="Ordinary\OrdSpectrDlg.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Ordinary\OrdSpectrDlg.Designer.cs">
+      <DependentUpon>OrdSpectrDlg.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Phase\PhaseSpectr.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Common\Scale.cs" />
+    <Compile Include="Common\ScaleDlg.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Common\ScaleDlg.Designer.cs">
+      <DependentUpon>ScaleDlg.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Common\Envelope.cs" />
+    <Compile Include="Rounded\Normalize.cs" />
+    <Compile Include="Rounded\RoundedSpectr.cs" />
+    <Compile Include="Common\EnvelopeDlg.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Common\EnvelopeDlg.Designer.cs">
+      <DependentUpon>EnvelopeDlg.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Rounded\RoundedSpectrDlg.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Rounded\RoundedSpectrDlg.Designer.cs">
+      <DependentUpon>RoundedSpectrDlg.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Scalar\CalcScalar.cs" />
+    <Compile Include="Scalar\Phase.cs" />
+    <Compile Include="Scalar\Harmonic.cs" />
+    <Compile Include="Scalar\HarmonicDlg.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Scalar\HarmonicDlg.Designer.cs">
+      <DependentUpon>HarmonicDlg.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Scalar\SpinFreqDlg.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Scalar\SpinFreqDlg.Designer.cs">
+      <DependentUpon>SpinFreqDlg.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Scalar\CalcScalarDlg.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Scalar\CalcScalarDlg.Designer.cs">
+      <DependentUpon>CalcScalarDlg.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Scalar\PeakFactor.cs" />
+    <Compile Include="Scalar\ScalarMode.cs" />
+    <Compile Include="Scalar\SpinFreq.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Common\AmplFilterDlg.resx">
+      <DependentUpon>AmplFilterDlg.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Common\ClippingDlg.resx">
+      <DependentUpon>ClippingDlg.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Common\CutSignalDlg.resx">
+      <DependentUpon>CutSignalDlg.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Common\ModifySignalDlg.resx">
+      <DependentUpon>ModifySignalDlg.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Common\OffsetDlg.resx">
+      <DependentUpon>OffsetDlg.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Common\ZeroFillDlg.resx">
+      <DependentUpon>ZeroFillDlg.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Common\CutRegionDlg.resx">
+      <DependentUpon>CutRegionDlg.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Common\DecimateDlg.resx">
+      <DependentUpon>DecimateDlg.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Common\FilterDlg.resx">
+      <DependentUpon>FilterDlg.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Common\ScaleDlg.resx">
+      <DependentUpon>ScaleDlg.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Ordinary\OrdSpectrDlg.resx">
+      <DependentUpon>OrdSpectrDlg.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Common\EnvelopeDlg.resx">
+      <DependentUpon>EnvelopeDlg.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Rounded\RoundedSpectrDlg.resx">
+      <DependentUpon>RoundedSpectrDlg.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Scalar\HarmonicDlg.resx">
+      <DependentUpon>HarmonicDlg.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Scalar\SpinFreqDlg.resx">
+      <DependentUpon>SpinFreqDlg.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Scalar\CalcScalarDlg.resx">
+      <DependentUpon>CalcScalarDlg.cs</DependentUpon>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\DSP.DataService\DSP.DataService.csproj">
+      <Project>{ACA8F170-C722-4F3C-9317-AA8912B8D5C1}</Project>
+      <Name>DSP.DataService</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\DSP.DspService\DSP.DspService.csproj">
+      <Project>{D55C9C14-56B1-4408-9E39-90B498B0630C}</Project>
+      <Name>DSP.DspService</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\DSP.SupportServices\DSP.SupportServices.csproj">
+      <Project>{F278BC85-251F-4244-B039-64C98D61758C}</Project>
+      <Name>DSP.SupportServices</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.config" />
+  </ItemGroup>
+  <ItemGroup />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <PropertyGroup>
+    <PostBuildEvent>copy "$(TargetPath)"  "$(SolutionDir)$(OutDir)Processors\$(TargetFileName)"</PostBuildEvent>
+  </PropertyGroup>
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

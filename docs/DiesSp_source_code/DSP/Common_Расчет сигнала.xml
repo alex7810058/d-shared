@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Dsp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DspName>Расчет сигнала</DspName>
+  <ImageIndex>1</ImageIndex>
+  <Processors>
+    <Processor>
+      <ProcName>Расчет сигнала</ProcName>
+      <Parameters>
+        <Parameter name="Freq">
+          <Value>
+            <int>1000</int>
+          </Value>
+        </Parameter>
+        <Parameter name="Length">
+          <Value>
+            <int>800</int>
+          </Value>
+        </Parameter>
+      </Parameters>
+    </Processor>
+  </Processors>
+</Dsp>

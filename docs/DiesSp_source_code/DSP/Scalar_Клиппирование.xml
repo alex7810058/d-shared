@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Dsp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DspName>Клиппирование</DspName>
+  <ImageIndex>6</ImageIndex>
+  <Processors>
+    <Processor>
+      <ProcName>Клиппирование</ProcName>
+      <Parameters>
+        <Parameter name="ClippingType">
+          <Value type="DSP.Processors.Common.ClippingType, DSP.Processors, Version=1.1.0.0, Culture=neutral, PublicKeyToken=null">
+            <ClippingType>Count</ClippingType>
+          </Value>
+        </Parameter>
+        <Parameter name="FilterType">
+          <Value type="DSP.Processors.Common.FilterType, DSP.Processors, Version=1.1.0.0, Culture=neutral, PublicKeyToken=null">
+            <FilterType>Bessel</FilterType>
+          </Value>
+        </Parameter>
+        <Parameter name="Order">
+          <Value>
+            <int>6</int>
+          </Value>
+        </Parameter>
+        <Parameter name="LowFreq">
+          <Value>
+            <double>1000</double>
+          </Value>
+        </Parameter>
+        <Parameter name="HighFreq">
+          <Value>
+            <double>2000</double>
+          </Value>
+        </Parameter>
+        <Parameter name="SetpointType">
+          <Value type="DSP.Processors.Common.SetpointType, DSP.Processors, Version=1.1.0.0, Culture=neutral, PublicKeyToken=null">
+            <SetpointType>Relative</SetpointType>
+          </Value>
+        </Parameter>
+        <Parameter name="Setpoint">
+          <Value>
+            <double>1.2</double>
+          </Value>
+        </Parameter>
+        <Parameter name="Norm">
+          <Value>
+            <double>1</double>
+          </Value>
+        </Parameter>
+      </Parameters>
+    </Processor>
+  </Processors>
+</Dsp>
