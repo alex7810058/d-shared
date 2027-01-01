@@ -1,12 +1,12 @@
 import {LineChart} from 'echarts/charts'
-import {GridComponent} from 'echarts/components'
+import {DataZoomInsideComponent, GridComponent, TooltipComponent} from 'echarts/components'
 import {getInstanceByDom, init, use} from 'echarts/core'
 import {CanvasRenderer} from 'echarts/renderers'
 import {useEffect, useRef} from 'react'
 
 import type {OperationsSpectrumSeries} from '../../../model/acoustic-series.ts'
 
-use([LineChart, GridComponent, CanvasRenderer])
+use([LineChart, GridComponent, TooltipComponent, DataZoomInsideComponent, CanvasRenderer])
 
 const axisLabels = {
     Hz: 'Частота, Гц',
@@ -19,6 +19,27 @@ const number = new Intl.NumberFormat('ru-RU', {
     maximumSignificantDigits: 6,
     useGrouping: false,
 })
+
+type GraphTooltipParam = {
+    value?: unknown
+    axisValue?: unknown
+}
+
+function formatTooltipValue(value: unknown): string {
+    if (typeof value === 'number') return number.format(value)
+    if (typeof value === 'string') return value
+    return '—'
+}
+
+function formatGraphTooltip(params: unknown): string {
+    const items: unknown[] = Array.isArray(params) ? params : [params]
+    const first = items[0] as GraphTooltipParam | undefined
+    if (!first) return ''
+    const value = first.value
+    const x = Array.isArray(value) ? value[0] : first.axisValue
+    const y = Array.isArray(value) ? value[1] : value
+    return `X: ${formatTooltipValue(x)}<br/>Y: ${formatTooltipValue(y)}`
+}
 
 /** Рисует один ряд расчётов. Упрощённый вариант графика главной страницы. */
 export function OperationsGraph({
@@ -65,6 +86,21 @@ export function OperationsGraph({
 
         chart.setOption({
             animation: false,
+            tooltip: {
+                trigger: 'axis',
+                formatter: formatGraphTooltip,
+            },
+            dataZoom: [
+                {
+                    type: 'inside',
+                    xAxisIndex: 0,
+                    filterMode: 'none',
+                    zoomOnMouseWheel: true,
+                    moveOnMouseMove: true,
+                    moveOnMouseWheel: false,
+                    preventDefaultMouseMove: true,
+                },
+            ],
             grid: {top: 40, right: 24, bottom: 56, left: 80},
             xAxis: {
                 type: 'value',
