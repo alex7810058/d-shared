@@ -1,0 +1,11 @@
+/* Цвета акустических кривых в порядке добавления записей. */
+:root {
+    --spectrum-curve-1: #1764b0;
+    --spectrum-curve-2: #a23d12;
+    --spectrum-curve-3: #177359;
+    --spectrum-curve-4: #7447a8;
+    --spectrum-curve-5: #a42960;
+    --spectrum-curve-6: #566617;
+    --spectrum-curve-7: #286f84;
+    --spectrum-curve-8: #5e5c68;
+}

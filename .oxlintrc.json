@@ -1,0 +1,7 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "plugins": ["typescript", "react", "jsx-a11y", "vitest"],
+    "categories": {"correctness": "error"},
+    "ignorePatterns": [".agents/**", "docs/**", "dist/**", "dist-web/**", "coverage/**"],
+    "rules": {"typescript/no-explicit-any": "error", "typescript/no-floating-promises": "error"}
+}

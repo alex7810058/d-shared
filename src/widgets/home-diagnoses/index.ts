@@ -1,0 +1,6 @@
+export {useDiagnosisComparison} from './hooks/useDiagnosisComparison'
+export {DiagnosesTab} from './ui/DiagnosesTab'
+export {DiagnosisBlocks} from './ui/DiagnosisBlocks'
+export {DiagnosisComparisonDialog} from './ui/DiagnosisComparisonDialog'
+export {DiagnosisScheme} from './ui/DiagnosisScheme'
+export {SchemeActionsContext, type SchemeLeave} from './model/scheme-actions'

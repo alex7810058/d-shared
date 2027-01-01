@@ -1,0 +1,113 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import './tokens/index.css';
+
+@custom-variant dark (&:is(.dark *));
+@custom-variant in-catalogs (&:where(.catalogs-defects *));
+
+@theme inline {
+    --font-sans: var(--type-ui);
+    --font-catalogs: 'Noto Sans', system-ui, sans-serif;
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--surface);
+    --color-popover-foreground: var(--ink);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-border: var(--border);
+    --color-input: var(--border);
+    --color-ring: var(--ring);
+    --radius-sm: var(--radius);
+    --radius-md: var(--radius);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+    --radius: var(--round-block);
+    --background: var(--surface);
+    --foreground: var(--ink);
+    --card: var(--surface);
+    --card-foreground: var(--ink);
+    --primary: var(--button);
+    --primary-foreground: var(--ink-inverse);
+    --secondary: var(--gray-5);
+    --secondary-foreground: var(--ink);
+    --muted: var(--gray-5);
+    --muted-foreground: var(--ink-muted);
+    --accent: var(--menu-hover);
+    --accent-foreground: var(--ink);
+    --destructive: var(--critical-text);
+    --border: var(--stroke);
+    --ring: var(--stroke-focus);
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+    body {
+        @apply bg-background text-foreground font-sans antialiased;
+        margin: 0;
+    }
+}
+
+/* На схеме диагнозов полный цикл мигания legacy занимает одну секунду. */
+@theme {
+    --animate-diagnosis-scheme-blink: diagnosis-scheme-blink 1s steps(1, end) infinite;
+
+    @keyframes diagnosis-scheme-blink {
+        0%,
+        100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0;
+        }
+    }
+}
+
+@utility catalog-fields {
+    @apply max-w-2xl min-w-0 sm:pl-8;
+}
+
+@utility catalog-field-row {
+    @apply grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] items-center gap-x-2;
+}
+
+@utility catalog-field {
+    @apply border-gray-40 min-w-0 rounded-[8px]! bg-white px-2! py-1 text-base font-normal shadow-none;
+}
+
+@utility catalog-action {
+    @apply h-8! rounded-[4px]! px-2! py-1 font-normal! shadow-none!;
+}
+
+@utility catalog-action-outline {
+    @apply catalog-action border-blue-80 text-blue-80 hover:text-blue-80 bg-white hover:bg-white;
+}
+
+@utility catalog-action-primary {
+    @apply catalog-action bg-blue-80 hover:bg-blue-90 text-white;
+}
+
+@media print {
+    body:has(> [data-trend-print]) > :not([data-trend-print]) {
+        display: none !important;
+    }
+
+    html:has([data-trend-print]),
+    body:has(> [data-trend-print]) {
+        height: auto !important;
+        overflow: visible !important;
+    }
+}

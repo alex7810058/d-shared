@@ -1,0 +1,16 @@
+/* Токены, используемые в видимых экранах ДИЭС, и их зависимости. */
+:root {
+    --field-height: 32px;
+    --space-4: 16px;
+    --round-chip: var(--space-4);
+    --chip-gap: 0px;
+    --space-2: 8px;
+    --filters: var(--space-2);
+    --column-md: 148px;
+    --space-1: 4px;
+    --round-block: var(--space-1);
+    --overlay-x: var(--space-2);
+    --overlay-y: var(--space-2);
+    --round-overlay: var(--space-1);
+    --filters-wide: var(--space-4);
+}

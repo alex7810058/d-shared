@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-web/
+coverage/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+docs/analysis/calls
+!.env.example
+.idea
+.vscode
+
+release/

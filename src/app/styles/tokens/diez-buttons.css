@@ -1,0 +1,5 @@
+/* Токены, используемые в видимых экранах ДИЭС, и их зависимости. */
+:root {
+    --check-bg: var(--control-white);
+    --radio-label: var(--control-ink);
+}

@@ -1,0 +1,6 @@
+/* Токены, используемые в видимых экранах ДИЭС, и их зависимости. */
+:root {
+    --asset-white: #ffffff;
+    --asset-white-alt: #ffffff;
+    --round-control: 8px;
+}
