@@ -1,10 +1,7 @@
 import type {OperationsSpectraEntry} from '../model/canonical-acoustics'
 
 /** canonical-каталог принадлежит агрегату по uid; unitId не участвует в DSP-выборе. */
-export function entryBelongsToAggregate(
-    entry: OperationsSpectraEntry,
-    uid: number,
-): boolean {
+export function entryBelongsToAggregate(entry: OperationsSpectraEntry, uid: number): boolean {
     return entry.uid === uid
 }
 

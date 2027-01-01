@@ -1,7 +1,10 @@
 import type {OperationsSpectraEntry} from '../model/canonical-acoustics'
 
 /** Проверяет совместимость одной записи с референсной. */
-function isCompatibleWithReference(item: OperationsSpectraEntry, reference: OperationsSpectraEntry): boolean {
+function isCompatibleWithReference(
+    item: OperationsSpectraEntry,
+    reference: OperationsSpectraEntry,
+): boolean {
     return (
         item.recordKind === 'vector' &&
         item.acsType === reference.acsType &&

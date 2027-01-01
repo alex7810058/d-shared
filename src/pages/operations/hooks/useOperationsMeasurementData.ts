@@ -18,11 +18,7 @@ function hasSavedAcousticRecords(period: CanonicalAcousticPeriod): boolean {
 }
 
 /** Адаптирует canonical UID-каталог к data-shape MeasurementSelection. */
-export function useOperationsMeasurementData(
-    uid: number,
-    name: string,
-    source: AcousticSource,
-) {
+export function useOperationsMeasurementData(uid: number, name: string, source: AcousticSource) {
     const canonical = useCanonicalAcoustics(uid, name)
     const [allPoints, setAllPoints] = useState(true)
     const [filters, setFilters] = useState<string[]>([])
@@ -47,8 +43,7 @@ export function useOperationsMeasurementData(
     const sourceEntries = sourceCatalogEntries.filter((entry) =>
         selectedPeriodKeys.has(measurementPeriodKey(entry.period)),
     )
-    const numberKeyEntries =
-        source === 'savedMeasurements' ? sourceEntries : sourceCatalogEntries
+    const numberKeyEntries = source === 'savedMeasurements' ? sourceEntries : sourceCatalogEntries
     const pointNumbers = numberKeyEntries
         .map((entry) => entry.pointNo)
         .filter((point): point is number => typeof point === 'number')

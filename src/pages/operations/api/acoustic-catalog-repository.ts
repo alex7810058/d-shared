@@ -12,9 +12,7 @@ import {
     type OperationsSpectraEntry,
 } from '../model/canonical-acoustics'
 
-const timestamp = z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/)
+const timestamp = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/)
 const source = z.enum(['archive', 'savedMeasurements', 'measurementSamples'])
 
 const periodSchema = z
@@ -187,10 +185,7 @@ export async function readCanonicalAcoustics({
             if (exactPeriod.source === 'measurementSamples') continue
             const entry = toCanonicalSpectraEntry(record, exactPeriod, uid, name)
             const previous = entries.get(entry.key)
-            if (
-                previous &&
-                (previous.payloadSha256 ?? null) !== (entry.payloadSha256 ?? null)
-            ) {
+            if (previous && (previous.payloadSha256 ?? null) !== (entry.payloadSha256 ?? null)) {
                 throw new Error(`Конфликт payloadSha256 для записи ${entry.recordId}`)
             }
             entries.set(entry.key, entry)

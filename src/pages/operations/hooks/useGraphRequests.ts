@@ -4,7 +4,6 @@ import {getAcousticSeries} from '../api/acoustic-series-repository'
 import {runDspAssembly} from '../api/dsp-execution-repository'
 import {getDspVisualization} from '../api/dsp-visualization-repository'
 import type {AssemblyRecord} from '../model/assembly'
-import type {OperationsSpectraEntry} from '../model/canonical-acoustics'
 import type {DisplayType} from '../model/calculations'
 import {
     DISPLAY_LABELS,
@@ -19,6 +18,7 @@ import {
     type StateInfo,
 } from '../model/calculations-graph'
 import {mapGraphResponse, mapStateInfo} from '../model/calculations-graph-response'
+import type {OperationsSpectraEntry} from '../model/canonical-acoustics'
 import type {CapabilityFlags} from './useCapabilities'
 
 export interface UseGraphRequestsContext {

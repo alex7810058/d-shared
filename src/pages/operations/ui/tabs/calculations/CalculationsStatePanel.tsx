@@ -42,7 +42,7 @@ export function CalculationsStatePanel({
                             <button
                                 type="button"
                                 onClick={onRetry}
-                                className="rounded-md bg-blue-20 px-3 py-1.5 text-sm font-medium hover:bg-gray-10"
+                                className="bg-blue-20 hover:bg-gray-10 rounded-md px-3 py-1.5 text-sm font-medium"
                             >
                                 Перечитать и повторить
                             </button>

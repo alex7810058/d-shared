@@ -5,8 +5,8 @@ import type {
     VisualizationKind,
 } from '../api/dsp-visualization-repository'
 import type {AssemblyRecord} from './assembly'
-import type {OperationsSpectraEntry} from './canonical-acoustics'
 import {toDspSelector, toSeriesSelector, type DisplayType} from './calculations'
+import type {OperationsSpectraEntry} from './canonical-acoustics'
 
 /** Capabilities, необходимые для графических действий вкладки «Расчёты» (F12). */
 export interface GraphCapabilityFlags {

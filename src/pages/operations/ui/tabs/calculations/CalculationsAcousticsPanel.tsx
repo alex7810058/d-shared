@@ -27,13 +27,12 @@ export function CalculationsAcousticsPanel({
         >
             <div className="bg-blue-20 flex items-center justify-between rounded-tl-lg rounded-tr-lg px-4">
                 <div className="mr-5 py-1.5 text-sm font-semibold">Акустики</div>
-                <div className="py-1.5 text-xs text-gray-500">{entries.length}</div>
             </div>
-            <div className="my-1 max-h-50 min-h-50 flex-1 overflow-y-auto p-2">
+            <div className="my-1 max-h-50 min-h-50 flex-1 overflow-y-auto px-1">
                 {entries.length === 0 ? (
                     <div className="px-2 text-sm text-gray-500 italic">Нет выбранных записей</div>
                 ) : (
-                    <ul className="space-y-1">
+                    <ul className="space-y-0.5">
                         {entries.map((entry) => {
                             const active = entry.key === selectedKey
                             const checked = checkedKeys.has(entry.key)
@@ -41,11 +40,12 @@ export function CalculationsAcousticsPanel({
                                 <li key={entry.key}>
                                     <div
                                         className={cn(
-                                            'flex items-center gap-2 rounded-lg px-3 py-2 transition-colors',
-                                            active ? 'bg-blue-20' : 'hover:bg-gray-10',
+                                            'flex items-center gap-2 rounded-lg px-1.5 py-1',
+                                            active ? 'bg-blue-20' : 'hover:bg-gray-5',
                                         )}
                                     >
                                         <Checkbox
+                                            className="hidden"
                                             checked={checked}
                                             onCheckedChange={(v) =>
                                                 onToggleCheck(entry.key, v === true)

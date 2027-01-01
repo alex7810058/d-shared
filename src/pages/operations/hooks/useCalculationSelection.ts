@@ -17,10 +17,7 @@ export function useCalculationSelection() {
     const canonical = useCanonicalAcoustics(uid, selected?.name ?? '')
     const entries = useMemo(
         () =>
-            resolveCanonicalEntries(
-                filterEntriesForAggregate(allEntries, uid),
-                canonical.entries,
-            ),
+            resolveCanonicalEntries(filterEntriesForAggregate(allEntries, uid), canonical.entries),
         [allEntries, uid, canonical.entries],
     )
     const [selectedKeys, setSelectedKeys] = useState<Set<string>>(() => new Set())

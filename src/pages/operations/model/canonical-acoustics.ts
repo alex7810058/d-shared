@@ -29,12 +29,7 @@ export type OperationsSpectraEntry = Omit<SpectraEntry, 'period'> & {
 }
 
 export function canonicalPeriodKey(period: CanonicalAcousticPeriod): string {
-    return JSON.stringify([
-        period.source,
-        period.ts,
-        period.objectIdKnown,
-        period.objectId,
-    ])
+    return JSON.stringify([period.source, period.ts, period.objectIdKnown, period.objectId])
 }
 
 export function canonicalRecordKey(

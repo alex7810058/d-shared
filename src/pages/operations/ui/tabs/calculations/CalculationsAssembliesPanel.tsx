@@ -56,7 +56,7 @@ export function CalculationsAssembliesPanel({
                     />
                 )}
                 {!isPending && !isError && (
-                    <ul className="space-y-1">
+                    <ul className="space-y-0.5">
                         {assemblies.length === 0 && (
                             <li className="p-2 text-sm text-gray-500 italic">
                                 Нет доступных сборок
@@ -68,8 +68,8 @@ export function CalculationsAssembliesPanel({
                                 <li key={assembly.id}>
                                     <label
                                         className={cn(
-                                            'flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 transition-colors',
-                                            checked ? 'bg-blue-20' : 'hover:bg-gray-10',
+                                            'flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1 cursor-default',
+                                            checked ? 'bg-blue-20' : 'hover:bg-gray-5',
                                         )}
                                     >
                                         <Checkbox

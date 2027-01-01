@@ -6,11 +6,11 @@ Feature-страница «Операции» приложения DiesSP. По�
 
 ## Вкладки
 
-| Вкладка         | Компонент                                            | Назначение                                                                                                                                                                                          |
-| --------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Вкладка         | Компонент                                            | Назначение                                                                                                                                                                                                              |
+| --------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Акустики**    | `ui/tabs/acoustics/OperationsAcousticsTab.tsx`       | Canonical-каталог периодов и записей по `uid`; выбор точной записи и её периода для последующих расчётов. `measurementSamples` не отправляется в DSP. Удаление сохранённых записей — отдельное подтверждаемое действие. |
-| **Расчёты**     | `ui/tabs/calculations/OperationsCalculationsTab.tsx` | Два независимых слота графиков: выбор записи, сборки и типа отображения с автоматическим запросом расчёта и построением графика.                                                                    |
-| **Обработчики** | `ui/tabs/processors/OperationsProcessorsTab.tsx`     | Справочник обработчиков (`getDspProcessors`) и редактор сборок (CRUD через `getDspAssemblies` и связанные методы).                                                                                  |
+| **Расчёты**     | `ui/tabs/calculations/OperationsCalculationsTab.tsx` | Два независимых слота графиков: выбор записи, сборки и типа отображения с автоматическим запросом расчёта и построением графика.                                                                                        |
+| **Обработчики** | `ui/tabs/processors/OperationsProcessorsTab.tsx`     | Справочник обработчиков (`getDspProcessors`) и редактор сборок (CRUD через `getDspAssemblies` и связанные методы).                                                                                                      |
 
 Страница рендерится только при выбранном агрегате (`useEquipmentSelection` → `kind === 'unit'`). В шапке — название агрегата; кнопки действий («Обработка сигналов», «Экспорт», «Импорт», «О программе») — заглушки, disabled.
 
@@ -20,16 +20,16 @@ Feature-страница «Операции» приложения DiesSP. По�
 
 Основные методы, используемые feature:
 
-| Метод                                                               | Где используется                                             | Назначение                                                                                                             |
-| ------------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `getCapabilities`                                                   | `api/capabilities-repository.ts`, `hooks/useCapabilities.ts` | Контракт возможностей сессии: ревизии и kind'ы визуализаторов, display сборок, лимиты. Загружается один раз на сессию. |
-| `getAcousticPeriods` / `getAcousticRecords`                         | `api/acoustic-catalog-repository.ts`, `hooks/useCanonicalAcoustics.ts` | Canonical-каталог по `uid`: периоды и все страницы записей; `unitId` и `source` не подмешиваются в запросы периодов. |
-| `getAcousticSeries` `view:"full"`                                   | `api/acoustic-series-repository.ts`                          | Исходный вектор/спектр целиком одним запросом (без чанков).                                                            |
-| `getAcousticSeries` `view:"fullSpectrum"` + `groupId`               | (не задействован в UI пока)                                  | Чтение сохранённой полной группы спектра.                                                                              |
-| `getDspVisualization`                                               | `api/dsp-visualization-repository.ts`                        | Standalone-визуализаторы **без сборки**: `spectrum`, `phase`, `phaseDifference`, `autocorrelation`, `density` и др.    |
-| `runDspAssembly` `resultMode:"inline"` + `display`                  | `api/dsp-execution-repository.ts`                            | Расчёт выбранной сборкой с графиком над результатами (`Data.display`).                                                 |
-| `getDspAssemblies` / `getDspAssembly` / CRUD                        | `api/assembly-repository.ts`                                 | Список и редактор сборок.                                                                                              |
-| `getDspProcessors`                                                  | `api/processor-repository.ts`                                | Справочник обработчиков и формы параметров.                                                                            |
+| Метод                                                 | Где используется                                                       | Назначение                                                                                                             |
+| ----------------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `getCapabilities`                                     | `api/capabilities-repository.ts`, `hooks/useCapabilities.ts`           | Контракт возможностей сессии: ревизии и kind'ы визуализаторов, display сборок, лимиты. Загружается один раз на сессию. |
+| `getAcousticPeriods` / `getAcousticRecords`           | `api/acoustic-catalog-repository.ts`, `hooks/useCanonicalAcoustics.ts` | Canonical-каталог по `uid`: периоды и все страницы записей; `unitId` и `source` не подмешиваются в запросы периодов.   |
+| `getAcousticSeries` `view:"full"`                     | `api/acoustic-series-repository.ts`                                    | Исходный вектор/спектр целиком одним запросом (без чанков).                                                            |
+| `getAcousticSeries` `view:"fullSpectrum"` + `groupId` | (не задействован в UI пока)                                            | Чтение сохранённой полной группы спектра.                                                                              |
+| `getDspVisualization`                                 | `api/dsp-visualization-repository.ts`                                  | Standalone-визуализаторы **без сборки**: `spectrum`, `phase`, `phaseDifference`, `autocorrelation`, `density` и др.    |
+| `runDspAssembly` `resultMode:"inline"` + `display`    | `api/dsp-execution-repository.ts`                                      | Расчёт выбранной сборкой с графиком над результатами (`Data.display`).                                                 |
+| `getDspAssemblies` / `getDspAssembly` / CRUD          | `api/assembly-repository.ts`                                           | Список и редактор сборок.                                                                                              |
+| `getDspProcessors`                                    | `api/processor-repository.ts`                                          | Справочник обработчиков и формы параметров.                                                                            |
 
 Ключевые правила контракта (F12):
 
