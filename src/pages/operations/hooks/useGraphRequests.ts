@@ -1,8 +1,8 @@
-import {useRef, useState} from 'react'
+import {useQuery, useQueryClient, type UseQueryResult} from '@tanstack/react-query'
+import {useState} from 'react'
 
-import {getAcousticSeries} from '../api/acoustic-series-repository'
-import {runDspAssembly} from '../api/dsp-execution-repository'
-import {getDspVisualization} from '../api/dsp-visualization-repository'
+import {executeGraphRequest, type GraphResponse} from '../api/graph-request-repository'
+import {operationsQueryKeys} from '../api/operations-query-keys'
 import type {AssemblyRecord} from '../model/assembly'
 import type {DisplayType} from '../model/calculations'
 import {
@@ -28,7 +28,6 @@ export interface UseGraphRequestsContext {
     selectedAssembly: AssemblyRecord | null
     capabilities: CapabilityFlags
     onLogEntry?: (entry: RequestLogEntry) => void
-    onStateInfo: (info: StateInfo) => void
 }
 
 export interface GraphRequestSource {
@@ -36,117 +35,149 @@ export interface GraphRequestSource {
     assembly: AssemblyRecord | null
 }
 
+type GraphSlot = 1 | 2
+type LogEntryHandler = (entry: RequestLogEntry) => void
+
+interface GraphSlotResult {
+    query: UseQueryResult<GraphResponse, Error>
+    request: GraphRequest | null
+    error: Error | null
+    enabled: boolean
+}
+
+interface ResolvedGraphRequest {
+    request: GraphRequest | null
+    error: Error | null
+}
+
 function asError(error: unknown): Error {
     return error instanceof Error ? error : new Error(String(error))
 }
 
-/**
- * Оркестрация запросов графиков вкладки «Расчёты»: состояние двух слотов,
- * вызовы API-репозиториев, логи. Построение запросов и разбор ответов
- * вынесены в чистые модели (calculations-graph, calculations-graph-response),
- * поэтому они покрываются юнит-тестами без React и JSX.
- */
-export function useGraphRequests(context: UseGraphRequestsContext) {
-    const {uid, unitId, selectedEntry, selectedAssembly, capabilities, onLogEntry, onStateInfo} =
-        context
+function createGraphInput(
+    displayType: DisplayType,
+    source: GraphRequestSource,
+    uid: number,
+    unitId: string | undefined,
+): GraphRequestInput | null {
+    const {entry, assembly} = source
+    if (!entry || uid <= 0 || displayType === 'none') return null
+    return {uid, unitId, entry, assembly, displayType}
+}
 
+function resolveGraphRequest(input: GraphRequestInput | null): ResolvedGraphRequest {
+    if (!input) return {request: null, error: null}
+    try {
+        return {request: buildGraphRequest(input), error: null}
+    } catch (error) {
+        return {request: null, error: asError(error)}
+    }
+}
+
+function useGraphSlot(
+    slot: GraphSlot,
+    input: GraphRequestInput | null,
+    capabilities: CapabilityFlags,
+    onLogEntry: LogEntryHandler | undefined,
+): GraphSlotResult {
+    const {request, error: buildError} = resolveGraphRequest(input)
+    const enabled = Boolean(
+        input && request && !buildError && isGraphRequestEnabled(input, capabilities),
+    )
+    const query = useQuery<GraphResponse, Error>({
+        queryKey: operationsQueryKeys.graph(slot, request),
+        queryFn: async ({signal}) => {
+            if (!input || !request) throw new Error('Графический запрос не построен')
+            const logBase = {
+                'Акустические данные': input.entry,
+                Отображение: DISPLAY_LABELS[input.displayType],
+                Сборка: request.kind === 'visualization' ? null : (input.assembly?.name ?? null),
+            }
+            try {
+                signal.throwIfAborted()
+                console.log(`[API →] ${request.method}`, request.params)
+                const response = await executeGraphRequest(request)
+                signal.throwIfAborted()
+                console.log(`[API ←] ${request.method}`, response.data)
+                onLogEntry?.({...logBase, request: request.params, response: response.data})
+                return response
+            } catch (error) {
+                const exception = asError(error)
+                if (!signal.aborted) {
+                    console.error(`[API ✕] ${request.method}`, exception)
+                    onLogEntry?.({
+                        ...logBase,
+                        request: request.params,
+                        response: {error: exception.message},
+                    })
+                }
+                throw exception
+            }
+        },
+        enabled,
+        retry: false,
+        staleTime: 0,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+    })
+    return {query, request, error: buildError, enabled}
+}
+
+function toRequestState(slot: GraphSlotResult): RequestState {
+    if (slot.error) {
+        return {isPending: false, kind: null, data: null, error: slot.error}
+    }
+    if (!slot.enabled) return initialRequestState
+    const {query, request} = slot
+    return {
+        isPending: query.isFetching,
+        kind: query.data?.kind ?? request?.kind ?? null,
+        data: query.isFetching || query.error ? null : (query.data?.data ?? null),
+        error: query.error,
+    }
+}
+
+function getStateInfo(request: RequestState): StateInfo {
+    if (request.error) {
+        return {...initialStateInfo, status: 'ERROR', displayReason: request.error.message}
+    }
+    if (request.data && request.kind) return mapStateInfo(request.kind, request.data)
+    return initialStateInfo
+}
+
+function selectStateInfo(first: RequestState, second: RequestState): StateInfo {
+    if (first.error || second.error) return getStateInfo(first.error ? first : second)
+    return getStateInfo(first.data ? first : second)
+}
+
+export function useGraphRequests(context: UseGraphRequestsContext) {
+    const {uid, unitId, selectedEntry, selectedAssembly, capabilities, onLogEntry} = context
     const [displayType1, setDisplayType1] = useState<DisplayType>('none')
     const [displayType2, setDisplayType2] = useState<DisplayType>('none')
-    const [req1, setReq1] = useState<RequestState>(initialRequestState)
-    const [req2, setReq2] = useState<RequestState>(initialRequestState)
-    const requestIds = useRef<Record<1 | 2, number>>({1: 0, 2: 0})
+    const queryClient = useQueryClient()
+    const source: GraphRequestSource = {entry: selectedEntry, assembly: selectedAssembly}
+    const slot1 = useGraphSlot(
+        1,
+        createGraphInput(displayType1, source, uid, unitId),
+        capabilities,
+        onLogEntry,
+    )
+    const slot2 = useGraphSlot(
+        2,
+        createGraphInput(displayType2, source, uid, unitId),
+        capabilities,
+        onLogEntry,
+    )
+    const req1 = toRequestState(slot1)
+    const req2 = toRequestState(slot2)
 
-    function changeDisplayType(slot: 1 | 2, value: DisplayType) {
-        if (slot === 1) {
-            setDisplayType1(value)
-        } else {
-            setDisplayType2(value)
-        }
-        void runRequest(value, slot)
+    function changeDisplayType(slot: GraphSlot, value: DisplayType) {
+        if (slot === 1) setDisplayType1(value)
+        else setDisplayType2(value)
     }
 
-    async function runRequest(
-        displayType: DisplayType,
-        slot: 1 | 2,
-        source: GraphRequestSource = {entry: selectedEntry, assembly: selectedAssembly},
-    ) {
-        const setReq = slot === 1 ? setReq1 : setReq2
-        const requestId = ++requestIds.current[slot]
-        const entry = source.entry
-        const assembly = source.assembly
-
-        if (entry === null || uid <= 0 || displayType === 'none') {
-            setReq(initialRequestState)
-            onStateInfo(initialStateInfo)
-            return
-        }
-
-        const input: GraphRequestInput = {
-            uid,
-            unitId,
-            entry,
-            assembly,
-            displayType,
-        }
-        if (!isGraphRequestEnabled(input, capabilities)) {
-            console.warn(
-                `[Calculations] display type "${displayType}" disabled by capabilities, slot ${slot} skipped`,
-            )
-            setReq(initialRequestState)
-            onStateInfo(initialStateInfo)
-            return
-        }
-
-        let request: GraphRequest | null
-        try {
-            request = buildGraphRequest(input)
-        } catch (error) {
-            const exception = asError(error)
-            setReq({isPending: false, kind: null, data: null, error: exception})
-            onStateInfo({...initialStateInfo, status: 'ERROR', displayReason: exception.message})
-            return
-        }
-        if (request === null) {
-            setReq(initialRequestState)
-            onStateInfo(initialStateInfo)
-            return
-        }
-
-        const logBase = {
-            'Акустические данные': entry,
-            Отображение: DISPLAY_LABELS[displayType],
-            Сборка: request.kind === 'visualization' ? null : (assembly?.name ?? null),
-        }
-
-        setReq({isPending: true, kind: request.kind, data: null, error: null})
-        console.log(`[API →] ${request.method}`, request.params)
-        try {
-            let response: unknown
-            if (request.kind === 'series') {
-                response = await getAcousticSeries(request.params)
-            } else if (request.kind === 'dsp') {
-                response = await runDspAssembly(request.params)
-            } else {
-                response = await getDspVisualization(request.params)
-            }
-            if (requestIds.current[slot] !== requestId) return
-            console.log(`[API ←] ${request.method}`, response)
-            setReq({isPending: false, kind: request.kind, data: response, error: null})
-            onLogEntry?.({...logBase, request: request.params, response})
-            onStateInfo(mapStateInfo(request.kind, response))
-        } catch (err) {
-            if (requestIds.current[slot] !== requestId) return
-            const error = asError(err)
-            console.error(`[API ✕] ${request.method}`, error)
-            setReq({isPending: false, kind: request.kind, data: null, error})
-            onLogEntry?.({...logBase, request: request.params, response: {error: error.message}})
-            onStateInfo({...initialStateInfo, status: 'ERROR', displayReason: error.message})
-        }
-    }
-
-    function refreshGraphs(source: GraphRequestSource) {
-        void runRequest(displayType1, 1, source)
-        void runRequest(displayType2, 2, source)
+    async function refreshGraphs() {
+        await queryClient.invalidateQueries({queryKey: operationsQueryKeys.graphRoot})
     }
 
     const hasSource = selectedEntry !== null && uid > 0
@@ -164,6 +195,7 @@ export function useGraphRequests(context: UseGraphRequestsContext) {
         pending2,
         error1: req1.error,
         error2: req2.error,
+        stateInfo: selectStateInfo(req1, req2),
         graph1: hasSource && displayType1 !== 'none' ? mapGraphResponse(req1) : emptyGraph,
         graph2: hasSource && displayType2 !== 'none' ? mapGraphResponse(req2) : emptyGraph,
     }

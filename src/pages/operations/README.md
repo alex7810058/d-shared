@@ -54,8 +54,9 @@ useEquipmentSelection (агрегат)
         resolveCanonicalEntries → повторная проверка выбранных записей по canonical-каталогу
         useAssemblies        → список сборок (react-query)
         useCapabilities      → флаги доступности действий
-        useGraphRequests     → оркестрация двух слотов графиков
+        useGraphRequests     → два React Query query для слотов графиков
             → model/calculations-graph.buildGraphRequest()   (чистая функция: выбор → дескриптор запроса)
+            → api/graph-request-repository.executeGraphRequest()
             → api/*-repository                                   (вызов DIAES)
             → model/calculations-graph-response.mapGraphResponse (ответ → модель графика)
 ```
@@ -64,7 +65,7 @@ useEquipmentSelection (агрегат)
 
 ### Два слота графиков
 
-Каждый слот независим: собственный селект типа отображения и состояние запроса. Графики обновляются автоматически при изменении выбранной строки в «Акустиках», чекбокса сборки или типа отображения; при отсутствии выбранной записи или опции «Не выбрано» график очищается. Слоты хранятся в хуке `hooks/useGraphRequests.ts` (`displayType1/2`, `req1/2`).
+Каждый слот независим: собственный селект типа отображения и React Query query. Графики обновляются автоматически при изменении выбранной строки в «Акустиках», чекбокса сборки или типа отображения; при отсутствии выбранной записи или опции «Не выбрано» график очищается. В хуке `hooks/useGraphRequests.ts` локально хранятся только `displayType1/2`, а состояние запросов находится в React Query.
 
 ### Типы отображения и маршрутизация (F12 раздел 0)
 
@@ -98,13 +99,14 @@ src/pages/operations/
 │   ├── acoustic-series-repository.ts
 │   ├── dsp-execution-repository.ts   # runDspAssembly + Data.display
 │   ├── dsp-visualization-repository.ts
+│   ├── graph-request-repository.ts   # dispatcher GraphRequest → ответ GraphResponse
 │   ├── capabilities-repository.ts
 │   ├── assembly-repository.ts
 │   └── processor-repository.ts
 ├── hooks/                        # React-оркестрация и запросы списков
 │   ├── useCanonicalAcoustics.ts  # canonical catalog by uid
 │   ├── useOperationsMeasurementData.ts # adapter canonical data for MeasurementSelection
-│   ├── useGraphRequests.ts       # два слота графиков: состояние, вызовы, логи
+│   ├── useGraphRequests.ts       # два React Query query: автоматические запросы, состояние, логи
 │   ├── useCapabilities.ts        # флаги доступности (ревизии F12)
 │   ├── useAssemblies.ts
 │   └── useOperationsAcousticsSelection.ts  # zustand: выбранные записи

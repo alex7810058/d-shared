@@ -9,7 +9,6 @@ import {useCanonicalAcoustics} from '../../../hooks/useCanonicalAcoustics'
 import {useCapabilities} from '../../../hooks/useCapabilities'
 import {useGraphRequests} from '../../../hooks/useGraphRequests'
 import {useOperationsAcousticsSelection} from '../../../hooks/useOperationsAcousticsSelection'
-import {initialStateInfo, type StateInfo} from '../../../model/calculations-graph'
 import {resolveCanonicalEntries} from '../../../model/canonical-acoustics'
 import {filterEntriesForAggregate} from '../../../utils/aggregate-filter'
 import {CalculationsAcousticsPanel} from './CalculationsAcousticsPanel'
@@ -43,7 +42,6 @@ export function OperationsCalculationsTab() {
     const [selectedEntryKey, setSelectedEntryKey] = useState<string | null>(null)
     const [checkedEntryKeys, setCheckedEntryKeys] = useState<Set<string>>(new Set())
     const [selectedAssemblyId, setSelectedAssemblyId] = useState<number | null>(null)
-    const [stateInfo, setStateInfo] = useState<StateInfo>(initialStateInfo)
 
     const activeEntryKey =
         selectedEntryKey !== null && entries.some((e) => e.key === selectedEntryKey)
@@ -58,29 +56,22 @@ export function OperationsCalculationsTab() {
         selectedEntry,
         selectedAssembly,
         capabilities,
-        onStateInfo: setStateInfo,
     })
 
     function handleSelectEntry(key: string) {
-        const entry = entries.find((e) => e.key === key) ?? null
         setSelectedEntryKey(key)
-        graphs.refreshGraphs({entry, assembly: selectedAssembly})
     }
 
     function handleSelectAssembly(id: number | null) {
         const assembly = id === null ? null : (assembliesList.find((a) => a.id === id) ?? null)
         if (assembly && !assembly.configurationSupported) return
         setSelectedAssemblyId(id)
-        graphs.refreshGraphs({entry: selectedEntry, assembly})
     }
 
     async function handleRetry() {
         const result = await canonical.refetch()
         if (result.error) return
-        const catalog = result.data?.entries ?? []
-        const freshEntries = resolveCanonicalEntries(selectedEntries, catalog)
-        const freshEntry = freshEntries.find((entry) => entry.key === activeEntryKey) ?? null
-        graphs.refreshGraphs({entry: freshEntry, assembly: selectedAssembly})
+        await graphs.refreshGraphs()
     }
 
     const selectionError =
@@ -222,13 +213,13 @@ export function OperationsCalculationsTab() {
 
                         <CalculationsStatePanel
                             isPending={graphs.isPending}
-                            status={stateInfo.status}
-                            runId={stateInfo.runId}
-                            cacheRetained={stateInfo.cacheRetained}
-                            saveSupported={stateInfo.saveSupported}
-                            failuresCount={stateInfo.failuresCount}
-                            displayStatus={stateInfo.displayStatus}
-                            displayReason={stateInfo.displayReason}
+                            status={graphs.stateInfo.status}
+                            runId={graphs.stateInfo.runId}
+                            cacheRetained={graphs.stateInfo.cacheRetained}
+                            saveSupported={graphs.stateInfo.saveSupported}
+                            failuresCount={graphs.stateInfo.failuresCount}
+                            displayStatus={graphs.stateInfo.displayStatus}
+                            displayReason={graphs.stateInfo.displayReason}
                             error={requestError ?? selectionError ?? catalogError}
                             onRetry={() => void handleRetry()}
                         />
