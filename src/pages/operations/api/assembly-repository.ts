@@ -1,77 +1,5 @@
-import {z} from 'zod'
-
+import type {AssemblyRecord, AssemblyStep} from '@/pages/operations/model/assembly.ts'
 import {apiIfaces, diezApi} from '@/shared/api'
-
-import type {AssemblyRecord, AssemblyStep} from '../model/assembly'
-
-const dspTypeSchema = z.enum(['Common', 'Ordinary', 'Phase', 'Rounded', 'Scalar', 'Full'])
-
-const assemblyStepSchema = z
-    .object({
-        processorId: z.string(),
-        parameters: z.record(z.string(), z.unknown()),
-    })
-    .loose()
-
-const legacySourceSchema = z
-    .object({
-        path: z.string(),
-        sha256: z.string(),
-    })
-    .loose()
-
-const configurationBlockerSchema = z
-    .object({
-        stepIndex: z.number().int(),
-        processorId: z.string(),
-        key: z.string(),
-        value: z.unknown(),
-        reasonCode: z.string(),
-    })
-    .loose()
-
-const assemblySchema = z
-    .object({
-        id: z.number().int().positive(),
-        name: z.string(),
-        imageIndex: z.number().int(),
-        typeCode: z.number().int(),
-        type: dspTypeSchema,
-        steps: z.array(assemblyStepSchema),
-        revision: z.number().int().nonnegative(),
-        legacySource: legacySourceSchema,
-        configurationSupported: z.boolean(),
-        configurationBlockers: z.array(configurationBlockerSchema),
-        executionSupported: z.boolean(),
-    })
-    .loose()
-
-const assembliesResponseSchema = z
-    .object({
-        contractVersion: z.number().int(),
-        catalogSource: z.string(),
-        count: z.number().int().nonnegative(),
-        assemblies: z.array(assemblySchema),
-        databaseWritePerformed: z.boolean(),
-    })
-    .loose()
-
-const assemblyActionResponseSchema = z
-    .object({
-        contractVersion: z.number().int(),
-        assembly: assemblySchema,
-        databaseWritePerformed: z.boolean(),
-    })
-    .loose()
-
-const deleteAssemblyResponseSchema = z
-    .object({
-        contractVersion: z.number().int(),
-        id: z.number().int().positive(),
-        deleted: z.boolean(),
-        databaseWritePerformed: z.boolean(),
-    })
-    .loose()
 
 export type AssembliesResponse = {
     contractVersion: number
@@ -94,16 +22,38 @@ export type DeleteAssemblyResponse = {
     databaseWritePerformed: boolean
 }
 
-function parseAssembliesResponse(raw: unknown): AssembliesResponse {
-    return assembliesResponseSchema.parse(raw)
+function assertRecord(raw: unknown, context: string): Record<string, unknown> {
+    if (typeof raw !== 'object' || raw === null) {
+        throw new Error(`Некорректный ответ сервера: ${context}`)
+    }
+    return raw as Record<string, unknown>
 }
 
-function parseAssemblyActionResponse(raw: unknown): AssemblyActionResponse {
-    return assemblyActionResponseSchema.parse(raw)
+function assertAssembliesResponse(raw: unknown): AssembliesResponse {
+    const response = assertRecord(raw, 'getDspAssemblies')
+    if (!Array.isArray(response.assemblies)) {
+        throw new Error('Некорректный ответ: отсутствует поле assemblies')
+    }
+    if (typeof response.count !== 'number') {
+        throw new Error('Некорректный ответ: отсутствует поле count')
+    }
+    return response as unknown as AssembliesResponse
 }
 
-function parseDeleteAssemblyResponse(raw: unknown): DeleteAssemblyResponse {
-    return deleteAssemblyResponseSchema.parse(raw)
+function assertAssemblyResponse(raw: unknown, context: string): AssemblyActionResponse {
+    const response = assertRecord(raw, context)
+    if (typeof response.assembly !== 'object' || response.assembly === null) {
+        throw new Error(`Некорректный ответ: отсутствует поле assembly (${context})`)
+    }
+    return response as unknown as AssemblyActionResponse
+}
+
+function assertDeleteResponse(raw: unknown): DeleteAssemblyResponse {
+    const response = assertRecord(raw, 'deleteDspAssembly')
+    if (typeof response.id !== 'number' || typeof response.deleted !== 'boolean') {
+        throw new Error('Некорректный ответ: отсутствуют id/deleted')
+    }
+    return response as unknown as DeleteAssemblyResponse
 }
 
 export const assemblyRepository = {
@@ -114,7 +64,7 @@ export const assemblyRepository = {
                 method: 'getDspAssemblies',
                 data: {},
             },
-            parseAssembliesResponse,
+            assertAssembliesResponse,
         ),
 
     createDspAssembly: (data: {name: string; imageIndex: number; steps: AssemblyStep[]}) =>
@@ -124,7 +74,7 @@ export const assemblyRepository = {
                 method: 'createDspAssembly',
                 data,
             },
-            (raw) => parseAssemblyActionResponse(raw).assembly,
+            (raw) => assertAssemblyResponse(raw, 'createDspAssembly').assembly,
         ),
 
     updateDspAssembly: (data: {
@@ -140,7 +90,7 @@ export const assemblyRepository = {
                 method: 'updateDspAssembly',
                 data,
             },
-            (raw) => parseAssemblyActionResponse(raw).assembly,
+            (raw) => assertAssemblyResponse(raw, 'updateDspAssembly').assembly,
         ),
 
     copyDspAssembly: (data: {id: number; expectedRevision: number; name: string}) =>
@@ -150,7 +100,7 @@ export const assemblyRepository = {
                 method: 'copyDspAssembly',
                 data,
             },
-            (raw) => parseAssemblyActionResponse(raw).assembly,
+            (raw) => assertAssemblyResponse(raw, 'copyDspAssembly').assembly,
         ),
 
     deleteDspAssembly: (data: {id: number; expectedRevision: number}) =>
@@ -160,6 +110,6 @@ export const assemblyRepository = {
                 method: 'deleteDspAssembly',
                 data,
             },
-            parseDeleteAssemblyResponse,
+            assertDeleteResponse,
         ),
 }
