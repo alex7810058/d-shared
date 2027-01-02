@@ -10,9 +10,7 @@ function hasSameSource(
     if (item.source === 'savedMeasurements') {
         if (
             item.period.source !== 'savedMeasurements' ||
-            reference.period.source !== 'savedMeasurements' ||
-            !item.period.unitId ||
-            !reference.period.unitId
+            reference.period.source !== 'savedMeasurements'
         ) {
             return false
         }

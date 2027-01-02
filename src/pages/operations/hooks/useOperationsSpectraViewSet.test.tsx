@@ -76,4 +76,36 @@ describe('useOperationsSpectraViewSet', () => {
         act(() => result.current.view.addEntries([sameUnit]))
         expect(result.current.view.entries.map(({key}) => key)).toEqual(['first', 'same-unit'])
     })
+
+    test('savedMeasurements без unitId можно добавить в пустой набор', () => {
+        const first = makeEntry({
+            key: 'first-without-unit',
+            uid: 1407,
+            source: 'savedMeasurements',
+            period: makeOperationsPeriod({source: 'savedMeasurements'}),
+        })
+        const second = makeEntry({
+            key: 'second-without-unit',
+            uid: 1407,
+            source: 'savedMeasurements',
+            period: makeOperationsPeriod({source: 'savedMeasurements'}),
+            recordId: 996,
+        })
+        const otherAggregate = makeEntry({key: 'other', uid: 999})
+        const {result} = renderHook(() => {
+            const [all, setAll] = useState([otherAggregate])
+            const view = useOperationsSpectraViewSet(1407, all, setAll, [first, second])
+            return {all, view}
+        })
+
+        expect(result.current.view.entries).toEqual([])
+        expect(result.current.view.canAdd).toBe(true)
+
+        act(() => result.current.view.addSelected())
+        expect(result.current.view.entries.map(({key}) => key)).toEqual([
+            'first-without-unit',
+            'second-without-unit',
+        ])
+        expect(result.current.all).toContain(otherAggregate)
+    })
 })
