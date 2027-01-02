@@ -18,7 +18,7 @@ const seriesItemSchema = z
         sourceIndices: z.array(z.number()),
         sourceRecordIds: z.array(z.number()),
         sourceUnits: z.array(z.number()),
-        sampleCount: z.number(),
+        sampleCount: z.number().int().nonnegative(),
         encoding: z.literal('float64le-base64'),
         payloadBase64: z.string(),
         payloadSha256: z.string(),
@@ -39,7 +39,7 @@ const getDspVisualizationResponseSchema = z.object({
     status: z.literal('VISUALIZATION_READY'),
     oneRequest: z.boolean(),
     complete: z.boolean(),
-    seriesCount: z.number(),
+    seriesCount: z.number().int().nonnegative(),
     series: z.array(seriesItemSchema),
     sourceRecords: z.array(sourceRecordSchema),
     kind: z.string(),
@@ -79,10 +79,16 @@ export interface GetDspVisualizationParams {
  * При выбранной сборке тот же выбор вида графика маршрутизируется
  * в runDspAssembly.display, а не в этот метод.
  */
-export function getDspVisualization(
+export async function getDspVisualization(
     params: GetDspVisualizationParams,
+    signal?: AbortSignal,
 ): Promise<GetDspVisualizationResponse> {
-    return diezApi.request<GetDspVisualizationResponse>(
+    if (!Number.isSafeInteger(params.uid) || params.uid <= 0) {
+        throw new Error('Некорректный uid агрегата')
+    }
+    if (!params.unitId) throw new Error('Не задан unitId агрегата')
+    if (params.records.length === 0) throw new Error('Не заданы записи для getDspVisualization')
+    const response = await diezApi.request<GetDspVisualizationResponse>(
         {
             iface: apiIfaces.diaes,
             method: 'getDspVisualization',
@@ -95,5 +101,8 @@ export function getDspVisualization(
             },
         },
         (raw) => getDspVisualizationResponseSchema.parse(raw),
+        {isCurrent: () => !signal?.aborted},
     )
+    signal?.throwIfAborted()
+    return response
 }

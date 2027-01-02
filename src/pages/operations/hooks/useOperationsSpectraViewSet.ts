@@ -1,8 +1,7 @@
 import {useMemo, useState, type Dispatch, type SetStateAction} from 'react'
 
-import {useSpectraSelection} from '@/features/measurement-selection/hooks/useSpectraSelection'
-
 import type {OperationsSpectraEntry} from '../model/canonical-acoustics'
+import {useOperationsSpectraSelection} from './useOperationsSpectraSelection'
 import {getCompatibleAcousticAdditions} from '../utils/acoustic-view-set.ts'
 
 /** Управляет набором просмотра и выделением записей текущего агрегата. */
@@ -17,7 +16,7 @@ export function useOperationsSpectraViewSet(
         [allEntries, uid],
     )
     const [viewedKey, selectViewedEntry] = useState<string>()
-    const selection = useSpectraSelection(entries.map(({key}) => key))
+    const selection = useOperationsSpectraSelection(entries.map(({key}) => key))
     const viewedEntry =
         entries.find(({key}) => key === viewedKey) ??
         entries.find(({key}) => key === selection.active && selection.keys.has(key)) ??

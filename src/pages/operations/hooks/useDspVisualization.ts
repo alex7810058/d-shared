@@ -4,7 +4,7 @@ import {
     getDspVisualization,
     type GetDspVisualizationParams,
     type GetDspVisualizationResponse,
-} from '@/pages/operations/api/dsp-visualization-repository'
+} from '../api/dsp-visualization-repository'
 
 /** Mutation для special visualization (getDspVisualization kind:"phase"). */
 export function useDspVisualization() {

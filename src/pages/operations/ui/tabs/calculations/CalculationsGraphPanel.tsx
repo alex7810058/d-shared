@@ -1,8 +1,9 @@
-import type {OperationsSpectrumSeries} from '@/pages/operations/model/acoustic-series'
-import type {DisplayType} from '@/pages/operations/model/calculations'
-import {DISPLAY_OPTIONS} from '@/pages/operations/model/calculations-graph'
 import {SelectField} from '@/shared/ui/select-field'
+import {DataState} from '@/shared/ui/data-state'
 
+import type {OperationsSpectrumSeries} from '../../../model/acoustic-series'
+import type {DisplayType} from '../../../model/calculations'
+import {DISPLAY_OPTIONS} from '../../../model/calculations-graph'
 import {OperationsGraph} from './OperationsGraph'
 
 export interface GraphPanelProps {
@@ -11,6 +12,7 @@ export interface GraphPanelProps {
     isPending: boolean
     graphData: OperationsSpectrumSeries | null
     yLabel: string
+    error: Error | null
 }
 
 /** Блок одного графика: селект типа отображения сверху, под ним график. */
@@ -20,6 +22,7 @@ export function CalculationsGraphPanel({
     isPending,
     graphData,
     yLabel,
+    error,
 }: GraphPanelProps) {
     return (
         <div className="flex min-h-0 flex-1 flex-col">
@@ -40,6 +43,10 @@ export function CalculationsGraphPanel({
                     <div className="flex h-full items-center justify-center text-sm text-gray-500">
                         Загрузка…
                     </div>
+                ) : error ? (
+                    <DataState tone="error" title="Не удалось построить график">
+                        {error.message}
+                    </DataState>
                 ) : graphData ? (
                     <OperationsGraph series={graphData} amplitudeLabel={yLabel} />
                 ) : (

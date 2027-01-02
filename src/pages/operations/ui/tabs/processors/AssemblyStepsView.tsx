@@ -8,17 +8,17 @@ import {
 } from 'lucide-react'
 import {useState} from 'react'
 
-import type {AssemblyStep, ConfigurationBlocker} from '@/pages/operations/model/assembly.ts'
-import type {ProcessorRecord} from '@/pages/operations/model/processor.ts'
-import {
-    computeBlockers,
-    normalizeStepParameters,
-    readParameterValue,
-} from '@/pages/operations/utils/step-parameters.ts'
 import {cn} from '@/shared/lib/utils'
 import {Button} from '@/shared/ui/button.tsx'
 import {Tooltip, TooltipContent, TooltipProvider, TooltipTrigger} from '@/shared/ui/tooltip.tsx'
 
+import type {AssemblyStep, ConfigurationBlocker} from '../../../model/assembly.ts'
+import type {ProcessorRecord} from '../../../model/processor.ts'
+import {
+    computeBlockers,
+    normalizeStepParameters,
+    readParameterValue,
+} from '../../../utils/step-parameters.ts'
 import {DialogStepParameters} from './dialogs/DialogStepParameters.tsx'
 import {processorIcons} from './processor-icons.ts'
 

@@ -21,6 +21,10 @@ export interface GraphCapabilityFlags {
     assemblyDisplayExtendedEnabled: boolean
 }
 
+export interface GraphCapabilities extends GraphCapabilityFlags {
+    loaded: boolean
+}
+
 export type RequestKind = 'series' | 'dsp' | 'visualization'
 
 export interface RequestState {
@@ -167,6 +171,17 @@ function requiredUnitId(unitId: string | undefined): string {
     return unitId
 }
 
+function hasValidAggregate(uid: number, entry: OperationsSpectraEntry): boolean {
+    return Number.isSafeInteger(uid) && uid > 0 && entry.uid === uid
+}
+
+function isDisplayCompatible(entry: OperationsSpectraEntry, displayType: DisplayType): boolean {
+    if (displayType === 'none' || entry.recordKind !== 'vector') return false
+    if (displayType === 'signal') return entry.acsType === 2
+    if (displayType === 'spectrum') return entry.acsType === 1 || entry.acsType === 2
+    return entry.acsType === 2
+}
+
 /**
  * Строит дескриптор запроса графика по матрице F12 раздела 0.
  *
@@ -183,8 +198,10 @@ function requiredUnitId(unitId: string | undefined): string {
  */
 export function buildGraphRequest(input: GraphRequestInput): GraphRequest | null {
     const {uid, unitId, entry, assembly, displayType} = input
+    if (!hasValidAggregate(uid, entry)) throw new Error('Некорректный uid агрегата')
     if (displayType === 'none') return null
     if (assembly !== null && !assembly.configurationSupported) return null
+    if (!isDisplayCompatible(entry, displayType)) return null
 
     if (displayType === 'signal') {
         if (assembly !== null) {
@@ -251,10 +268,11 @@ export function buildGraphRequest(input: GraphRequestInput): GraphRequest | null
 /** Проверяет capabilities для запроса графика (F12 «Совместимость по capabilities»). */
 export function isGraphRequestEnabled(
     input: GraphRequestInput,
-    caps: GraphCapabilityFlags,
+    caps: GraphCapabilities,
 ): boolean {
-    const {displayType, assembly, entry} = input
-    if (displayType === 'none') return false
+    const {uid, displayType, assembly, entry} = input
+    if (!caps.loaded || !hasValidAggregate(uid, entry) || displayType === 'none') return false
+    if (!isDisplayCompatible(entry, displayType)) return false
 
     if (assembly !== null) {
         if (!assembly.configurationSupported) return false

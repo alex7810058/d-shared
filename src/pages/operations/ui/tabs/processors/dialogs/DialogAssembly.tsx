@@ -4,14 +4,15 @@ import {useEffect} from 'react'
 import {useForm, useWatch} from 'react-hook-form'
 import {z} from 'zod'
 
-import type {useOperationsAssemblies} from '@/pages/operations/hooks/useOperationsAssemblies.ts'
-import type {AssemblyRecord} from '@/pages/operations/model/assembly.ts'
-import {operationIcons} from '@/pages/operations/ui/tabs/processors/processor-icons.ts'
 import {cn} from '@/shared/lib/utils'
 import {Button} from '@/shared/ui/button.tsx'
 import {Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle} from '@/shared/ui/dialog'
 import {Input} from '@/shared/ui/input.tsx'
 import {Label} from '@/shared/ui/label.tsx'
+
+import type {useOperationsAssemblies} from '../../../../hooks/useOperationsAssemblies.ts'
+import type {AssemblyRecord} from '../../../../model/assembly.ts'
+import {operationIcons} from '../processor-icons.ts'
 
 const assemblySchema = z.object({
     name: z.string().trim().min(1, 'Имя обязательно').max(255, 'Максимум 255 символов'),

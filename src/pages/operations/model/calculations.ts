@@ -3,6 +3,7 @@ import type {
     CanonicalAcousticRecord,
     OperationsSpectraEntry,
 } from './canonical-acoustics'
+import {periodForRecord} from './canonical-acoustics'
 
 /** Тип отображения графика на вкладке «Расчёты». */
 export type DisplayType =
@@ -33,57 +34,61 @@ export interface DspRecord {
     payloadSha256: string | null
 }
 
-/**
- * Преобразует запись акустики в селектор для getAcousticSeries.
- * Использует expectedPayloadSha256 (именно это поле ожидает API).
- */
+export type DspSelectorRecord = Pick<
+    CanonicalAcousticRecord,
+    'source' | 'recordKind' | 'recordId' | 'payloadSha256' | 'periodIndex'
+>
+
+/** Преобразует запись акустики в селектор для getAcousticSeries. */
 export function toSeriesSelector(entry: OperationsSpectraEntry): SeriesRecord {
     const record: SeriesRecord = {
         source: entry.source,
         recordKind: entry.recordKind,
         recordId: entry.recordId,
     }
-    if (entry.recordKind === 'vector' && entry.payloadSha256) {
+    if (entry.recordKind === 'vector' || entry.source === 'savedMeasurements') {
+        if (!entry.payloadSha256) throw new Error('Отсутствует payloadSha256 для записи')
         record.expectedPayloadSha256 = entry.payloadSha256
     }
     return record
 }
 
-export function dspSelector(
-    record: CanonicalAcousticRecord,
-    period: CanonicalAcousticPeriod,
-): DspRecord {
+export function dspSelector(record: DspSelectorRecord, period: CanonicalAcousticPeriod): DspRecord {
     if (record.source !== period.source) throw new Error('Source mismatch')
     if (record.source === 'measurementSamples' || period.source === 'measurementSamples') {
         throw new Error('measurementSamples не поддерживается для DSP')
     }
-    return {
+    const selector = {
         source: record.source,
         recordKind: record.recordKind,
         recordId: record.recordId,
         ts: period.ts,
         objectIdKnown: period.objectIdKnown,
         objectId: period.objectId,
-        payloadSha256:
-            record.source === 'archive' && record.recordKind === 'scalar'
-                ? null
-                : (record.payloadSha256 ?? null),
     }
+    if (record.source === 'archive' && record.recordKind === 'scalar') {
+        return {...selector, payloadSha256: null}
+    }
+    const payloadSha256 = record.payloadSha256
+    if (!payloadSha256) throw new Error('Отсутствует payloadSha256 для DSP')
+    return {...selector, payloadSha256}
 }
 
 /**
- * Преобразует запись акустики в селектор для runDspAssembly / getDspVisualization.
- * Использует payloadSha256, ts и objectId из периода записи.
- * ts — строка UTC как есть (6 знаков), не через Date.toISOString().
+ * Для одиночной записи использует её exact period. Для mass selection periods
+ * позволяют применить record.periodIndex к исходному массиву periods.
  */
-export function toDspSelector(entry: OperationsSpectraEntry): DspRecord {
-    return dspSelector(
-        {
-            source: entry.source,
-            recordKind: entry.recordKind,
-            recordId: entry.recordId,
-            payloadSha256: entry.payloadSha256,
-        },
-        entry.period,
-    )
+export function toDspSelector(
+    entry: OperationsSpectraEntry,
+    periods?: CanonicalAcousticPeriod[],
+): DspRecord {
+    const record: DspSelectorRecord = {
+        source: entry.source,
+        recordKind: entry.recordKind,
+        recordId: entry.recordId,
+        payloadSha256: entry.payloadSha256,
+        ...(entry.periodIndex === undefined ? {} : {periodIndex: entry.periodIndex}),
+    }
+    const period = periods ? periodForRecord(record, periods, entry.period) : entry.period
+    return dspSelector(record, period)
 }

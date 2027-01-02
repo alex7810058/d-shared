@@ -8,12 +8,6 @@ import {
     type LucideIcon,
 } from 'lucide-react'
 
-import {useOperationsAssemblies} from '@/pages/operations/hooks/useOperationsAssemblies.ts'
-import {useOperationsProcessors} from '@/pages/operations/hooks/useOperationsProcessors.ts'
-import type {AssemblyRecord} from '@/pages/operations/model/assembly.ts'
-import type {ProcessorRecord} from '@/pages/operations/model/processor.ts'
-import {DialogAssembly} from '@/pages/operations/ui/tabs/processors/dialogs/DialogAssembly.tsx'
-import {operationIcons} from '@/pages/operations/ui/tabs/processors/processor-icons.ts'
 import {cn} from '@/shared/lib/utils'
 import {Button} from '@/shared/ui/button.tsx'
 import {
@@ -26,8 +20,13 @@ import {
 import {DataState} from '@/shared/ui/data-state.tsx'
 import {TabsContent} from '@/shared/ui/tabs'
 
+import {useOperationsAssemblies} from '../../../hooks/useOperationsAssemblies.ts'
+import {useOperationsProcessors} from '../../../hooks/useOperationsProcessors.ts'
+import type {AssemblyRecord} from '../../../model/assembly.ts'
+import type {ProcessorRecord} from '../../../model/processor.ts'
 import {AssemblyStepsView} from './AssemblyStepsView.tsx'
-import {processorIcons} from './processor-icons.ts'
+import {DialogAssembly} from './dialogs/DialogAssembly.tsx'
+import {operationIcons, processorIcons} from './processor-icons.ts'
 
 const ProcessorNames: Record<number, string> = {
     0: 'Общие',

@@ -1,5 +1,5 @@
 /** Единица оси X ряда для графика расчётов. */
-export type OperationsSeriesAxisUnit = 'Hz' | 'ms' | 'sample'
+export type OperationsSeriesAxisUnit = 'Hz' | 'ms' | 's' | 'sample'
 
 /** Массив амплитуд: Float32 для акустических рядов, Float64 для DSP-результатов. */
 export type OperationsAmplitudeArray = Float32Array | Float64Array

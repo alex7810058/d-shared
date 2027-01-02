@@ -4,7 +4,7 @@ import {
     runDspAssembly,
     type RunDspAssemblyInput,
     type RunDspAssemblyResponse,
-} from '@/pages/operations/api/dsp-execution-repository'
+} from '../api/dsp-execution-repository'
 
 /** Mutation для ручного DSP-расчёта (runDspAssembly resultMode:"inline"). */
 export function useRunDspAssembly() {

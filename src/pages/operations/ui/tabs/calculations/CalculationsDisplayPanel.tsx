@@ -1,8 +1,9 @@
 import {Save} from 'lucide-react'
 
-import type {DisplayType} from '@/pages/operations/model/calculations'
 import {Button} from '@/shared/ui/button'
 import {SelectField} from '@/shared/ui/select-field'
+
+import type {DisplayType} from '../../../model/calculations'
 
 const OPTIONS: Array<{value: string; label: string; disabled?: boolean}> = [
     {value: 'none', label: 'Не выбрано'},

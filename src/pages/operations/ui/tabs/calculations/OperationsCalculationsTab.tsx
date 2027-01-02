@@ -1,16 +1,12 @@
 import {useState} from 'react'
 
-import {useEquipmentSelection} from '@/features/equipment-tree'
 import {Input} from '@/shared/ui/input.tsx'
 import {TabsContent} from '@/shared/ui/tabs'
 
 import {useAssemblies} from '../../../hooks/useAssemblies'
-import {useCanonicalAcoustics} from '../../../hooks/useCanonicalAcoustics'
+import {useCalculationSelection} from '../../../hooks/useCalculationSelection'
 import {useCapabilities} from '../../../hooks/useCapabilities'
 import {useGraphRequests} from '../../../hooks/useGraphRequests'
-import {useOperationsAcousticsSelection} from '../../../hooks/useOperationsAcousticsSelection'
-import {resolveCanonicalEntries} from '../../../model/canonical-acoustics'
-import {filterEntriesForAggregate} from '../../../utils/aggregate-filter'
 import {CalculationsAcousticsPanel} from './CalculationsAcousticsPanel'
 import {CalculationsAssembliesPanel} from './CalculationsAssembliesPanel'
 import {CalculationsGraphPanel} from './CalculationsGraphPanel'
@@ -24,15 +20,15 @@ import {CalculationsToolbar} from './CalculationsToolbar'
  * чтобы их можно было покрывать юнит-тестами без JSX.
  */
 export function OperationsCalculationsTab() {
-    const {selected} = useEquipmentSelection()
-    const isUnit = selected?.kind === 'unit'
-    const uid = isUnit ? Number(selected.sourceId) : 0
-    const unitId = isUnit ? selected.unitId : undefined
-
-    const allEntries = useOperationsAcousticsSelection((s) => s.entries)
-    const canonical = useCanonicalAcoustics(uid, selected?.name ?? '')
-    const selectedEntries = filterEntriesForAggregate(allEntries, uid)
-    const entries = resolveCanonicalEntries(selectedEntries, canonical.entries)
+    const {
+        uid,
+        unitId,
+        canonical,
+        aggregateEntries,
+        entries,
+        selectedKeys: checkedEntryKeys,
+        toggle: toggleEntryCheck,
+    } = useCalculationSelection()
 
     const assembliesQuery = useAssemblies()
     const assembliesList = assembliesQuery.data ?? []
@@ -40,7 +36,6 @@ export function OperationsCalculationsTab() {
     const capabilities = useCapabilities()
 
     const [selectedEntryKey, setSelectedEntryKey] = useState<string | null>(null)
-    const [checkedEntryKeys, setCheckedEntryKeys] = useState<Set<string>>(new Set())
     const [selectedAssemblyId, setSelectedAssemblyId] = useState<number | null>(null)
 
     const activeEntryKey =
@@ -49,11 +44,16 @@ export function OperationsCalculationsTab() {
             : null
     const selectedEntry = entries.find((e) => e.key === activeEntryKey) ?? null
     const selectedAssembly = assembliesList.find((a) => a.id === selectedAssemblyId) ?? null
+    const assemblySelectionError =
+        selectedAssemblyId !== null && !assembliesQuery.isPending && !selectedAssembly
+            ? (assembliesQuery.error ??
+              new Error('Выбранная сборка отсутствует в каталоге. Перечитайте каталог и выберите её заново.'))
+            : null
 
     const graphs = useGraphRequests({
         uid,
         unitId,
-        selectedEntry,
+        selectedEntry: assemblySelectionError ? null : selectedEntry,
         selectedAssembly,
         capabilities,
     })
@@ -63,25 +63,36 @@ export function OperationsCalculationsTab() {
     }
 
     function handleSelectAssembly(id: number | null) {
-        const assembly = id === null ? null : (assembliesList.find((a) => a.id === id) ?? null)
-        if (assembly && !assembly.configurationSupported) return
+        if (id !== null) {
+            const assembly = assembliesList.find((item) => item.id === id)
+            if (!assembly || !assembly.configurationSupported) return
+        }
         setSelectedAssemblyId(id)
     }
 
     async function handleRetry() {
-        const result = await canonical.refetch()
-        if (result.error) return
+        const [capabilitiesResult, canonicalResult, assembliesResult] = await Promise.all([
+            capabilities.refetch(),
+            canonical.refetch(),
+            assembliesQuery.refetch(),
+        ])
+        if (capabilitiesResult.error || canonicalResult.error || assembliesResult.error) return
         await graphs.refreshGraphs()
     }
 
     const selectionError =
-        !canonical.isPending && !canonical.error && entries.length !== selectedEntries.length
+        !canonical.isPending && !canonical.error && entries.length !== aggregateEntries.length
             ? new Error(
                   'Выбранные записи отсутствуют в canonical-каталоге по uid. Перечитайте данные и выберите запись заново.',
               )
             : null
-    const requestError = graphs.error1 ?? graphs.error2
-    const catalogError = canonical.error
+    const requestError =
+        graphs.error1 ?? graphs.error2 ?? assemblySelectionError ?? capabilities.error
+    const catalogError =
+        canonical.error ??
+        (canonical.errors.length > 0
+            ? new Error(canonical.errors[0]?.message ?? 'Не удалось загрузить canonical-каталог')
+            : null)
 
     return (
         <TabsContent value="calculations" className="flex h-full w-full flex-col gap-4">
@@ -140,6 +151,7 @@ export function OperationsCalculationsTab() {
                                 isPending={graphs.pending1}
                                 graphData={graphs.graph1.graphData}
                                 yLabel={graphs.graph1.yLabel}
+                                error={graphs.graph1.error}
                             />
                             <CalculationsGraphPanel
                                 value={graphs.displayType2}
@@ -147,6 +159,7 @@ export function OperationsCalculationsTab() {
                                 isPending={graphs.pending2}
                                 graphData={graphs.graph2.graphData}
                                 yLabel={graphs.graph2.yLabel}
+                                error={graphs.graph2.error}
                             />
                         </div>
                         <div className="bg-blue-20 flex h-9 items-center justify-between gap-5 overflow-x-hidden rounded-br-lg rounded-bl-lg px-4">
@@ -192,14 +205,7 @@ export function OperationsCalculationsTab() {
                             selectedKey={activeEntryKey}
                             onSelect={handleSelectEntry}
                             checkedKeys={checkedEntryKeys}
-                            onToggleCheck={(key, checked) => {
-                                setCheckedEntryKeys((prev) => {
-                                    const next = new Set(prev)
-                                    if (checked) next.add(key)
-                                    else next.delete(key)
-                                    return next
-                                })
-                            }}
+                            onToggleCheck={toggleEntryCheck}
                         />
 
                         <CalculationsAssembliesPanel

@@ -1,13 +1,6 @@
 import {useEffect} from 'react'
 import {useForm, useWatch} from 'react-hook-form'
 
-import type {ProcessorParameter, ProcessorRecord} from '@/pages/operations/model/processor.ts'
-import {
-    isParameterEnabled,
-    isParameterVisible,
-    normalizeStepParameters,
-    readParameterValue,
-} from '@/pages/operations/utils/step-parameters.ts'
 import {cn} from '@/shared/lib/utils'
 import {Button} from '@/shared/ui/button.tsx'
 import {Checkbox} from '@/shared/ui/checkbox.tsx'
@@ -15,6 +8,14 @@ import {Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle} from '@/
 import {Input} from '@/shared/ui/input.tsx'
 import {Label} from '@/shared/ui/label.tsx'
 import {SelectField} from '@/shared/ui/select-field.tsx'
+
+import type {ProcessorParameter, ProcessorRecord} from '../../../../model/processor.ts'
+import {
+    isParameterEnabled,
+    isParameterVisible,
+    normalizeStepParameters,
+    readParameterValue,
+} from '../../../../utils/step-parameters.ts'
 
 interface DialogStepParametersProps {
     open: boolean

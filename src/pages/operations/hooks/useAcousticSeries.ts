@@ -4,7 +4,7 @@ import {
     getAcousticSeries,
     type GetAcousticSeriesParams,
     type GetAcousticSeriesResponse,
-} from '@/pages/operations/api/acoustic-series-repository'
+} from '../api/acoustic-series-repository'
 
 /** Mutation для получения сырых акустических рядов (getAcousticSeries view:"full"). */
 export function useAcousticSeries() {

@@ -1,19 +1,24 @@
 import {z} from 'zod'
 
 import {apiIfaces} from '@/shared/api/api-ifaces'
-import {apiMethods} from '@/shared/api/api-methods'
 import {diezApi} from '@/shared/api/diez/diez-api'
 
 import {
     periodForRecord,
     toCanonicalSpectraEntry,
+    type CanonicalAcousticLoadError,
     type CanonicalAcousticPeriod,
     type CanonicalAcousticRecord,
     type OperationsSpectraEntry,
 } from '../model/canonical-acoustics'
 
-const timestamp = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/)
+const timestamp = z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/)
+    .refine((value) => Number.isFinite(Date.parse(value)))
 const source = z.enum(['archive', 'savedMeasurements', 'measurementSamples'])
+const payloadSha = z.string().regex(/^[a-fA-F0-9]{64}$/)
+const integer = z.number().int()
 
 const periodSchema = z
     .object({
@@ -22,24 +27,53 @@ const periodSchema = z
         objectIdKnown: z.boolean(),
         objectId: z.string().nullable(),
         unitId: z.string().optional(),
-        acsTypes: z.array(z.number().int()).optional(),
+        acsTypes: z.array(integer).optional(),
         recordCount: z.number().int().nonnegative().optional(),
         measurementId: z.string().nullable().optional(),
     })
-    .loose()
+
+const aggregateContextSchema = z
+    .object({
+        status: z.enum(['resolved', 'unresolved']),
+        uid: integer.nullable(),
+        unitId: z.string().nullable(),
+        name: z.string().nullable(),
+        placementId: integer.nullable(),
+        placementName: z.string().nullable(),
+    })
+    .optional()
 
 const recordSchema = z
     .object({
         source,
+        aggregateContext: aggregateContextSchema,
         recordKind: z.enum(['vector', 'scalar']),
-        recordId: z.number().int().positive(),
-        payloadSha256: z.string().nullish(),
+        recordId: integer.positive(),
+        pointNo: integer,
+        sourcePointNo: integer,
+        direction: integer,
+        devType: integer,
+        acsType: integer,
+        acsMode: integer,
+        units: integer,
+        scale: integer.nullable(),
+        upperFreq: z.number(),
+        lowHigh: z.number().nullable(),
+        sourceComment: z.string(),
+        value: z.number().nullable(),
+        sampleCount: integer
+            .nonnegative()
+            .nullish()
+            .transform((value) => value ?? undefined),
+        payloadSha256: payloadSha.nullish(),
         periodIndex: z.number().int().nonnegative().optional(),
-        pointNo: z.number().int().optional(),
-        acsType: z.number().int().optional(),
-        acsMode: z.number().int().optional(),
+        filterFreq: z.number().nullish(),
+        rotationFrequencyHz: z.number().nullish(),
+        legacyFilterFreqRaw: z.number().nullish(),
+        sensorIndex: integer.nullish(),
+        lowerSetpoint: z.number().nullable().optional(),
+        upperSetpoint: z.number().nullable().optional(),
     })
-    .loose()
 
 const periodsPageSchema = z
     .object({
@@ -62,54 +96,78 @@ export interface CatalogPage<T> {
 
 function nextOffset(offset: number, count: number, hasMore: boolean): number | undefined {
     if (!hasMore) return undefined
-    if (count <= 0) throw new Error('Пустая страница при hasMore=true')
-    return offset + count
+    const next = offset + count
+    if (count <= 0 || next <= offset || next > 1_000_000) {
+        throw new Error('Некорректная страница canonical-каталога')
+    }
+    return next
 }
 
-export function getAcousticPeriods({
-    uid,
-    from,
-    till,
-    limit = 100,
-    offset = 0,
-}: {
-    uid: number
-    from: string
-    till: string
-    limit?: number
-    offset?: number
-}): Promise<CatalogPage<CanonicalAcousticPeriod>> {
-    return diezApi.request(
+function errorMessage(error: unknown): string {
+    return error instanceof Error ? error.message : String(error)
+}
+
+function validateRequest(uid: number, limit: number, offset: number): void {
+    if (!Number.isSafeInteger(uid) || uid <= 0) throw new Error('Некорректный uid агрегата')
+    if (!Number.isSafeInteger(limit) || limit <= 0) throw new Error('Некорректный limit каталога')
+    if (!Number.isSafeInteger(offset) || offset < 0) throw new Error('Некорректный offset каталога')
+}
+
+export async function getAcousticPeriods(
+    {
+        uid,
+        from,
+        till,
+        limit = 100,
+        offset = 0,
+    }: {
+        uid: number
+        from: string
+        till: string
+        limit?: number
+        offset?: number
+    },
+    signal?: AbortSignal,
+): Promise<CatalogPage<CanonicalAcousticPeriod>> {
+    validateRequest(uid, limit, offset)
+    const page = await diezApi.request(
         {
             iface: apiIfaces.diaes,
-            method: apiMethods.getAcousticPeriods,
+            method: 'getAcousticPeriods',
             data: {uid, from, till, limit, offset},
         },
         (data) => {
-            const page = periodsPageSchema.parse(data)
+            const parsed = periodsPageSchema.parse(data)
             return {
-                items: page.periods,
-                nextOffset: nextOffset(offset, page.periods.length, page.hasMore),
+                items: parsed.periods,
+                nextOffset: nextOffset(offset, parsed.periods.length, parsed.hasMore),
             }
         },
+        {isCurrent: () => !signal?.aborted},
     )
+    signal?.throwIfAborted()
+    return page
 }
 
-export function getAcousticRecords({
-    uid,
-    period,
-    limit = 100,
-    offset = 0,
-}: {
-    uid: number
-    period: CanonicalAcousticPeriod
-    limit?: number
-    offset?: number
-}): Promise<CatalogPage<CanonicalAcousticRecord>> {
-    return diezApi.request(
+export async function getAcousticRecords(
+    {
+        uid,
+        period,
+        limit = 100,
+        offset = 0,
+    }: {
+        uid: number
+        period: CanonicalAcousticPeriod
+        limit?: number
+        offset?: number
+    },
+    signal?: AbortSignal,
+): Promise<CatalogPage<CanonicalAcousticRecord>> {
+    validateRequest(uid, limit, offset)
+    const page = await diezApi.request(
         {
             iface: apiIfaces.diaes,
-            method: apiMethods.getAcousticRecords,
+            method: 'getAcousticRecords',
             data: {
                 uid,
                 source: period.source,
@@ -121,13 +179,16 @@ export function getAcousticRecords({
             },
         },
         (data) => {
-            const page = recordsPageSchema.parse(data)
+            const parsed = recordsPageSchema.parse(data)
             return {
-                items: page.records,
-                nextOffset: nextOffset(offset, page.records.length, page.hasMore),
+                items: parsed.records,
+                nextOffset: nextOffset(offset, parsed.records.length, parsed.hasMore),
             }
         },
+        {isCurrent: () => !signal?.aborted},
     )
+    signal?.throwIfAborted()
+    return page
 }
 
 export async function readAllAcousticPeriods(
@@ -135,10 +196,13 @@ export async function readAllAcousticPeriods(
     signal?: AbortSignal,
 ): Promise<CanonicalAcousticPeriod[]> {
     const items: CanonicalAcousticPeriod[] = []
+    const visited = new Set<number>()
     let offset: number | undefined = 0
     while (offset !== undefined) {
+        if (visited.has(offset)) throw new Error('Повторяющийся offset canonical-периодов')
+        visited.add(offset)
         signal?.throwIfAborted()
-        const page = await getAcousticPeriods({uid, from, till, limit, offset})
+        const page = await getAcousticPeriods({uid, from, till, limit, offset}, signal)
         signal?.throwIfAborted()
         items.push(...page.items)
         offset = page.nextOffset
@@ -151,10 +215,13 @@ export async function readAllAcousticRecords(
     signal?: AbortSignal,
 ): Promise<CanonicalAcousticRecord[]> {
     const items: CanonicalAcousticRecord[] = []
+    const visited = new Set<number>()
     let offset: number | undefined = 0
     while (offset !== undefined) {
+        if (visited.has(offset)) throw new Error('Повторяющийся offset canonical-записей')
+        visited.add(offset)
         signal?.throwIfAborted()
-        const page = await getAcousticRecords({uid, period, limit, offset})
+        const page = await getAcousticRecords({uid, period, limit, offset}, signal)
         signal?.throwIfAborted()
         items.push(...page.items)
         offset = page.nextOffset
@@ -174,22 +241,34 @@ export async function readCanonicalAcoustics({
     from: string
     till: string
     signal?: AbortSignal
-}): Promise<{periods: CanonicalAcousticPeriod[]; entries: OperationsSpectraEntry[]}> {
+}): Promise<{
+    periods: CanonicalAcousticPeriod[]
+    entries: OperationsSpectraEntry[]
+    errors: CanonicalAcousticLoadError[]
+}> {
     const periods = await readAllAcousticPeriods({uid, from, till}, signal)
     const entries = new Map<string, OperationsSpectraEntry>()
+    const errors: CanonicalAcousticLoadError[] = []
     for (const period of periods) {
-        const records = await readAllAcousticRecords({uid, period}, signal)
-        for (const record of records) {
-            if (record.source === 'measurementSamples') continue
-            const exactPeriod = periodForRecord(record, periods, period)
-            if (exactPeriod.source === 'measurementSamples') continue
-            const entry = toCanonicalSpectraEntry(record, exactPeriod, uid, name)
-            const previous = entries.get(entry.key)
-            if (previous && (previous.payloadSha256 ?? null) !== (entry.payloadSha256 ?? null)) {
-                throw new Error(`Конфликт payloadSha256 для записи ${entry.recordId}`)
+        if (period.source === 'measurementSamples') continue
+        try {
+            const records = await readAllAcousticRecords({uid, period}, signal)
+            for (const record of records) {
+                if (record.source === 'measurementSamples') continue
+                try {
+                    const exactPeriod = periodForRecord(record, periods, period)
+                    if (exactPeriod.source === 'measurementSamples') continue
+                    const entry = toCanonicalSpectraEntry(record, exactPeriod, uid, name)
+                    entries.set(entry.key, entry)
+                } catch (error) {
+                    if (signal?.aborted) throw error
+                    errors.push({period, message: errorMessage(error)})
+                }
             }
-            entries.set(entry.key, entry)
+        } catch (error) {
+            if (signal?.aborted) throw error
+            errors.push({period, message: errorMessage(error)})
         }
     }
-    return {periods, entries: [...entries.values()]}
+    return {periods, entries: [...entries.values()], errors}
 }

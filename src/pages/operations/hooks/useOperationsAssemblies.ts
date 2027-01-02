@@ -2,11 +2,13 @@ import {useMutation, useQueryClient} from '@tanstack/react-query'
 import {useState} from 'react'
 import {toast} from 'sonner'
 
-import {assemblyRepository} from '@/pages/operations/api/assembly-repository.ts'
-import type {AssemblyStep} from '@/pages/operations/model/assembly.ts'
-import type {ProcessorRecord} from '@/pages/operations/model/processor.ts'
-import {buildDefaultParameters, cloneParameters} from '@/pages/operations/utils/step-parameters.ts'
-import {queryKeys} from '@/shared/api'
+import {useSessionStore} from '@/entities/session'
+
+import {assemblyRepository} from '../api/assembly-repository'
+import {operationsQueryKeys} from '../api/operations-query-keys'
+import type {AssemblyStep} from '../model/assembly'
+import type {ProcessorRecord} from '../model/processor'
+import {buildDefaultParameters, cloneParameters} from '../utils/step-parameters'
 
 import {useAssemblies} from './useAssemblies.ts'
 
@@ -29,6 +31,7 @@ interface DraftEntry {
 /** Управляет черновиком шагов выбранной сборки и сохраняет его через updateDspAssembly. */
 export function useOperationsAssemblies() {
     const client = useQueryClient()
+    const userId = useSessionStore((state) => state.user?.id)
     const [contextActiveId, setContextActiveId] = useState<number | null>(null)
     const [selectedId, setSelectedId] = useState<number | null>(null)
     const [dialogAssemblyOpen, setDialogAssemblyOpen] = useState(false)
@@ -53,13 +56,20 @@ export function useOperationsAssemblies() {
 
     function updateDraft(updater: (steps: AssemblyStep[]) => AssemblyStep[]): void {
         if (!selectedAssembly) return
-        setDrafts((prev) => ({
-            ...prev,
-            [selectedAssembly.id]: {
-                revision: selectedAssembly.revision,
-                steps: updater(draftSteps),
-            },
-        }))
+        setDrafts((prev) => {
+            const current = prev[selectedAssembly.id]
+            const base =
+                current && current.revision === selectedAssembly.revision
+                    ? current.steps
+                    : cloneSteps(sourceSteps)
+            return {
+                ...prev,
+                [selectedAssembly.id]: {
+                    revision: selectedAssembly.revision,
+                    steps: updater(base),
+                },
+            }
+        })
     }
 
     const createMutation = useMutation({
@@ -67,7 +77,7 @@ export function useOperationsAssemblies() {
             assemblyRepository.createDspAssembly({...data, steps: []}),
         onSuccess: () => {
             toast.success('Сборка успешно создана')
-            void client.invalidateQueries({queryKey: queryKeys.operations.assemblies})
+            void client.invalidateQueries({queryKey: operationsQueryKeys.assemblies(userId)})
             setDialogAssemblyOpen(false)
         },
         onError: (error: unknown) => {
@@ -90,7 +100,7 @@ export function useOperationsAssemblies() {
                 delete next[updated.id]
                 return next
             })
-            void client.invalidateQueries({queryKey: queryKeys.operations.assemblies})
+            void client.invalidateQueries({queryKey: operationsQueryKeys.assemblies(userId)})
             setDialogAssemblyOpen(false)
         },
         onError: (error: unknown) => {
@@ -103,7 +113,7 @@ export function useOperationsAssemblies() {
             assemblyRepository.copyDspAssembly(data),
         onSuccess: () => {
             toast.success('Сборка успешно скопирована')
-            void client.invalidateQueries({queryKey: queryKeys.operations.assemblies})
+            void client.invalidateQueries({queryKey: operationsQueryKeys.assemblies(userId)})
             setDialogAssemblyOpen(false)
         },
         onError: (error: unknown) => {
@@ -122,7 +132,7 @@ export function useOperationsAssemblies() {
                 delete next[variables.id]
                 return next
             })
-            void client.invalidateQueries({queryKey: queryKeys.operations.assemblies})
+            void client.invalidateQueries({queryKey: operationsQueryKeys.assemblies(userId)})
             setSelectedId((current) => (current === variables.id ? null : current))
             setDialogAssemblyOpen(false)
         },
@@ -146,7 +156,7 @@ export function useOperationsAssemblies() {
                 delete next[updated.id]
                 return next
             })
-            void client.invalidateQueries({queryKey: queryKeys.operations.assemblies})
+            void client.invalidateQueries({queryKey: operationsQueryKeys.assemblies(userId)})
         },
         onError: (error: unknown) => {
             toast.error(error instanceof Error ? error.message : 'Ошибка при сохранении шагов')

@@ -1,11 +1,33 @@
 import type {OperationsSpectraEntry} from '../model/canonical-acoustics'
 
+function hasSameSource(
+    item: OperationsSpectraEntry,
+    reference: OperationsSpectraEntry,
+): boolean {
+    if (item.source !== reference.source || item.period.source !== reference.period.source) {
+        return false
+    }
+    if (item.source === 'savedMeasurements') {
+        if (
+            item.period.source !== 'savedMeasurements' ||
+            reference.period.source !== 'savedMeasurements' ||
+            !item.period.unitId ||
+            !reference.period.unitId
+        ) {
+            return false
+        }
+        return item.period.unitId === reference.period.unitId
+    }
+    return true
+}
+
 /** Проверяет совместимость одной записи с референсной. */
 function isCompatibleWithReference(
     item: OperationsSpectraEntry,
     reference: OperationsSpectraEntry,
 ): boolean {
     return (
+        hasSameSource(item, reference) &&
         item.recordKind === 'vector' &&
         item.acsType === reference.acsType &&
         item.acsMode === reference.acsMode &&

@@ -1,4 +1,4 @@
-import {describeAcousticRecord} from '@/features/measurement-selection/utils/utils'
+import {describeAcousticRecord} from '@/features/measurement-selection'
 import {cn} from '@/shared/lib/utils'
 import {Checkbox} from '@/shared/ui/checkbox'
 

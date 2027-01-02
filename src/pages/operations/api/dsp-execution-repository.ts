@@ -3,7 +3,10 @@ import {z} from 'zod'
 import {apiIfaces, diezApi} from '@/shared/api'
 
 import {toDspSelector, type DspRecord} from '../model/calculations'
-import type {OperationsSpectraEntry} from '../model/canonical-acoustics'
+import type {
+    CanonicalAcousticPeriod,
+    OperationsSpectraEntry,
+} from '../model/canonical-acoustics'
 
 const axisSchema = z
     .object({
@@ -39,8 +42,8 @@ const resultItemSchema = z.object({
     numAvg: z.number().nullable(),
     filterFreq: z.number().nullable(),
     comment: z.string().nullable(),
-    sampleCount: z.number(),
-    phaseCount: z.number(),
+    sampleCount: z.number().int().nonnegative(),
+    phaseCount: z.number().int().nonnegative(),
     payloadSha256: z.string(),
     phaseSha256: z.string(),
     axis: axisSchema,
@@ -49,7 +52,7 @@ const resultItemSchema = z.object({
 })
 
 const inlineValueSchema = z.object({
-    sampleCount: z.number(),
+    sampleCount: z.number().int().nonnegative(),
     encoding: z.literal('float64le-base64'),
     payloadBase64: z.string(),
     payloadSha256: z.string(),
@@ -81,7 +84,7 @@ const displaySeriesItemSchema = z
     .object({
         resultIndices: z.array(z.number()).optional(),
         representation: z.string().optional(),
-        sampleCount: z.number(),
+        sampleCount: z.number().int().nonnegative(),
         encoding: z.literal('float64le-base64'),
         payloadBase64: z.string(),
         payloadSha256: z.string(),
@@ -157,6 +160,7 @@ export type RunDspAssemblyInput = {
     unitId: string
     assemblyId: number
     expectedRevision: number
+    periods?: CanonicalAcousticPeriod[]
     /** График над результатами сборки (F12 display). Если не задан — вернуть сырой primary. */
     display?: RunDspAssemblyDisplay
 } & (
@@ -170,11 +174,24 @@ export type RunDspAssemblyInput = {
  * При display график возвращается в Data.display.series (F12).
  * Timeout не меньше 150 с согласно контракту.
  */
-export function runDspAssembly(input: RunDspAssemblyInput): Promise<RunDspAssemblyResponse> {
-    const records = input.records ?? input.entries?.map(toDspSelector)
-    if (!records) throw new Error('Не заданы записи для runDspAssembly')
+export async function runDspAssembly(
+    input: RunDspAssemblyInput,
+    signal?: AbortSignal,
+): Promise<RunDspAssemblyResponse> {
+    const records = input.records ?? input.entries?.map((entry) => toDspSelector(entry, input.periods))
+    if (!records || records.length === 0) throw new Error('Не заданы записи для runDspAssembly')
+    if (!Number.isSafeInteger(input.uid) || input.uid <= 0) {
+        throw new Error('Некорректный uid агрегата')
+    }
+    if (!input.unitId) throw new Error('Не задан unitId агрегата')
+    if (!Number.isSafeInteger(input.assemblyId) || input.assemblyId <= 0) {
+        throw new Error('Некорректный assemblyId')
+    }
+    if (!Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 0) {
+        throw new Error('Некорректный expectedRevision')
+    }
 
-    return diezApi.request<RunDspAssemblyResponse>(
+    const response = await diezApi.request<RunDspAssemblyResponse>(
         {
             iface: apiIfaces.diaes,
             method: 'runDspAssembly',
@@ -189,6 +206,8 @@ export function runDspAssembly(input: RunDspAssemblyInput): Promise<RunDspAssemb
             },
         },
         (raw) => runDspAssemblyResponseSchema.parse(raw),
-        {timeoutMs: 150_000},
+        {timeoutMs: 150_000, isCurrent: () => !signal?.aborted},
     )
+    signal?.throwIfAborted()
+    return response
 }

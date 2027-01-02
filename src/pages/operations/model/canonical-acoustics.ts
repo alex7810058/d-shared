@@ -1,6 +1,7 @@
-import type {SpectraEntry} from '@/features/measurement-selection/model/spectra'
+import type {AcousticRecord, SpectraEntry} from '@/features/measurement-selection'
 
 export type CanonicalAcousticSource = 'archive' | 'savedMeasurements' | 'measurementSamples'
+export type OperationsAcousticSource = Exclude<CanonicalAcousticSource, 'measurementSamples'>
 
 export interface CanonicalAcousticPeriod {
     source: CanonicalAcousticSource
@@ -13,23 +14,44 @@ export interface CanonicalAcousticPeriod {
     measurementId?: string | null
 }
 
-export interface CanonicalAcousticRecord {
-    source: CanonicalAcousticSource
-    recordKind: 'vector' | 'scalar'
-    recordId: number
-    payloadSha256?: string | null
-    periodIndex?: number
-    pointNo?: number
-    acsType?: number
-    acsMode?: number
+export type OperationsAcousticPeriod = CanonicalAcousticPeriod & {
+    source: OperationsAcousticSource
 }
 
-export type OperationsSpectraEntry = Omit<SpectraEntry, 'period'> & {
+export type CanonicalAcousticRecord = Omit<AcousticRecord, 'source' | 'payloadSha256'> & {
+    source: CanonicalAcousticSource
+    payloadSha256?: string | null
+    periodIndex?: number
+}
+
+export type OperationsSpectraEntry = Omit<
+    SpectraEntry,
+    'period' | 'source' | 'payloadSha256'
+> & {
+    source: OperationsAcousticSource
+    period: OperationsAcousticPeriod
+    payloadSha256?: string
+    periodIndex?: number
+}
+
+export interface CanonicalAcousticLoadError {
     period: CanonicalAcousticPeriod
+    message: string
+}
+
+function normalizedSha(value: string | null | undefined): string | null {
+    if (!value) return null
+    return value.toUpperCase()
 }
 
 export function canonicalPeriodKey(period: CanonicalAcousticPeriod): string {
-    return JSON.stringify([period.source, period.ts, period.objectIdKnown, period.objectId])
+    return JSON.stringify([
+        period.source,
+        period.ts,
+        period.objectIdKnown,
+        period.objectId,
+        period.unitId ?? null,
+    ])
 }
 
 export function canonicalRecordKey(
@@ -44,13 +66,15 @@ export function canonicalRecordKey(
         period.ts,
         period.objectIdKnown,
         period.objectId,
+        period.unitId ?? null,
         record.recordKind,
         record.recordId,
+        normalizedSha(record.payloadSha256),
     ])
 }
 
 export function periodForRecord(
-    record: CanonicalAcousticRecord,
+    record: {periodIndex?: number},
     periods: CanonicalAcousticPeriod[],
     fallback: CanonicalAcousticPeriod,
 ): CanonicalAcousticPeriod {
@@ -66,45 +90,58 @@ export function toCanonicalSpectraEntry(
     uid: number,
     aggregateName: string,
 ): OperationsSpectraEntry {
-    if (record.source !== period.source) throw new Error('Source mismatch')
-    if (record.source === 'measurementSamples' || period.source === 'measurementSamples') {
+    const source = period.source
+    if (source === 'measurementSamples') {
         throw new Error('measurementSamples не поддерживается для DSP')
     }
+    if (record.source === 'measurementSamples') {
+        throw new Error('measurementSamples не поддерживается для DSP')
+    }
+    if (record.source !== source) throw new Error('Source mismatch')
+    const operationsSource: OperationsAcousticSource = source
+    const operationsPeriod: OperationsAcousticPeriod = {...period, source: operationsSource}
+    const {payloadSha256, periodIndex, ...recordFields} = record
+    if (
+        (record.recordKind === 'vector' || record.source === 'savedMeasurements') &&
+        !payloadSha256
+    ) {
+        throw new Error('Отсутствует payloadSha256 для записи')
+    }
     return {
-        ...record,
-        source: record.source,
-        payloadSha256: record.payloadSha256 ?? undefined,
+        ...recordFields,
+        source: operationsSource,
+        ...(payloadSha256 ? {payloadSha256} : {}),
         key: canonicalRecordKey(uid, record, period),
         uid,
         aggregateName,
-        period,
-    } as unknown as OperationsSpectraEntry
+        period: operationsPeriod,
+        ...(periodIndex === undefined ? {} : {periodIndex}),
+    }
 }
 
 function sameIdentity(left: OperationsSpectraEntry, right: OperationsSpectraEntry): boolean {
     return (
         left.uid === right.uid &&
         left.source === right.source &&
-        left.period.source === right.period.source &&
+        canonicalPeriodKey(left.period) === canonicalPeriodKey(right.period) &&
         left.recordKind === right.recordKind &&
         left.recordId === right.recordId &&
-        left.period.ts === right.period.ts &&
-        left.period.objectIdKnown === right.period.objectIdKnown &&
-        left.period.objectId === right.period.objectId
+        normalizedSha(left.payloadSha256) === normalizedSha(right.payloadSha256)
     )
 }
 
-/** Разрешает выбранные строки только по точному источнику, ID записи и периоду. */
 export function resolveCanonicalEntries(
     selected: OperationsSpectraEntry[],
     catalog: OperationsSpectraEntry[],
 ): OperationsSpectraEntry[] {
     const resolved: OperationsSpectraEntry[] = []
+    const resolvedKeys = new Set<string>()
     for (const entry of selected) {
         const matches = catalog.filter((candidate) => sameIdentity(entry, candidate))
-        if (matches.length === 1) {
-            const match = matches[0]
-            if (match) resolved.push(match)
+        const match = matches.length === 1 ? matches[0] : undefined
+        if (match && !resolvedKeys.has(match.key)) {
+            resolvedKeys.add(match.key)
+            resolved.push(match)
         }
     }
     return resolved

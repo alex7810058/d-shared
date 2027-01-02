@@ -11,96 +11,164 @@ import {
     type StateInfo,
 } from './calculations-graph'
 
+export interface GraphResponseModel {
+    graphData: OperationsSpectrumSeries | null
+    yLabel: string
+    error: Error | null
+}
+
+type GraphAxis = {
+    origin?: number | null
+    step?: number | null
+    unit?: string | null
+}
+
+function asError(error: unknown): Error {
+    return error instanceof Error ? error : new Error(String(error))
+}
+
+function isSeriesAxisUnit(unit: string): unit is OperationsSeriesAxisUnit {
+    return unit === 'Hz' || unit === 'ms' || unit === 's' || unit === 'sample'
+}
+
 export function toSpectrumSeries(
-    axis: {origin: number | null; step: number | null; unit: string | null},
+    axis: GraphAxis,
     amplitudes: Float32Array | Float64Array,
 ): OperationsSpectrumSeries {
-    return {
-        axisUnit: (axis.unit ?? 'sample') as OperationsSeriesAxisUnit,
-        origin: axis.origin ?? 0,
-        step: axis.step ?? 1,
-        amplitudes,
+    const unit = axis.unit ?? 'sample'
+    if (!isSeriesAxisUnit(unit)) {
+        throw new Error(`Неподдерживаемая единица оси графика: ${unit}`)
     }
+    const origin = axis.origin ?? 0
+    const step = axis.step ?? 1
+    if (!Number.isFinite(origin) || !Number.isFinite(step) || step <= 0) {
+        throw new Error('Некорректная ось графика')
+    }
+    return {axisUnit: unit, origin, step, amplitudes}
 }
 
 function decodeSeriesItem(item: {
     sampleCount: number
     encoding: string
     payloadBase64: string
-    payloadSha256: string
 }): Float32Array | Float64Array | null {
-    if (item.sampleCount <= 0) return null
-    try {
-        return decodeFloatPayload(item.payloadBase64, item.encoding, item.sampleCount)
-    } catch {
-        return null
-    }
+    const amplitudes = decodeFloatPayload(item.payloadBase64, item.encoding, item.sampleCount)
+    return amplitudes.length === 0 ? null : amplitudes
 }
 
-/**
- * Преобразует ответ запроса графика в модель для отрисовки (F12).
- * При выбранной сборке с display график берётся из Data.display.series;
- * DISPLAY_BLOCKED даёт пустой график (причина показывается в состоянии).
- * Без display — сырой primary результат из inlineResults.
- * Чистая функция без React — покрывается юнит-тестами на мок-ответах API.
- */
-export function mapGraphResponse(req: RequestState): {
-    graphData: OperationsSpectrumSeries | null
-    yLabel: string
-} {
-    const fallback = {graphData: null, yLabel: 'Амплитуда'}
+function graphError(message: string): GraphResponseModel {
+    return {graphData: null, yLabel: 'Амплитуда', error: new Error(message)}
+}
+
+function selectDisplaySeries(
+    response: RunDspAssemblyResponse,
+    series: NonNullable<RunDspAssemblyResponse['display']>['series'],
+) {
+    const items = series ?? []
+    if (items.length === 1) return items[0]
+    if (items.length === 0 || response.results.length !== 1) return null
+    const resultIndex = response.results[0]?.resultIndex
+    if (resultIndex === undefined) return null
+    const matches = items.filter((item) => item.resultIndices?.includes(resultIndex))
+    return matches.length === 1 ? matches[0] : null
+}
+
+export function mapGraphResponse(req: RequestState): GraphResponseModel {
+    const fallback: GraphResponseModel = {graphData: null, yLabel: 'Амплитуда', error: null}
+    if (req.error) return {...fallback, error: req.error}
     if (!req.data || !req.kind) return fallback
 
-    if (req.kind === 'series') {
-        const item = (req.data as GetAcousticSeriesResponse).series[0]
+    try {
+        if (req.kind === 'series') {
+            const response = req.data as GetAcousticSeriesResponse
+            if (response.seriesCount !== 1 || response.series.length !== 1) {
+                return graphError('Сервер вернул неоднозначный набор акустических рядов')
+            }
+            const item = response.series[0]
+            if (!item) return fallback
+            const amplitudes = decodeSeriesItem(item)
+            if (!amplitudes) return fallback
+            if (!item.axis.available) {
+                if (item.acsType !== 2) {
+                    return graphError(item.axis.reason ?? 'Частотная ось недоступна')
+                }
+                return {
+                    graphData: toSpectrumSeries(
+                        {unit: 'sample', origin: 0, step: 1},
+                        amplitudes,
+                    ),
+                    yLabel: 'Амплитуда',
+                    error: null,
+                }
+            }
+            return {
+                graphData: toSpectrumSeries(item.axis, amplitudes),
+                yLabel: item.acsMode === 7 ? 'Фаза, град' : 'Амплитуда',
+                error: null,
+            }
+        }
+
+        if (req.kind === 'dsp') {
+            const response = req.data as RunDspAssemblyResponse
+            const display = response.display
+            if (display) {
+                if (display.status === 'DISPLAY_BLOCKED') return fallback
+                if (
+                    display.seriesCount !== undefined &&
+                    display.seriesCount !== (display.series?.length ?? 0)
+                ) {
+                    return graphError('DISPLAY_READY содержит неполный набор series')
+                }
+                const item = selectDisplaySeries(response, display.series)
+                if (!item) return graphError('DISPLAY_READY содержит неоднозначный набор series')
+                const amplitudes = decodeSeriesItem(item)
+                if (!amplitudes) return fallback
+                return {
+                    graphData: toSpectrumSeries(item.axis, amplitudes),
+                    yLabel: DISPLAY_Y_LABELS[display.kind] ?? 'Амплитуда',
+                    error: null,
+                }
+            }
+            if (response.status !== 'PREVIEW_READY') {
+                return graphError(
+                    response.failures[0]?.reason ?? `DSP-запрос завершился со статусом ${response.status}`,
+                )
+            }
+            if (response.results.length !== 1 || response.inlineResults.length !== 1) {
+                return graphError('DSP-ответ содержит неоднозначный primary-результат')
+            }
+            const result = response.results[0]
+            const inline = response.inlineResults[0]
+            if (!result || !inline || inline.resultIndex !== result.resultIndex) {
+                return graphError('DSP-ответ содержит несогласованный primary-результат')
+            }
+            const amplitudes = decodeSeriesItem(inline.values)
+            if (!amplitudes) return fallback
+            return {
+                graphData: toSpectrumSeries(result.axis, amplitudes),
+                yLabel: result.acsType === 1 ? 'Амплитуда, спектр' : 'Амплитуда',
+                error: null,
+            }
+        }
+
+        const response = req.data as GetDspVisualizationResponse
+        if (response.seriesCount !== 1 || response.series.length !== 1) {
+            return graphError('Сервер вернул неоднозначный набор visualization series')
+        }
+        const item = response.series[0]
         if (!item) return fallback
         const amplitudes = decodeSeriesItem(item)
         if (!amplitudes) return fallback
         return {
             graphData: toSpectrumSeries(item.axis, amplitudes),
-            // acsMode=7 — готовый фазовый спектр, значения в градусах (F12)
-            yLabel: item.acsMode === 7 ? 'Фаза, град' : 'Амплитуда',
+            yLabel: DISPLAY_Y_LABELS[response.kind] ?? 'Амплитуда',
+            error: null,
         }
-    }
-
-    if (req.kind === 'dsp') {
-        const response = req.data as RunDspAssemblyResponse
-        const display = response.display
-        if (display) {
-            if (display.status === 'DISPLAY_BLOCKED') return fallback
-            const item = display.series?.[0]
-            if (!item) return fallback
-            const amplitudes = decodeSeriesItem(item)
-            if (!amplitudes) return fallback
-            return {
-                graphData: toSpectrumSeries(item.axis, amplitudes),
-                yLabel: DISPLAY_Y_LABELS[display.kind] ?? 'Амплитуда',
-            }
-        }
-        // display не запрошен — сырой primary результат из inlineResults
-        const result = response.results[0]
-        const inline = response.inlineResults[0]
-        if (response.status !== 'PREVIEW_READY' || !result || !inline) return fallback
-        const amplitudes = decodeSeriesItem(inline.values)
-        if (!amplitudes) return fallback
-        return {
-            graphData: toSpectrumSeries(result.axis, amplitudes),
-            yLabel: result.acsType === 1 ? 'Амплитуда, спектр' : 'Амплитуда',
-        }
-    }
-
-    const response = req.data as GetDspVisualizationResponse
-    const item = response.series[0]
-    if (!item) return fallback
-    const amplitudes = decodeSeriesItem(item)
-    if (!amplitudes) return fallback
-    return {
-        graphData: toSpectrumSeries(item.axis, amplitudes),
-        yLabel: DISPLAY_Y_LABELS[response.kind] ?? 'Амплитуда',
+    } catch (error) {
+        return {...fallback, error: asError(error)}
     }
 }
 
-/** Извлекает ключевые поля состояния из ответа запроса, включая display (F12). */
 export function mapStateInfo(kind: RequestKind, data: unknown): StateInfo {
     if (kind === 'dsp') {
         const r = data as RunDspAssemblyResponse

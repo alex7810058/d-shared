@@ -1,7 +1,8 @@
-import type {AssemblyRecord} from '@/pages/operations/model/assembly'
 import {cn} from '@/shared/lib/utils'
 import {Checkbox} from '@/shared/ui/checkbox'
 import {DataState} from '@/shared/ui/data-state'
+
+import type {AssemblyRecord} from '../../../model/assembly'
 
 interface CalculationsAssembliesPanelProps {
     assemblies: AssemblyRecord[]

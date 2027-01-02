@@ -1,49 +1,38 @@
 import {ListX, Minus, Plus} from 'lucide-react'
-import {
-    useState,
-    type ComponentProps,
-    type Dispatch,
-    type ReactNode,
-    type SetStateAction,
-} from 'react'
+import {useState, type ReactNode} from 'react'
 
 import {useEquipmentSelection} from '@/features/equipment-tree'
 import {
-    useAcousticDeletion,
-    type AcousticDeleteDraft,
-} from '@/features/measurement-selection/hooks/useAcousticDeletion'
-import {useSpectraSelection} from '@/features/measurement-selection/hooks/useSpectraSelection'
-import type {
-    AcousticPeriod,
-    AcousticSource,
-    SpectraEntry,
-} from '@/features/measurement-selection/model/spectra'
-import {MeasurementSelection} from '@/features/measurement-selection/ui/spectra/MeasurementSelection'
-import {SpectraList} from '@/features/measurement-selection/ui/spectra/SpectraList'
-import {
-    describeAcousticPeriod,
+    SpectraList,
     describeAcousticRecord,
-} from '@/features/measurement-selection/utils/utils'
+    type AcousticSource,
+} from '@/features/measurement-selection'
 import {Button} from '@/shared/ui/button'
 import {TabsContent} from '@/shared/ui/tabs'
 import {Tooltip, TooltipContent, TooltipProvider, TooltipTrigger} from '@/shared/ui/tooltip'
 
-import {useOperationsAcousticsSelection} from '../../../hooks/useOperationsAcousticsSelection.ts'
-import {useOperationsMeasurementData} from '../../../hooks/useOperationsMeasurementData.ts'
-import {useOperationsSpectraViewSet} from '../../../hooks/useOperationsSpectraViewSet.ts'
-import type {OperationsSpectraEntry} from '../../../model/canonical-acoustics.ts'
-import {ScalarSetpointsDialog} from './ScalarSetpointsDialog.tsx'
-
-type MeasurementSelectionData = ComponentProps<typeof MeasurementSelection>['data']
+import {useOperationsAcousticDeletion} from '../../../hooks/useOperationsAcousticDeletion'
+import {useOperationsAcousticsSelection} from '../../../hooks/useOperationsAcousticsSelection'
+import {useOperationsMeasurementData} from '../../../hooks/useOperationsMeasurementData'
+import {useOperationsSpectraViewSet} from '../../../hooks/useOperationsSpectraViewSet'
+import {useOperationsSpectraSelection} from '../../../hooks/useOperationsSpectraSelection'
+import type {OperationsSpectraEntry} from '../../../model/canonical-acoustics'
+import {describeOperationsPeriod} from '../../../utils/acoustic-format'
+import {parseAggregateUid} from '../../../utils/aggregate-filter'
+import {OperationsMeasurementSelection} from './OperationsMeasurementSelection'
+import {ScalarSetpointsDialog} from './ScalarSetpointsDialog'
 
 /** Вкладка «Акустики»: выбор акустических данных для последующих расчётов. */
 export function OperationsAcousticsTab() {
     const equipment = useEquipmentSelection()
-    const uid = equipment.selected?.kind === 'unit' ? Number(equipment.selected.sourceId) : 0
+    const uid =
+        equipment.selected?.kind === 'unit' ? parseAggregateUid(equipment.selected.sourceId) : 0
     const unitId = equipment.selected?.unitId
     const name = equipment.selected?.kind === 'unit' ? equipment.selected.name : ''
 
-    const [source, setSource] = useState<AcousticSource>('archive')
+    const [source, setSource] = useState<AcousticSource>(
+        unitId ? 'savedMeasurements' : 'archive',
+    )
     const [scalarDetails, setScalarDetails] = useState<{
         record: OperationsSpectraEntry
         trigger: HTMLButtonElement
@@ -51,31 +40,15 @@ export function OperationsAcousticsTab() {
     const entries = useOperationsAcousticsSelection((state) => state.entries)
     const setEntries = useOperationsAcousticsSelection((state) => state.setEntries)
     const data = useOperationsMeasurementData(uid, name, source)
-    const deletion = useAcousticDeletion(
+    const deletion = useOperationsAcousticDeletion(
         uid,
         unitId,
         source,
-        data.periodItems as unknown as AcousticPeriod[],
-        data.measured as unknown as SpectraEntry[],
-        setEntries as unknown as Dispatch<SetStateAction<SpectraEntry[]>>,
+        data.periodItems,
+        data.measured,
+        setEntries,
     )
-    const deletionWithRefresh = {
-        records: {
-            ...deletion.records,
-            apply: async (draft: AcousticDeleteDraft) => {
-                await deletion.records.apply(draft)
-                await data.canonical.refetch()
-            },
-        },
-        dates: {
-            ...deletion.dates,
-            apply: async (draft: AcousticDeleteDraft) => {
-                await deletion.dates.apply(draft)
-                await data.canonical.refetch()
-            },
-        },
-    }
-    const measuredSelection = useSpectraSelection(data.measured.map((entry) => entry.key))
+    const measuredSelection = useOperationsSpectraSelection(data.measured.map((entry) => entry.key))
     const selected = data.measured.filter(({key}) => measuredSelection.keys.has(key))
     const viewSet = useOperationsSpectraViewSet(uid, entries, setEntries, selected)
 
@@ -87,7 +60,7 @@ export function OperationsAcousticsTab() {
     }
 
     function activateMeasured(key: string, trigger: HTMLButtonElement) {
-        const entry = data.measured.find((entry) => entry.key === key)
+        const entry = data.measured.find((item) => item.key === key)
         if (!entry) return
         if (entry.recordKind === 'scalar') setScalarDetails({record: entry, trigger})
         else viewSet.addEntries([entry])
@@ -95,13 +68,13 @@ export function OperationsAcousticsTab() {
 
     return (
         <TabsContent value="acoustics" className="h-full min-h-0">
-            <MeasurementSelection
+            <OperationsMeasurementSelection
                 name={name}
                 unitId={unitId}
                 source={source}
                 onSourceChange={changeSource}
-                data={data as unknown as MeasurementSelectionData}
-                deletion={deletionWithRefresh}
+                data={data}
+                deletion={deletion}
                 selection={measuredSelection}
                 onActivate={activateMeasured}
             >
@@ -143,7 +116,7 @@ export function OperationsAcousticsTab() {
                             rows={viewSet.entries.map((entry) => ({
                                 key: entry.key,
                                 label: describeAcousticRecord(entry),
-                                detail: `${entry.aggregateName} · ${describeAcousticPeriod(entry.period as AcousticPeriod)}`,
+                                detail: `${entry.aggregateName} · ${describeOperationsPeriod(entry.period)}`,
                                 action: (
                                     <SelectionButton
                                         label="Убрать запись из просмотра"
@@ -159,7 +132,7 @@ export function OperationsAcousticsTab() {
                         />
                     </div>
                 </TooltipProvider>
-            </MeasurementSelection>
+            </OperationsMeasurementSelection>
             {scalarDetails && (
                 <ScalarSetpointsDialog
                     record={scalarDetails.record}

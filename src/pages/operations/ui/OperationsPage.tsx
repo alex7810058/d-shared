@@ -1,12 +1,14 @@
 import {ChartLine, FolderDown, FolderUp, Info} from 'lucide-react'
 import {useEffect} from 'react'
 
+import {useSessionStore} from '@/entities/session'
 import {useEquipmentSelection} from '@/features/equipment-tree'
-import {useOperationsTab} from '@/pages/operations/hooks/useOperationsTab'
 import {Button} from '@/shared/ui/button'
 import {PageHeader} from '@/shared/ui/page-header'
 import {SegmentedControl} from '@/shared/ui/segmented-control'
 
+import {useOperationsTab} from '../hooks/useOperationsTab'
+import {parseAggregateUid} from '../utils/aggregate-filter'
 import {OperationsAcousticsTab} from './tabs/acoustics/OperationsAcousticsTab'
 import {OperationsCalculationsTab} from './tabs/calculations/OperationsCalculationsTab'
 import {OperationsProcessorsTab} from './tabs/processors/OperationsProcessorsTab'
@@ -20,13 +22,13 @@ const processorButtons = [
 
 export function OperationsPage() {
     const {selected} = useEquipmentSelection()
-    const unitName =
-        selected?.kind === 'unit' &&
-        Number.isSafeInteger(Number(selected.sourceId)) &&
-        Number(selected.sourceId) > 0
-            ? selected.name
-            : undefined
-    const isAggregate = selected?.kind === 'unit'
+    const userId = useSessionStore((state) => state.user?.id)
+    const aggregateUid = selected?.kind === 'unit' ? parseAggregateUid(selected.sourceId) : 0
+    const isAggregate = selected?.kind === 'unit' && aggregateUid > 0
+    const unitName = isAggregate && selected?.kind === 'unit' ? selected.name : undefined
+    const aggregateKey = isAggregate
+        ? `${userId ?? 'anonymous'}:${aggregateUid}:${selected?.unitId ?? ''}`
+        : 'none'
     const tab = useOperationsTab((state) => state.tab) ?? 'acoustics'
     const select = useOperationsTab((state) => state.select)
 
@@ -89,9 +91,9 @@ export function OperationsPage() {
                         }}
                         className="min-h-0 flex-1 gap-0"
                     >
-                        <OperationsAcousticsTab />
-                        <OperationsCalculationsTab />
-                        <OperationsProcessorsTab />
+                        <OperationsAcousticsTab key={`acoustics:${aggregateKey}`} />
+                        <OperationsCalculationsTab key={`calculations:${aggregateKey}`} />
+                        <OperationsProcessorsTab key={`processors:${aggregateKey}`} />
                     </SegmentedControl>
                 </div>
             )}

@@ -1,5 +1,7 @@
-import {useQuery, useQueryClient, type UseQueryResult} from '@tanstack/react-query'
+import {useQuery, type UseQueryResult} from '@tanstack/react-query'
 import {useState} from 'react'
+
+import {useSessionStore} from '@/entities/session'
 
 import {executeGraphRequest, type GraphResponse} from '../api/graph-request-repository'
 import {operationsQueryKeys} from '../api/operations-query-keys'
@@ -61,16 +63,41 @@ function createGraphInput(
     unitId: string | undefined,
 ): GraphRequestInput | null {
     const {entry, assembly} = source
-    if (!entry || uid <= 0 || displayType === 'none') return null
+    if (!entry || displayType === 'none') return null
     return {uid, unitId, entry, assembly, displayType}
 }
 
 function resolveGraphRequest(input: GraphRequestInput | null): ResolvedGraphRequest {
     if (!input) return {request: null, error: null}
     try {
-        return {request: buildGraphRequest(input), error: null}
+        const request = buildGraphRequest(input)
+        return request
+            ? {request, error: null}
+            : {
+                  request: null,
+                  error: new Error('Запрошенный график недоступен для выбранной записи или сборки'),
+              }
     } catch (error) {
         return {request: null, error: asError(error)}
+    }
+}
+
+function summarizeGraphResponse(response: GraphResponse): unknown {
+    if (response.kind === 'series') {
+        return {status: response.data.status, seriesCount: response.data.seriesCount}
+    }
+    if (response.kind === 'dsp') {
+        return {
+            status: response.data.status,
+            displayStatus: response.data.display?.status ?? null,
+            resultCount: response.data.resultCount,
+            failuresCount: response.data.failures.length,
+        }
+    }
+    return {
+        status: response.data.status,
+        kind: response.data.kind,
+        seriesCount: response.data.seriesCount,
     }
 }
 
@@ -79,13 +106,21 @@ function useGraphSlot(
     input: GraphRequestInput | null,
     capabilities: CapabilityFlags,
     onLogEntry: LogEntryHandler | undefined,
+    userId: number | undefined,
 ): GraphSlotResult {
     const {request, error: buildError} = resolveGraphRequest(input)
     const enabled = Boolean(
         input && request && !buildError && isGraphRequestEnabled(input, capabilities),
     )
+    const capabilityError =
+        input && request && !buildError && !enabled
+            ? (capabilities.error ??
+              (capabilities.loaded
+                  ? new Error('Запрошенный график запрещён capabilities сервера')
+                  : null))
+            : null
     const query = useQuery<GraphResponse, Error>({
-        queryKey: operationsQueryKeys.graph(slot, request),
+        queryKey: operationsQueryKeys.graph(slot, request, userId),
         queryFn: async ({signal}) => {
             if (!input || !request) throw new Error('Графический запрос не построен')
             const logBase = {
@@ -95,11 +130,13 @@ function useGraphSlot(
             }
             try {
                 signal.throwIfAborted()
-                console.log(`[API →] ${request.method}`, request.params)
-                const response = await executeGraphRequest(request)
+                const response = await executeGraphRequest(request, signal)
                 signal.throwIfAborted()
-                console.log(`[API ←] ${request.method}`, response.data)
-                onLogEntry?.({...logBase, request: request.params, response: response.data})
+                onLogEntry?.({
+                    ...logBase,
+                    request: request.params,
+                    response: summarizeGraphResponse(response),
+                })
                 return response
             } catch (error) {
                 const exception = asError(error)
@@ -120,7 +157,7 @@ function useGraphSlot(
         refetchOnWindowFocus: false,
         refetchOnReconnect: false,
     })
-    return {query, request, error: buildError, enabled}
+    return {query, request, error: buildError ?? capabilityError, enabled}
 }
 
 function toRequestState(slot: GraphSlotResult): RequestState {
@@ -132,7 +169,7 @@ function toRequestState(slot: GraphSlotResult): RequestState {
     return {
         isPending: query.isFetching,
         kind: query.data?.kind ?? request?.kind ?? null,
-        data: query.isFetching || query.error ? null : (query.data?.data ?? null),
+        data: query.error ? null : (query.data?.data ?? null),
         error: query.error,
     }
 }
@@ -152,38 +189,62 @@ function selectStateInfo(first: RequestState, second: RequestState): StateInfo {
 
 export function useGraphRequests(context: UseGraphRequestsContext) {
     const {uid, unitId, selectedEntry, selectedAssembly, capabilities, onLogEntry} = context
+    const userId = useSessionStore((state) => state.user?.id)
     const [displayType1, setDisplayType1] = useState<DisplayType>('none')
     const [displayType2, setDisplayType2] = useState<DisplayType>('none')
-    const queryClient = useQueryClient()
     const source: GraphRequestSource = {entry: selectedEntry, assembly: selectedAssembly}
     const slot1 = useGraphSlot(
         1,
         createGraphInput(displayType1, source, uid, unitId),
         capabilities,
         onLogEntry,
+        userId,
     )
     const slot2 = useGraphSlot(
         2,
         createGraphInput(displayType2, source, uid, unitId),
         capabilities,
         onLogEntry,
+        userId,
     )
     const req1 = toRequestState(slot1)
     const req2 = toRequestState(slot2)
+    const hasSource =
+        selectedEntry !== null && selectedEntry.uid === uid && Number.isSafeInteger(uid) && uid > 0
+    const emptyGraph = mapGraphResponse(initialRequestState)
+    const graph1 = hasSource && displayType1 !== 'none' ? mapGraphResponse(req1) : emptyGraph
+    const graph2 = hasSource && displayType2 !== 'none' ? mapGraphResponse(req2) : emptyGraph
+    const error1 = req1.error ?? graph1.error ?? capabilities.error
+    const error2 = req2.error ?? graph2.error ?? capabilities.error
+    const requestError = error1 ?? error2
+    const stateInfo = requestError
+        ? {...initialStateInfo, status: 'ERROR', displayReason: requestError.message}
+        : selectStateInfo(req1, req2)
+    const capabilitiesPending = !capabilities.loaded && !capabilities.error
+    const pending1 =
+        hasSource &&
+        displayType1 !== 'none' &&
+        !req1.error &&
+        !graph1.error &&
+        (capabilitiesPending || req1.isPending)
+    const pending2 =
+        hasSource &&
+        displayType2 !== 'none' &&
+        !req2.error &&
+        !graph2.error &&
+        (capabilitiesPending || req2.isPending)
 
     function changeDisplayType(slot: GraphSlot, value: DisplayType) {
         if (slot === 1) setDisplayType1(value)
         else setDisplayType2(value)
     }
 
-    async function refreshGraphs() {
-        await queryClient.invalidateQueries({queryKey: operationsQueryKeys.graphRoot})
+    async function refreshGraphs(): Promise<void> {
+        await Promise.all([
+            slot1.enabled ? slot1.query.refetch() : Promise.resolve(),
+            slot2.enabled ? slot2.query.refetch() : Promise.resolve(),
+        ])
     }
-
-    const hasSource = selectedEntry !== null && uid > 0
-    const emptyGraph = mapGraphResponse(initialRequestState)
-    const pending1 = hasSource && displayType1 !== 'none' && req1.isPending
-    const pending2 = hasSource && displayType2 !== 'none' && req2.isPending
 
     return {
         displayType1,
@@ -193,10 +254,10 @@ export function useGraphRequests(context: UseGraphRequestsContext) {
         isPending: pending1 || pending2,
         pending1,
         pending2,
-        error1: req1.error,
-        error2: req2.error,
-        stateInfo: selectStateInfo(req1, req2),
-        graph1: hasSource && displayType1 !== 'none' ? mapGraphResponse(req1) : emptyGraph,
-        graph2: hasSource && displayType2 !== 'none' ? mapGraphResponse(req2) : emptyGraph,
+        error1,
+        error2,
+        stateInfo,
+        graph1,
+        graph2,
     }
 }

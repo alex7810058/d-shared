@@ -1,14 +1,11 @@
-/**
- * Декодирует base64 payload в массив чисел.
- * Поддерживает float32le-base64 и float64le-base64.
- * Проверяет длину декодированных байтов.
- * Чистая функция без зависимостей от API-слоя и React — покрывается юнит-тестами.
- */
 export function decodeFloatPayload(
     base64: string,
     encoding: string,
     count: number,
 ): Float32Array | Float64Array {
+    if (!Number.isSafeInteger(count) || count < 0) {
+        throw new Error(`Invalid sample count: ${count}`)
+    }
     const bits = encoding === 'float32le-base64' ? 32 : encoding === 'float64le-base64' ? 64 : 0
     if (bits === 0) {
         throw new Error(`Unsupported encoding: ${encoding}`)
@@ -17,7 +14,6 @@ export function decodeFloatPayload(
     const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
     const bytesPerItem = bits / 8
     const expectedLength = bytesPerItem * count
-
     if (bytes.length !== expectedLength) {
         throw new Error(
             `Invalid payload length: expected ${expectedLength} bytes, got ${bytes.length}`,
@@ -26,19 +22,11 @@ export function decodeFloatPayload(
 
     const view = new DataView(bytes.buffer)
     const result = bits === 32 ? new Float32Array(count) : new Float64Array(count)
-
     for (let i = 0; i < count; i += 1) {
-        const value =
+        result[i] =
             bits === 32
                 ? view.getFloat32(i * bytesPerItem, true)
                 : view.getFloat64(i * bytesPerItem, true)
-        if (!Number.isFinite(value)) {
-            // NaN/Infinity допускаются, но отмечаем их
-            result[i] = value
-        } else {
-            result[i] = value
-        }
     }
-
     return result
 }
